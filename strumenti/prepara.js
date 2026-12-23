@@ -12,5 +12,6 @@ const impronta = l => { const h = crypto.createHash('sha256'); for (const f of l
 const sw = path.join(qui, 'sw.js'), righe = { VERSIONE: impronta(FILE), FILE: ['./', ...FILE], VERSIONE_FOTO: impronta(FOTO), FOTO };
 let testo = fs.readFileSync(sw, 'utf8');
 for (const [k, v] of Object.entries(righe)) testo = testo.replace(new RegExp(`^const ${k} = .*$`, 'm'), `const ${k} = ${JSON.stringify(v)};`);
+try { new (require('vm').Script)(testo); } catch (e) { console.error('sw.js non è valido (segni di un\'unione a metà?): così i telefoni non si aggiornano. ' + e.message); process.exit(1); }
 fs.writeFileSync(sw, testo);
 console.log(`versione ${righe.VERSIONE}, foto ${righe.VERSIONE_FOTO} (${FOTO.length})`);

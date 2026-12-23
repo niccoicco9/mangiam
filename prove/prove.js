@@ -120,4 +120,7 @@ for (const [id, f] of Object.entries(window.FOTO)) { assert.ok(L.RIC[id], id); a
   const Z = I.stato({ ...w, ['ricette/' + id]: 'null' }); assert.equal(Z.slot[1].r, null); assert.deepEqual(Z.persone[0].pref, []); // eliminata dall'altro telefono
   L.registra({}); assert.equal(L.D.ricette.length, quante);
 }
+// un file con un errore di scrittura non deve uscire: per sw.js il telefono lo scarta in silenzio e resta alla versione vecchia
+for (const f of fs.readdirSync(path.join(__dirname, '..')).filter(f => f.endsWith('.js'))) new (require('vm').Script)(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), { filename: f });
+for (const f of JSON.parse(sw.match(/^const FILE = (.*);$/m)[1]).slice(1)) assert.ok(fs.existsSync(path.join(__dirname, '..', f)), f);
 console.log('tutto bene');
