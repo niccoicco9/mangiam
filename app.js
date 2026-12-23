@@ -284,13 +284,16 @@
   const CURVA = 'cubic-bezier(.32,.72,0,1)', fermi = matchMedia('(prefers-reduced-motion:reduce)');
   const PANNELLI = { ricetta: { asse: 'X', ms: 440 }, mazzo: { asse: 'Y', ms: 460 }, foglio: { asse: 'Y', ms: 420, dentro: '#dentro' } };
   let fretta = 0, presa = null; // fretta: durata della prossima chiusura, quando la decide la velocità del dito
+  // velocità del dito in punti al ms, sugli ultimi 100 ms: un colpo corto conta anche se il telefono manda pochi campioni
+  const segna = (g, d) => { const t = performance.now(); g.orme = [...g.orme.filter(o => t - o[0] < 100), [t, d]]; };
+  const lancio = g => { const t = performance.now(), l = g.orme.filter(o => t - o[0] < 100); return l.length > 1 ? (l.at(-1)[1] - l[0][1]) / Math.max(8, t - l[0][0]) : 0; };
   function posa(n, q, ms = 0) {
-    const sposta = (el, prop, v) => { el.style.transition = ms && !fermi.matches ? `${prop === 'backgroundColor' ? 'background-color' : prop} ${ms}ms ${CURVA}` : 'none'; el.style[prop] = v; };
+    const sposta = (el, prop, v) => { el.style.transition = ms && !fermi.matches ? `${prop === 'backgroundColor' ? 'background-color' : prop} ${ms}ms ${CURVA}${prop === 'transform' ? `,bottom 300ms ${CURVA},max-height 300ms ${CURVA}` : ''}` : 'none'; el.style[prop] = v; };
     sposta($('#' + n), 'transform', `translate${PANNELLI[n].asse}(${q * 100}%)`);
-    if (n === 'foglio') { // si scurisce anche la fascia dell'ora, che è lo sfondo della pagina
-      const buio = Math.max(0, Math.min(1, 1 - q)); sposta($('#velo'), 'opacity', buio);
-      if (innerWidth < 600) sposta(document.body, 'backgroundColor', buio ? `color-mix(in srgb,#04140c ${buio * 66}%,var(--bg))` : 'var(--bg)');
-    }
+    const c = Math.max(0, Math.min(1, 1 - q)); // quanto copre
+    if (n === 'foglio') sposta($('#velo'), 'opacity', c);
+    // la fascia dell'ora è lo sfondo della pagina: prende il colore di quello che copre lo schermo
+    if (n !== 'ricetta' && innerWidth < 600) sposta(document.body, 'backgroundColor', c ? `color-mix(in srgb,${n === 'mazzo' ? `var(--bosco) ${c * 100}%` : `#04140c ${c * 66}%`},var(--bg))` : 'var(--bg)');
     if (n === 'ricetta') sposta($('#app'), 'transform', `translateX(${(q - 1) * 28}%)`); // la pagina sotto si scosta, come in un'app
   }
   function pannello(n, si, html) {
@@ -300,19 +303,18 @@
       if (chiuso || el.chiude) dove.scrollTop = 0;
       el.hidden = false; if (n === 'foglio') $('#velo').hidden = false;
       scrivi(dove, html);
-      if (chiuso) { posa(n, 1); el.offsetHeight; }
-      if (chiuso || el.chiude) { clearTimeout(el.chiude); el.chiude = 0; el.style.pointerEvents = ''; posa(n, 0, p.ms); }
-      else if (alto && !presa && el.offsetHeight !== alto) { posa(n, 1 - alto / el.offsetHeight); el.offsetHeight; posa(n, 0, 300); } // cambia altezza senza saltare
+            if (chiuso || el.chiude) { clearTimeout(el.chiude); el.chiude = 0; el.style.pointerEvents = ''; if (chiuso) { posa(n, 1); el.offsetHeight; el.entra = requestAnimationFrame(() => { el.entra = requestAnimationFrame(() => { el.entra = 0; posa(n, 0, p.ms); }); }); } else posa(n, 0, p.ms); } // due fotogrammi per dipingere il contenuto prima di muoverlo
+      else if (alto && !presa && !el.entra && el.offsetHeight !== alto) { posa(n, 1 - alto / el.offsetHeight); el.offsetHeight; posa(n, 0, 300); } // cambia altezza senza saltare
     } else if (!el.hidden && !el.chiude) {
-      const ms = fermi.matches ? 0 : fretta || p.ms * .8; fretta = 0; el.style.pointerEvents = 'none'; posa(n, 1, ms);
-      el.chiude = setTimeout(() => { el.chiude = 0; el.hidden = true; el.style.pointerEvents = ''; dove.textContent = ''; if (n === 'foglio') { $('#velo').hidden = true; document.body.style.backgroundColor = ''; } if (n === 'ricetta') $('#app').style.transform = ''; }, ms);
+      const ms = fermi.matches ? 0 : fretta || p.ms * .8; fretta = 0; cancelAnimationFrame(el.entra); el.entra = 0; el.style.pointerEvents = 'none'; posa(n, 1, ms);
+      el.chiude = setTimeout(() => { el.chiude = 0; el.hidden = true; el.style.pointerEvents = ''; dove.textContent = ''; if (n === 'foglio') $('#velo').hidden = true; if (n !== 'ricetta') document.body.style.backgroundColor = ''; if (n === 'ricetta') $('#app').style.transform = ''; }, ms);
     }
   }
   // il pannello segue il dito: i fogli verso il basso, la ricetta verso destra
   function prende(x, y, su) {
-    const n = U.foglio ? 'foglio' : U.ric ? 'ricetta' : null, el = n && $('#' + n); if (presa || !el || !el.contains(su) || su.closest('input,textarea,select')) return;
+    const n = U.foglio ? 'foglio' : U.ric ? 'ricetta' : null, el = n && $('#' + n); if (presa || !el || el.entra || !el.contains(su) || su.closest('input,textarea,select')) return;
     const m = new DOMMatrix(getComputedStyle(el).transform), X = PANNELLI[n].asse === 'X', lungo = X ? el.offsetWidth : el.offsetHeight, da = X ? m.m41 : m.m42;
-    presa = { n, X, lungo, da, d: 0, v: 0, x, y, t: performance.now(), tira: false, cima: X || $('#dentro').scrollTop <= 0 || !!su.closest('.maniglia') };
+    presa = { n, X, lungo, da, d: 0, x, y, orme: [], tira: false, cima: X || $('#dentro').scrollTop <= 0 || !!su.closest('.maniglia') };
     if (Math.abs(da) > 1) { presa.tira = true; posa(n, da / lungo); } // era ancora in movimento: si ferma sotto il dito
   }
   function muove(x, y) { // true se il gesto è del pannello e non dello scorrimento
@@ -320,14 +322,14 @@
     if (!z.tira) {
       if (d <= 0 || altro > d || !z.cima) { if (altro > 6 || d < 0 || !z.cima) presa = null; return false; }
       if (d < 7) return true;
-      z.tira = true; z.x = x; z.y = y; z.t = performance.now(); return true;
+      z.tira = true; z.x = x; z.y = y; segna(z, 0); return true;
     }
-    const t = performance.now(), v = (d - z.d) / Math.max(1, t - z.t); z.v = z.v * .4 + v * .6; z.t = t; z.d = d;
+    segna(z, z.d = d);
     const p = z.da + d; posa(z.n, (p >= 0 ? p : z.X ? 0 : -Math.sqrt(-p) * 1.5) / z.lungo); return true;
   }
   function lascia(annullato) { // true se si stava trascinando
     const z = presa; presa = null; if (!z?.tira) return false;
-    const p = Math.max(0, z.da + z.d), v = performance.now() - z.t > 90 ? 0 : z.v; // dito fermo prima di staccarsi: non è un lancio
+    const p = Math.max(0, z.da + z.d), v = lancio(z);
     if (!annullato && (v > .4 || (p > z.lungo * .4 && v > -.2))) { fretta = Math.max(160, Math.min(360, (z.lungo - p) / Math.max(v, 1) * 1.4)); z.n === 'foglio' ? A.chiudi() : A.chiudiric(); }
     else posa(z.n, 0, 360);
     return true;
@@ -336,6 +338,27 @@
   document.addEventListener('touchmove', e => { if (presa && muove(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('touchend', e => { if (lascia() && e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('touchcancel', () => lascia(true));
+  /* Tastiera: iPhone, per mostrare il campo toccato, sposta tutta la pagina e porta il pannello sotto l'ora. Qui il campo si
+     attiva mentre è fuori schermo, così la pagina resta ferma, e poi si alza solo il pannello (o scorre la lista). */
+  const vv = window.visualViewport, scrivibile = e => e?.matches?.('input:not([type=range],[type=file]),textarea') ? e : null;
+  let tocco = null, tastiera = 0;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; tocco = e.touches.length === 1 && [t.clientX, t.clientY]; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const c = scrivibile(e.target) || scrivibile(e.target.closest('label')?.control), t = e.changedTouches[0];
+    if (!T.iPhone || !c || c === document.activeElement || !tocco || Math.hypot(t.clientX - tocco[0], t.clientY - tocco[1]) > 10 || !e.cancelable) return;
+    e.preventDefault(); c.style.transform = 'translateY(-2000px)'; c.focus({ preventScroll: true }); requestAnimationFrame(() => { c.style.transform = ''; if (tastiera) mostraCampo(); });
+  }, { passive: false });
+  function mostraCampo() {
+    const c = scrivibile(document.activeElement), s = c?.closest('#dentro,#schermo'); if (!s) return;
+    const b = c.getBoundingClientRect(), a = s.getBoundingClientRect(), sotto = Math.min(a.bottom, innerHeight - tastiera) - 24, su = a.top + 60;
+    const d = b.bottom > sotto ? Math.min(b.bottom - sotto, b.top - su) : b.top < su - 40 ? b.top - su : 0;
+    if (Math.abs(d) > 1) s.scrollBy({ top: d, behavior: fermi.matches ? 'auto' : 'smooth' });
+  }
+  vv?.addEventListener('resize', () => {
+    const h = innerHeight - vv.height, ora = scrivibile(document.activeElement) && h > 120 && vv.scale === 1 ? Math.round(h) : 0; if (ora === tastiera) return;
+    tastiera = ora; $('#tel').style.setProperty('--tastiera', ora + 'px'); $('#tel').classList.toggle('scrive', !!ora);
+    if (ora) { if (vv.offsetTop > 0 || scrollY > 0) scrollTo(0, 0); setTimeout(mostraCampo, 280); }
+  });
   // al computer, col mouse
   document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) prende(e.clientX, e.clientY, e.target); });
   document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && presa) muove(e.clientX, e.clientY); });
@@ -539,9 +562,9 @@
   for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, alza);
   // trascinare la carta del mazzo
   let tira = null;
-  document.addEventListener('pointerdown', e => { const c = e.target.closest('#attuale'); if (c && !tira) { tira = { c, x: e.clientX, d: 0, v: 0, t: e.timeStamp }; c.setPointerCapture(e.pointerId); c.classList.add('presa'); } });
-  document.addEventListener('pointermove', e => { if (!tira) return; const d = e.clientX - tira.x, s = tira.c.style; tira.v = tira.v * .4 + (d - tira.d) / Math.max(1, e.timeStamp - tira.t) * .6; tira.t = e.timeStamp; tira.d = d; s.setProperty('--x', d + 'px'); s.setProperty('--giro', d / 18 + 'deg'); s.setProperty('--si', Math.max(0, Math.min(1, d / 90))); s.setProperty('--no', Math.max(0, Math.min(1, -d / 90))); });
-  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { if (!tira) return; const { c, d, v } = tira, lancio = Math.abs(v) > .5 && Math.abs(d) > 24 && v * d > 0; tira = null; c.classList.remove('presa', 'torna'); if (t === 'pointerup' && (Math.abs(d) > 90 || lancio)) decidi(d > 0); else for (const v of ['--x', '--giro', '--si', '--no']) c.style.removeProperty(v); });
+  document.addEventListener('pointerdown', e => { const c = e.target.closest('#attuale'); if (c && !tira) { tira = { c, x: e.clientX, d: 0, orme: [[performance.now(), 0]] }; c.setPointerCapture(e.pointerId); c.classList.add('presa'); } });
+  document.addEventListener('pointermove', e => { if (!tira) return; const d = e.clientX - tira.x, s = tira.c.style; segna(tira, tira.d = d); s.setProperty('--x', d + 'px'); s.setProperty('--giro', d / 18 + 'deg'); s.setProperty('--si', Math.max(0, Math.min(1, d / 90))); s.setProperty('--no', Math.max(0, Math.min(1, -d / 90))); });
+  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { if (!tira) return; const { c, d } = tira, v = lancio(tira), colpo = Math.abs(v) > .35 && Math.abs(d) > 24 && v * d > 0; tira = null; c.classList.remove('presa', 'torna'); if (t === 'pointerup' && (Math.abs(d) > 90 || colpo)) decidi(d > 0); else for (const v of ['--x', '--giro', '--si', '--no']) c.style.removeProperty(v); });
   document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'correggi') { const eur = euroScritti(U.foglio.testo); if (eur) correggi(U.foglio.id, eur); return; } const t = U.nuova.trim(); if (t) { S.extra.push({ id: L.sigla(), t, ok: false }); salva(); U.nuova = ''; disegna(); $('#nuova').focus({ preventScroll: true }); } });
   document.addEventListener('toggle', e => { if (e.target.dataset?.k) U['p' + e.target.dataset.k] = e.target.open; }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ncerca') { e.preventDefault(); const x = N.trova(N.bozza)[0]; if (x) A.nmetti(x); return; } if (e.key === 'Escape') U.foglio ? A.chiudi() : U.mazzo ? A.chiudimazzo() : U.ric && A.chiudiric(); if (U.mazzo && e.key === 'ArrowRight') A.si(); if (U.mazzo && e.key === 'ArrowLeft') A.nope(); });
