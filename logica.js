@@ -35,7 +35,8 @@ window.Logica = (() => {
     ceci: [365, 240], borlotti: [365, 240], cannellini: [365, 240], passata: [365, 700], pelati: [365, 400], tonno: [365, 56], cocco: [365, 400], pesto: [120, 190], acciughe: [30], olive: [10],
     salsasoia: [120], tamari: [120], noci: [60], mandorle: [60], piselli: [90], spinaci: [90], merluzzo: [90], gamberi: [90],
     uova: [14], parmigiano: [21], pecorino: [21], patate: [14], cipolla: [14], carote: [10], limone: [10],
-    gnocchi: [14, 500], piadina: [14, 360], scamorza: [14, 250], feta: [14, 200], guanciale: [14, 150], tofu: [14, 250]
+    gnocchi: [14, 500], piadina: [14, 360], scamorza: [14, 250], feta: [14, 200], guanciale: [14, 150], tofu: [14, 250], ravioli: [14, 250], bresaola: [14, 60], salmoneaff: [14, 100],
+    spaghettiriso: [180], mais: [365, 140]
   };
 
   /* Una settimana è { inizio, slot, presi, casa }. Quella in corso sta direttamente nello stato, quella preparata in anticipo in `prossima`
@@ -99,6 +100,11 @@ window.Logica = (() => {
     const o = p.odia.find(x => x in r.ing); if (o) return 'non vuole ' + ING[o].nome.toLowerCase();
     return null;
   }
+  // vero se in quel mese (1-12) il piatto è di stagione: per le verdure che contiene e per com'è, freddo o da inverno
+  const tra = ([da, a], m) => da <= a ? m >= da && m <= a : m >= da || m <= a;
+  const STAGIONI = { estate: [5, 9], inverno: [10, 4] };
+  const stagione = (r, m) => (!r.stag || tra(STAGIONI[r.stag], m)) && Object.keys(r.ing).every(i => !ING[i].mesi || tra(ING[i].mesi, m));
+  const mese = (S, i = 0) => data(S.inizio, S.slot[i]?.d || 0).getMonth() + 1;
   const attivo = s => s.chi.some(Boolean);
   const ricettaDi = (S, i) => { const s = S.slot[i]; return RIC[s.da != null ? S.slot[s.da].r : s.r] || null; };
   // i giorni che la settimana prossima si è già presa non contano più in questa
@@ -234,12 +240,17 @@ window.Logica = (() => {
     const pool = Object.fromEntries(liberi.map(i => [i, adatte(P, i)]));
     const pref = r => S.persone.filter(p => p.pref.includes(r.id)).length;
     const visti = recenti(S), RARO = [1, 0.04, 0.3, 0.65], freschi = Object.keys(S.presi).filter(id => !(id in DURA)), scorte = Object.keys(S.dispensa);
+    // quanto ogni ricetta è adatta a ogni pasto: non cambia da un tentativo all'altro
+    const voglia = Object.fromEntries(liberi.map(i => {
+      const feriale = data(S.inizio, slot[i].d).getDay() % 6 > 0, m = mese(P, i);
+      return [i, pool[i].map(r => (RARO[visti[r.id] || 0] ?? 1) * (1 + 1.5 * r.stili.filter(x => S.stili.includes(x)).length) * (1 + 0.8 * pref(r)) * (stagione(r, m) ? 1 : 0.05)
+        * (1 + 2.5 * freschi.filter(x => x in r.ing).length) * (1 + 0.3 * scorte.filter(x => x in r.ing).length) * (feriale && r.min > 35 ? 0.4 : 1) * (slot[i].m === 'pranzo' && feriale && r.min > 25 ? 0.4 : 1))];
+    }));
     let meglio = null, best = Infinity;
     for (let t = 0; t < tentativi; t++) {
       const usate = {}; slot.forEach((s, i) => { if ((s.fisso || fermi.has(i)) && s.r) usate[s.r] = 1; });
       for (const i of liberi) {
-        const feriale = data(S.inizio, slot[i].d).getDay() % 6 > 0;
-        const r = pool[i].length ? pesata(pool[i], r => (usate[r.id] ? 0.02 : 1) * (RARO[visti[r.id] || 0] ?? 1) * (1 + 2.5 * freschi.filter(x => x in r.ing).length) * (1 + 0.3 * scorte.filter(x => x in r.ing).length) * (1 + 1.5 * r.stili.filter(x => S.stili.includes(x)).length) * (1 + 0.8 * pref(r)) * (feriale && r.min > 35 ? 0.4 : 1) * (slot[i].m === 'pranzo' && feriale && r.min > 25 ? 0.4 : 1)) : null;
+        const r = pool[i].length ? pesata(pool[i], (r, k) => (usate[r.id] ? 0.02 : 1) * voglia[i][k]) : null;
         slot[i].r = r && r.id; if (r) usate[r.id] = (usate[r.id] || 0) + 1;
       }
       const seq = slot.map((s, i) => s.da == null && vale(P, i) ? ricettaDi(P, i) : null).filter(Boolean);
@@ -252,6 +263,7 @@ window.Logica = (() => {
         if (k && r.img[0] === seq[k - 1].img[0]) v += 1.5;
         v -= r.stili.filter(x => S.stili.includes(x)).length * 0.8 + pref(r) * 0.8;
       });
+      for (const i of liberi) if (slot[i].r && !stagione(RIC[slot[i].r], mese(P, i))) v += 4;
       if (v < best) { best = v; meglio = slot.map(s => ({ ...s, chi: [...s.chi] })); }
     }
     return meglio;
@@ -260,5 +272,5 @@ window.Logica = (() => {
   // totale della spesa se nello slot i ci fosse la ricetta id
   const seCambio = (S, i, id) => spesa({ ...S, slot: S.slot.map((s, j) => j === i ? { ...s, r: id, da: null } : s) }).totale;
 
-  return { D, ING, RIC, STILI, DURA, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, costo, motivo, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio };
+  return { D, ING, RIC, STILI, DURA, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio };
 })();

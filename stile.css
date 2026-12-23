@@ -36,7 +36,7 @@ main:focus,section:focus{outline:0}
 .tes .ico{width:24px;height:24px}
 .verde{--t:#12834f}.rosso{--t:#e03a4e}.blu{--t:#2368d8}.giallo{--t:#b97a00}.arancio{--t:#e2620e}.mattone{--t:#b5452a}.cielo{--t:#0b8aa8}.viola{--t:#7a4bd0}
 
-#tel{position:relative;margin-top:env(safe-area-inset-top,0px);height:calc(100% - env(safe-area-inset-top,0px));background:var(--bg);overflow:hidden}
+#tel{position:relative;margin-top:env(safe-area-inset-top,0px);height:calc(100% - env(safe-area-inset-top,0px));background:var(--bg);overflow:hidden;overflow:clip}
 #app{height:100%}
 #schermo{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));scrollbar-width:none}
 #barra{position:absolute;left:14px;right:14px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px;border-radius:30px;background:light-dark(#ffffffe0,#1b2821e6);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 0 0 1px light-dark(#10231a12,#ffffff17),0 12px 32px #06180f33}
@@ -231,7 +231,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .valori ul{flex:1;display:grid;gap:11px}.valori li{display:flex;align-items:center;gap:9px}.valori li span{flex:1}.valori li i{width:13px;height:13px;border-radius:5px}
 
 #velo{position:absolute;inset:0;background:#04140ca8;z-index:6;animation:appare .2s}
-#foglio{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:36px 36px 0 0;z-index:7;padding:30px 18px max(18px,env(safe-area-inset-bottom,0px));display:grid;gap:14px;animation:sale .26s cubic-bezier(.2,.9,.3,1.15);scrollbar-width:none}
+#foglio{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:36px 36px 0 0;z-index:7;padding:30px 18px max(18px,env(safe-area-inset-bottom,0px));display:grid;gap:14px;animation:sale .26s ease-out;scrollbar-width:none}
 #foglio::before{content:"";position:absolute;top:11px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:light-dark(#c3cec6,#405148)}
 #foglio h2{font-size:29px}#foglio h3{font-size:19px;margin-top:2px}#foglio .inter{background:var(--carta);border-radius:24px;padding:14px 16px;box-shadow:var(--ombra)}
 .contes{display:flex;align-items:center;gap:12px}

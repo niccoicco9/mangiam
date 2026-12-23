@@ -19,7 +19,7 @@
   const TAB = { settimana: 'calendar-dots', ricette: 'cooking-pot', spesa: 'basket', noi: 'users-three' };
   // tessera colorata con icona: [icona, tinta]
   const REPARTI = [['carrot', 'verde'], ['cow', 'rosso'], ['fish-simple', 'blu'], ['cheese', 'giallo'], ['grains', 'arancio'], ['jar-label', 'mattone'], ['snowflake', 'cielo'], ['package', 'viola']];
-  const GUSTI = { Tutte: ['squares-four', 'verde'], Preferite: ['heart', 'rosso'], Carne: ['cow', 'mattone'], Pesce: ['fish-simple', 'blu'], Vegetariani: ['plant', 'verde'], veloci: ['lightning', 'giallo'], proteici: ['barbell', 'viola'], leggeri: ['feather', 'cielo'], classici: ['pizza', 'arancio'], economici: ['piggy-bank', 'rosso'], asporto: ['hamburger', 'mattone'] };
+  const GUSTI = { Tutte: ['squares-four', 'verde'], Preferite: ['heart', 'rosso'], Carne: ['cow', 'mattone'], Pesce: ['fish-simple', 'blu'], Vegetariani: ['plant', 'verde'], veloci: ['lightning', 'giallo'], proteici: ['barbell', 'viola'], leggeri: ['feather', 'cielo'], classici: ['pizza', 'arancio'], economici: ['piggy-bank', 'rosso'], asporto: ['hamburger', 'mattone'], Estivi: ['sun', 'giallo'] };
   const tes = ([i, t]) => `<i class="tes ${t}">${ico(i + ':d')}</i>`;
   const foto = (r, c = '', come = 'decoding="async"') => { const f = FOTO[r.id]; return f ? `<img class="foto ${c}" src="foto/${f.f}.webp" alt="" ${come}>` : `<span class="foto disegno ${c}">${P.svg(r)}</span>`; };
 
@@ -119,11 +119,11 @@
   }
 
   /* ---------- Ricette ---------- */
-  const FILTRI = ['Tutte', 'Preferite', 'Carne', 'Pesce', 'Vegetariani', ...Object.values(STILI)];
+  const FILTRI = ['Tutte', 'Preferite', 'Carne', 'Pesce', 'Vegetariani', ...Object.values(STILI), 'Estivi'];
   const chiaveStile = f => Object.keys(STILI).find(k => STILI[k] === f);
   function elenco() {
     const t = U.cerca.trim().toLowerCase(), chiave = chiaveStile(U.filtro);
-    const l = D.ricette.filter(r => (U.filtro === 'Tutte' || r.gruppo === U.filtro || r.stili.includes(chiave) || (U.filtro === 'Preferite' && cuori(r))) && (!t || r.nome.toLowerCase().includes(t) || Object.keys(r.ing).some(i => ING[i].nome.toLowerCase().includes(t))));
+    const l = D.ricette.filter(r => (U.filtro === 'Tutte' || r.gruppo === U.filtro || r.stili.includes(chiave) || (U.filtro === 'Preferite' && cuori(r)) || (U.filtro === 'Estivi' && r.stag === 'estate')) && (!t || r.nome.toLowerCase().includes(t) || Object.keys(r.ing).some(i => ING[i].nome.toLowerCase().includes(t))));
     return l.length ? l.map(r => { const no = S.persone.map(p => [p, L.motivo(r, p)]).filter(x => x[1]); return `<button class="ric" data-c="${r.id}" data-a="ricetta" data-v="${r.id}"><span class="cornice">${foto(r, '', 'loading="lazy" decoding="async"')}<i class="min">${r.min} min</i>${cuori(r) ? `<i class="cuore" title="Piace a ${cuori(r)}">${ico('heart:f')}</i>` : ''}</span><b>${r.nome}</b><small>${no.length ? `<span class="male">${no.map(([p, m]) => `${esc(p.nome)}: ${m}`).join(', ')}</span>` : `${euro(L.costo(S, r))} a testa`}</small></button>`; }).join('') : `<p class="niente">${U.filtro === 'Preferite' && !t ? 'Ancora nessuna. Apri una ricetta e tocca il cuore.' : 'Nessuna ricetta trovata. Prova con un ingrediente, per esempio “zucca”.'}</p>`;
   }
   const ricette = () => `<header class="titolo"><h1>${U.scegli != null ? 'Scegli per ' + nomePasto(U.scegli) : 'Ricette'}</h1>${U.scegli != null ? '<button class="chip" data-a="annullascelta">Annulla</button>' : ''}</header>
@@ -132,7 +132,7 @@
     <div class="gusti scorri">${FILTRI.map(f => `<button data-a="filtro" data-v="${esc(f)}" aria-pressed="${U.filtro === f}">${tes(GUSTI[f] || GUSTI[chiaveStile(f)])}<small>${f}</small></button>`).join('')}</div><div class="griglia" id="elenco">${elenco()}</div>`;
 
   /* ---------- Piatti da scorrere ---------- */
-  const apriMazzo = k => { const p = S.persone[k]; U.mazzo = { k, n: 0, via: [], torna: null, l: D.ricette.filter(r => !L.motivo(r, p) && !p.pref.includes(r.id)).map(r => [Math.random(), r.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]) }; disegna(); $('#mazzo').focus(); };
+  const apriMazzo = k => { const p = S.persone[k]; U.mazzo = { k, n: 0, via: [], torna: null, l: D.ricette.filter(r => !L.motivo(r, p) && !p.pref.includes(r.id)).map(r => [Math.random(), r.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]) }; disegna(); $('#mazzo').focus({ preventScroll: true }); };
   function mazzo() {
     const z = U.mazzo; if (!z) return '';
     const l = z.l.slice(z.n, z.n + 3), p = S.persone[z.k];
@@ -239,7 +239,7 @@
       ${v?.per.length ? `<p>Serve per: ${v.per.join(', ')}.</p>` : ''}<form id="correggi"><label for="pagato">Quanto l'avete pagato?</label><div class="euro"><input id="pagato" data-i="pagato" inputmode="decimal" enterkeyhint="done" placeholder="0,00" value="${esc(f.testo || '')}" autocomplete="off"><span>€ ${unita}</span></div><small>Vale solo per ${S.negozio === 'altro' ? 'questo supermercato' : esc(L.negozio(S).nome)} e resta anche nelle prossime settimane.</small><button class="primo" ${euroScritti(f.testo) ? '' : 'disabled'}>Salva il prezzo</button></form>
       ${p.origine === 'vostro' ? '<button class="testuale" data-a="prezzoiniziale">Torna al prezzo di partenza</button>' : ''}`;
   }
-  const idee = i => { const w = V(), visti = L.recenti(w), attuale = L.ricettaDi(w, i), usate = new Set(w.slot.map((_, j) => L.ricettaDi(w, j)?.id)), l = L.adatte(w, i).filter(r => r !== attuale).map(r => [Math.random() + (usate.has(r.id) ? 2 : 0) + ([0, 1, .4][visti[r.id]] || 0) - .25 * r.stili.filter(x => S.stili.includes(x)).length, r.id]).sort((a, b) => a[0] - b[0]); return l.slice(0, 4).map(x => x[1]); };
+  const idee = i => { const w = V(), visti = L.recenti(w), attuale = L.ricettaDi(w, i), usate = new Set(w.slot.map((_, j) => L.ricettaDi(w, j)?.id)), l = L.adatte(w, i).filter(r => r !== attuale).map(r => [Math.random() + (usate.has(r.id) ? 2 : 0) + ([0, 1, .4][visti[r.id]] || 0) + (L.stagione(r, L.mese(w, i)) ? 0 : 1) - .25 * r.stili.filter(x => S.stili.includes(x)).length, r.id]).sort((a, b) => a[0] - b[0]); return l.slice(0, 4).map(x => x[1]); };
 
   // i pasti ancora da venire che non vanno più bene a chi li mangia
   const daSostituire = w => w.slot.map((_, i) => i).filter(i => L.problemi(w, i).length && !L.passato(w, i) && !L.ceduto(w, i));
@@ -294,7 +294,7 @@
     const a = $('#avviso'), [az, nome, val] = bottone === true ? ['annulla', 'Annulla'] : bottone || []; mostra(a, true, `<span>${esc(t)}</span>${az ? `<button data-a="${az}"${val ? ` data-v="${esc(val)}"` : ''}>${nome}</button>` : ''}`);
     clearTimeout(timer); if (!Array.isArray(bottone) || val) timer = setTimeout(() => mostra(a, false), 6000);
   }
-  const apriFoglio = f => { U.foglio = f; $('#foglio').scrollTop = 0; disegna(); $('#foglio').focus(); };
+  const apriFoglio = f => { U.foglio = f; $('#foglio').scrollTop = 0; disegna(); $('#foglio').focus({ preventScroll: true }); };
   const correggi = (id, eur) => muta(eur ? 'Prezzo aggiornato' : 'Tornato al prezzo di partenza', () => { const l = S.prezzi[S.negozio] ||= {}; if (eur) l[id] = { eur, conf: L.prezzo(S, id).conf, data: L.oggi() }; else delete l[id]; U.foglio = null; });
 
   /* ---------- Da un telefono all'altro ---------- */
@@ -355,7 +355,7 @@
     nuovasett: () => muta('Nuova settimana pronta', () => { daOggi(); S.casa = {}; S.extra = S.extra.filter(x => !x.ok); }),
     sostituisci: () => muta('Piatti sostituiti', () => { for (const i of daSostituire(V())) { const s = W().slot[i]; if (!L.problemi(V(), i).length) continue; const id = idee(s.da != null ? s.da : i)[0]; if (id) metti(s.da != null ? s.da : i, id); else { s.r = null; s.da = null; } } }),
     giorno: v => { const g = $('#g' + v), m = $('#schermo'); m.scrollTo({ top: g.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 84, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
-    ricetta: v => { const [id, i] = v.split(':'); U.ric = id; U.slot = i ? +i : null; U.fatti = []; $('#ricetta').scrollTop = 0; disegna(); $('#ricetta').focus(); T.sveglio(true); },
+    ricetta: v => { const [id, i] = v.split(':'); U.ric = id; U.slot = i ? +i : null; U.fatti = []; $('#ricetta').scrollTop = 0; disegna(); $('#ricetta').focus({ preventScroll: true }); T.sveglio(true); },
     chiudiric: () => { U.ric = null; T.sveglio(false); disegna(); $('#schermo').focus({ preventScroll: true }); },
     fatto: v => { const n = U.fatti.indexOf(+v); n < 0 ? U.fatti.push(+v) : U.fatti.splice(n, 1); disegna(); },
     porz: v => { U.porz = Math.min(8, Math.max(1, U.porz + +v)); disegna(); },
