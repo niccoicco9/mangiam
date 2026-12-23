@@ -350,8 +350,9 @@
   }, { passive: false });
   function mostraCampo() {
     const c = scrivibile(document.activeElement), s = c?.closest('#dentro,#schermo'); if (!s) return;
-    const b = c.getBoundingClientRect(), a = s.getBoundingClientRect(), sotto = Math.min(a.bottom, innerHeight - tastiera) - 24, su = a.top + 60;
-    const d = b.bottom > sotto ? Math.min(b.bottom - sotto, b.top - su) : b.top < su - 40 ? b.top - su : 0;
+    // se il campo ha il suo pulsante, si devono vedere tutti e due
+    const b = c.getBoundingClientRect(), fine = (c.form?.querySelector('.primo') || c).getBoundingClientRect().bottom, a = s.getBoundingClientRect(), sotto = Math.min(a.bottom, innerHeight - tastiera) - 16, su = a.top + 60;
+    const d = fine > sotto ? Math.min(fine - sotto, b.top - su) : b.top < su - 40 ? b.top - su : 0;
     if (Math.abs(d) > 1) s.scrollBy({ top: d, behavior: fermi.matches ? 'auto' : 'smooth' });
   }
   vv?.addEventListener('resize', () => {
@@ -359,6 +360,8 @@
     tastiera = ora; $('#tel').style.setProperty('--tastiera', ora + 'px'); $('#tel').classList.toggle('scrive', !!ora);
     if (ora) { if (vv.offsetTop > 0 || scrollY > 0) scrollTo(0, 0); setTimeout(mostraCampo, 280); }
   });
+  // le frecce sopra la tastiera, o una tastiera esterna, spostano la pagina lo stesso: la si rimette al suo posto
+  vv?.addEventListener('scroll', () => { if (vv.offsetTop > 0 && vv.scale === 1 && scrivibile(document.activeElement)) { scrollTo(0, 0); mostraCampo(); } });
   // al computer, col mouse
   document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) prende(e.clientX, e.clientY, e.target); });
   document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && presa) muove(e.clientX, e.clientY); });
@@ -386,6 +389,7 @@
       $('#app').inert = !!(U.ric || U.foglio || U.mazzo); $('#ricetta').inert = !!U.foglio;
     });
     if (!su) segui();
+    if (tastiera) requestAnimationFrame(mostraCampo);
   }
   function avviso(t, bottone) { // bottone: true = Annulla, oppure [azione, testo] per un avviso che resta, [azione, testo, valore] per uno che passa
     const a = $('#avviso'), [az, nome, val] = bottone === true ? ['annulla', 'Annulla'] : bottone || []; mostra(a, true, `<span>${esc(t)}</span>${az ? `<button data-a="${az}"${val ? ` data-v="${esc(val)}"` : ''}>${nome}</button>` : ''}`);
