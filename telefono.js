@@ -51,5 +51,5 @@ window.Telefono = (() => {
   // su iPhone, chiusa la tastiera, la pagina può restare spostata in alto
   document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.matches('input,textarea,select')) scrollTo(0, 0); }, 150));
 
-  return { daInstallare: iPhone && !installata, leggi, manda, copia, appunti, sveglio, avvia, aggiorna };
+  return { iPhone, daInstallare: iPhone && !installata, leggi, manda, copia, appunti, sveglio, avvia, aggiorna };
 })();
