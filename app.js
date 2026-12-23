@@ -4,11 +4,12 @@
   const $ = s => document.querySelector(s);
   const CHIAVE = 'mangiam-v1';
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const euro = n => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+  const EURO = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }), DATE = {}; // tenuti pronti: crearli a ogni scritta è lento
+  const euro = n => EURO.format(n);
   const diff = n => Math.abs(n) < 0.05 ? 'stessa spesa' : (n > 0 ? '+' : '−') + ' ' + euro(Math.abs(n));
   const giornoLungo = d => L.data(d).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
   const maiusc = t => t[0].toUpperCase() + t.slice(1);
-  const giorno = (d, o) => L.data(S.inizio, d).toLocaleDateString('it-IT', o);
+  const giorno = (d, o) => (DATE[JSON.stringify(o)] ||= new Intl.DateTimeFormat('it-IT', o)).format(L.data(S.inizio, d));
   const peso = g => g >= 1000 ? (g / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + '\u00a0kg' : Math.round(g) + '\u00a0g';
   const mezzi = n => { const v = Math.max(0.5, Math.round(n * 2) / 2), i = Math.floor(v); return (i || '') + (v > i ? '½' : ''); };
   const quanto = (id, g) => { const x = ING[id]; return x.q || (x.pz ? mezzi(g / x.pz) : peso(g < 20 ? g : Math.round(g / 5) * 5)); };
@@ -20,16 +21,17 @@
   const REPARTI = [['carrot', 'verde'], ['cow', 'rosso'], ['fish-simple', 'blu'], ['cheese', 'giallo'], ['grains', 'arancio'], ['jar-label', 'mattone'], ['snowflake', 'cielo'], ['package', 'viola']];
   const GUSTI = { Tutte: ['squares-four', 'verde'], Preferite: ['heart', 'rosso'], Carne: ['cow', 'mattone'], Pesce: ['fish-simple', 'blu'], Vegetariani: ['plant', 'verde'], veloci: ['lightning', 'giallo'], proteici: ['barbell', 'viola'], leggeri: ['feather', 'cielo'], classici: ['pizza', 'arancio'], economici: ['piggy-bank', 'rosso'], asporto: ['hamburger', 'mattone'] };
   const tes = ([i, t]) => `<i class="tes ${t}">${ico(i + ':d')}</i>`;
-  const foto = (r, c = '') => { const f = FOTO[r.id]; return f ? `<img class="foto ${c}" src="foto/${f.f}.webp" alt="" loading="lazy" decoding="async">` : `<span class="foto disegno ${c}">${P.svg(r)}</span>`; };
+  const foto = (r, c = '', come = 'decoding="async"') => { const f = FOTO[r.id]; return f ? `<img class="foto ${c}" src="foto/${f.f}.webp" alt="" ${come}>` : `<span class="foto disegno ${c}">${P.svg(r)}</span>`; };
 
   let S = L.nuovo(), prima = null, timer = 0;
   try {
     const testo = localStorage.getItem(CHIAVE), letto = testo && L.ripulito(JSON.parse(testo));
     if (letto) S = letto; else if (testo) localStorage.setItem(CHIAVE + '-vecchio', testo); // non si legge più: si mette da parte, non si perde
+    if (S.slot.length) S.pronto = true; // un “Rivedi il primo avvio” lasciato a metà non nasconde la settimana
   } catch { }
   // stato della sola interfaccia
-  let U = { tab: 'settimana', passo: 0, g: 0, ric: null, slot: null, foglio: null, fatti: [], porz: 2, nuova: '', cerca: '', filtro: 'Tutte', scegli: null, scroll: {}, mazzo: null };
-  const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch { } };
+  let U = { tab: 'settimana', passo: 0, g: 0, ric: null, slot: null, foglio: null, fatti: [], porz: 2, nuova: '', cerca: '', filtro: 'Tutte', scegli: null, scroll: {}, mazzo: null, rivedi: false };
+  const salva = () => { if (prima) { prima = null; mostra($('#avviso'), false); } try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch { } };
 
   const chip = (a, v, t, on, extra = '') => `<button class="chip" data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}" ${extra}>${t}</button>`;
   const inter = (a, t, sotto, on) => `<button class="riga inter" role="switch" aria-checked="${!!on}" data-a="${a}"><span><b>${t}</b><small>${sotto}</small></span><i></i></button>`;
@@ -54,13 +56,13 @@
   const stili = () => `<div class="stili">${Object.entries(STILI).map(([k, n]) => `<button data-a="stile" data-v="${k}" aria-pressed="${S.stili.includes(k)}">${tes(GUSTI[k])}<b>${n}</b></button>`).join('')}</div>`;
 
   function avvio() {
-    if (!U.passo) return `<div class="benvenuto"><div class="piatti" aria-hidden="true">${['pennepomodorini', 'salmonefinocchi', 'risozucca'].map(x => foto(RIC[x])).join('')}</div><div class="testo"><p class="logo">${marchio}mangiam</p><h1>Stasera si mangia <mark>bene</mark></h1><p>Dite dove fate la spesa e quanto volete spendere. Al resto della settimana penso io.</p>${T.daInstallare ? '<button class="primo lime" data-a="installa">Mettila sulla schermata Home</button><button class="testuale" data-a="passo" data-v="1">Usala qui nel browser</button>' : `<button class="primo lime" data-a="passo" data-v="1">Cominciamo${ico('arrow-right:b')}</button><button class="testuale" data-a="incolla">Ho ricevuto una settimana</button>`}</div></div>`;
+    if (!U.passo) return `<div class="benvenuto"><div class="piatti" aria-hidden="true">${['pennepomodorini', 'salmonefinocchi', 'risozucca'].map(x => foto(RIC[x])).join('')}</div><div class="testo"><p class="logo">${marchio}mangiam</p><h1>Stasera si mangia <mark>bene</mark></h1><p>Dite dove fate la spesa e quanto volete spendere. Al resto della settimana penso io.</p>${T.daInstallare ? '<button class="primo lime" data-a="installa">Mettila sulla schermata Home</button><button class="testuale" data-a="passo" data-v="1">Usala qui nel browser</button>' : `<button class="primo lime" data-a="passo" data-v="1">Cominciamo${ico('arrow-right:b')}</button>${U.rivedi ? '<button class="testuale" data-a="tab" data-v="settimana">Torna alla settimana</button>' : '<button class="testuale" data-a="incolla">Ho ricevuto una settimana</button>'}`}</div></div>`;
     const c = [null,
       ['Dove fate la spesa?', 'Serve a stimare il conto finale.', negozi(), ['storefront', 'arancio']],
       ['Quanto volete spendere?', 'Il menù cerca di stare sotto questa cifra.', '<div class="scatola">' + budget() + '</div><h3>Quali pasti?</h3><div class="scatola">' + pasti() + '</div>', ['wallet', 'verde']],
       ['Chi mangia?', 'Potete avere gusti diversi: ogni piatto deve andare bene a chi lo mangia.', S.persone.map(persona).join(''), ['users-three', 'viola']],
       ['Che settimana vi va?', 'Scegliete anche più di uno stile, oppure nessuno.', stili(), ['calendar-heart', 'rosso']]][U.passo];
-    return `<div class="passi"><header><button class="tondo" data-a="passo" data-v="${U.passo - 1}" aria-label="Indietro">${ico('caret-left:b')}</button><div class="avanza" role="img" aria-label="Passo ${U.passo} di 4">${[1, 2, 3, 4].map(i => `<i class="${i <= U.passo ? 'on' : ''}"></i>`).join('')}</div></header>${tes(c[3])}<h1>${c[0]}</h1><p>${c[1]}</p>${c[2]}</div><footer class="piede"><button class="primo" ${U.passo < 4 ? `data-a="passo" data-v="${U.passo + 1}">Avanti` : 'data-a="crea">Prepara la settimana'}${ico('arrow-right:b')}</button></footer>`;
+    return `<div class="passi" data-c="${U.passo}"><header><button class="tondo" data-a="passo" data-v="${U.passo - 1}" aria-label="Indietro">${ico('caret-left:b')}</button><div class="avanza" role="img" aria-label="Passo ${U.passo} di 4">${[1, 2, 3, 4].map(i => `<i class="${i <= U.passo ? 'on' : ''}"></i>`).join('')}</div></header>${tes(c[3])}<h1>${c[0]}</h1><p>${c[1]}</p>${c[2]}</div><footer class="piede"><button class="primo" ${U.passo < 4 ? `data-a="passo" data-v="${U.passo + 1}">Avanti` : 'data-a="crea">Prepara la settimana'}${ico('arrow-right:b')}</button></footer>`;
   }
 
   /* ---------- Settimana ---------- */
@@ -103,7 +105,7 @@
   function elenco() {
     const t = U.cerca.trim().toLowerCase(), chiave = chiaveStile(U.filtro);
     const l = D.ricette.filter(r => (U.filtro === 'Tutte' || r.gruppo === U.filtro || r.stili.includes(chiave) || (U.filtro === 'Preferite' && cuori(r))) && (!t || r.nome.toLowerCase().includes(t) || Object.keys(r.ing).some(i => ING[i].nome.toLowerCase().includes(t))));
-    return l.length ? l.map(r => { const no = S.persone.map(p => [p, L.motivo(r, p)]).filter(x => x[1]); return `<button class="ric" data-a="ricetta" data-v="${r.id}"><span class="cornice">${foto(r)}<i class="min">${r.min} min</i>${cuori(r) ? `<i class="cuore" title="Piace a ${cuori(r)}">${ico('heart:f')}</i>` : ''}</span><b>${r.nome}</b><small>${no.length ? `<span class="male">${no.map(([p, m]) => `${esc(p.nome)}: ${m}`).join(', ')}</span>` : `${euro(L.costo(S, r))} a testa`}</small></button>`; }).join('') : `<p class="niente">${U.filtro === 'Preferite' && !t ? 'Ancora nessuna. Apri una ricetta e tocca il cuore.' : 'Nessuna ricetta trovata. Prova con un ingrediente, per esempio “zucca”.'}</p>`;
+    return l.length ? l.map(r => { const no = S.persone.map(p => [p, L.motivo(r, p)]).filter(x => x[1]); return `<button class="ric" data-c="${r.id}" data-a="ricetta" data-v="${r.id}"><span class="cornice">${foto(r, '', 'loading="lazy" decoding="async"')}<i class="min">${r.min} min</i>${cuori(r) ? `<i class="cuore" title="Piace a ${cuori(r)}">${ico('heart:f')}</i>` : ''}</span><b>${r.nome}</b><small>${no.length ? `<span class="male">${no.map(([p, m]) => `${esc(p.nome)}: ${m}`).join(', ')}</span>` : `${euro(L.costo(S, r))} a testa`}</small></button>`; }).join('') : `<p class="niente">${U.filtro === 'Preferite' && !t ? 'Ancora nessuna. Apri una ricetta e tocca il cuore.' : 'Nessuna ricetta trovata. Prova con un ingrediente, per esempio “zucca”.'}</p>`;
   }
   const ricette = () => `<header class="titolo"><h1>${U.scegli != null ? 'Scegli per ' + nomePasto(U.scegli) : 'Ricette'}</h1>${U.scegli != null ? '<button class="chip" data-a="annullascelta">Annulla</button>' : ''}</header>
     <label class="cerca" for="cerca">${ico('magnifying-glass:b')}<input id="cerca" data-i="cerca" type="search" placeholder="Piatto o ingrediente" value="${esc(U.cerca)}" aria-label="Cerca un piatto o un ingrediente" autocomplete="off"></label>
@@ -111,33 +113,37 @@
     <div class="gusti scorri">${FILTRI.map(f => `<button data-a="filtro" data-v="${esc(f)}" aria-pressed="${U.filtro === f}">${tes(GUSTI[f] || GUSTI[chiaveStile(f)])}<small>${f}</small></button>`).join('')}</div><div class="griglia" id="elenco">${elenco()}</div>`;
 
   /* ---------- Piatti da scorrere ---------- */
-  const apriMazzo = k => { const p = S.persone[k]; U.mazzo = { k, n: 0, l: D.ricette.filter(r => !L.motivo(r, p) && !p.pref.includes(r.id)).map(r => [Math.random(), r.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]) }; disegna(); $('#mazzo').focus(); };
+  const apriMazzo = k => { const p = S.persone[k]; U.mazzo = { k, n: 0, via: [], torna: null, l: D.ricette.filter(r => !L.motivo(r, p) && !p.pref.includes(r.id)).map(r => [Math.random(), r.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]) }; disegna(); $('#mazzo').focus(); };
   function mazzo() {
     const z = U.mazzo; if (!z) return '';
     const l = z.l.slice(z.n, z.n + 3), p = S.persone[z.k];
+    // le carte già decise restano sopra le altre finché non sono uscite
+    const una = (id, stile, resto) => { const r = RIC[id]; return `<article data-c="${id}" ${resto} style="${stile}">${foto(r)}<span class="timbro si">Mi piace</span><span class="timbro no">No</span><span class="sotto"><strong>${r.nome}</strong>${pillole(r)}</span></article>`; };
+    const carte = [...z.via.map(({ id, si }) => una(id, `--j:0;--x:${si ? 130 : -130}%;--giro:${si ? 18 : -18}deg;${si ? '--si' : '--no'}:1`, 'class="scorri-carta via" aria-hidden="true"')),
+      ...l.map((id, j) => una(id, `--j:${j}`, `class="scorri-carta${!j && z.torna === id ? ' torna' : ''}" ${j ? 'aria-hidden="true"' : 'id="attuale"'}`))].reverse().join('');
     return `<header><button class="tondo" data-a="chiudimazzo" aria-label="Chiudi">${ico('x:b')}</button><div class="seg">${S.persone.map((q, k) => `<button data-a="mazzo" data-v="${k}" aria-pressed="${z.k === k}">${esc(q.nome)}</button>`).join('')}</div><span class="quanti">${ico('heart:f')}${p.pref.length}</span></header>
-      <div class="pila">${l.length ? l.map((id, j) => { const r = RIC[id]; return `<article class="scorri-carta" style="--j:${j}" ${j ? 'aria-hidden="true"' : 'id="attuale"'}>${foto(r)}<span class="timbro si">Mi piace</span><span class="timbro no">No</span><span class="sotto"><strong>${r.nome}</strong>${pillole(r)}</span></article>`; }).reverse().join('') : `<div class="finito">${tes(['heart', 'rosso'])}<h2>Finiti!</h2><p>${esc(p.nome)}: ${p.pref.length} ${p.pref.length === 1 ? 'piatto preferito' : 'piatti preferiti'}. Tornano più spesso dal prossimo “Rimescola”.</p><button class="primo" data-a="chiudimazzo">Fatto</button></div>`}</div>
+      <div class="pila">${l.length ? '' : `<div class="finito">${tes(['heart', 'rosso'])}<h2>Finiti!</h2><p>${esc(p.nome)}: ${p.pref.length} ${p.pref.length === 1 ? 'piatto preferito' : 'piatti preferiti'}. Tornano più spesso dal prossimo “Rimescola”.</p><button class="primo" data-a="chiudimazzo">Fatto</button></div>`}${carte}</div>
       ${l.length ? `<footer><button class="no" data-a="nope" aria-label="Non mi piace">${ico('x:b')}</button><button class="si" data-a="si" aria-label="Mi piace">${ico('heart:f')}</button><button data-a="indietromazzo" aria-label="Torna al piatto prima" ${z.n ? '' : 'disabled'}>${ico('arrow-counter-clockwise:b')}</button></footer>` : ''}`;
   }
   function decidi(si) {
-    const z = U.mazzo, c = $('#attuale'); if (!z || !c || c.dataset.via) return; c.dataset.via = 1;
-    const id = z.l[z.n], l = S.persone[z.k].pref; if (si && !l.includes(id)) { l.push(id); salva(); }
-    c.classList.add('via'); c.style.setProperty('--x', (si ? 130 : -130) + '%'); c.style.setProperty('--giro', (si ? 18 : -18) + 'deg'); c.style.setProperty(si ? '--si' : '--no', 1);
-    setTimeout(() => { if (U.mazzo === z) { z.n++; disegna(); } }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 240);
+    const z = U.mazzo, id = z?.l[z.n]; if (!id) return;
+    const l = S.persone[z.k].pref, esce = { id, si }; if (si && !l.includes(id)) { l.push(id); salva(); }
+    z.via.push(esce); z.n++; z.torna = null; disegna();
+    setTimeout(() => { const n = z.via.indexOf(esce); if (n >= 0) { z.via.splice(n, 1); if (U.mazzo === z) disegna(); } }, 260);
   }
 
   /* ---------- Spesa ---------- */
   const comprare = v => v.conf ? (v.formato ? (v.conf > 1 ? v.conf + ' × ' : '') + v.formato : `${v.conf} × ${peso(v.taglia)}`) : v.pezzi ? `${v.pezzi} pz` : peso(v.compra);
   function spesa() {
     const sp = L.spesa(S), da = sp.voci.filter(v => !v.casa), casa = sp.voci.filter(v => v.casa), presi = da.filter(v => S.presi[v.id]).length + S.extra.filter(x => x.ok).length, tot = da.length + S.extra.length;
-    const riga = v => { const av = v.compra - v.g; return `<li class="${S.presi[v.id] ? 'preso' : ''}"><button class="spunta" role="checkbox" aria-checked="${!!S.presi[v.id]}" data-a="preso" data-v="${v.id}"><i>${ico('check:b')}</i><span><b>${v.nome}</b><small>${comprare(v)}${v.nota ? ', ' + v.nota : ''}${v.conf && av > v.compra * .15 ? ` · avanzano ${peso(Math.round(av / 5) * 5)}` : ''}</small></span></button><button class="prezzo" data-a="prezzo" data-v="${v.id}" aria-label="${v.nome}, ${v.stima ? 'circa ' : ''}${euro(v.eur)}: da dove viene il prezzo">${v.stima ? '~ ' : ''}${euro(v.eur)}</button><button class="incasa" data-a="casa" data-v="${v.id}" title="Ce l'abbiamo già" aria-label="${v.nome}: ce l'abbiamo già in casa">${ico('house-line:b')}</button></li>`; };
+    const riga = v => { const av = v.compra - v.g; return `<li data-c="${v.id}" class="${S.presi[v.id] ? 'preso' : ''}"><button class="spunta" role="checkbox" aria-checked="${!!S.presi[v.id]}" data-a="preso" data-v="${v.id}"><i>${ico('check:b')}</i><span><b>${v.nome}</b><small>${comprare(v)}${v.nota ? ', ' + v.nota : ''}${v.conf && av > v.compra * .15 ? ` · avanzano ${peso(Math.round(av / 5) * 5)}` : ''}</small></span></button><button class="prezzo" data-a="prezzo" data-v="${v.id}" aria-label="${v.nome}, ${v.stima ? 'circa ' : ''}${euro(v.eur)}: da dove viene il prezzo">${v.stima ? '~ ' : ''}${euro(v.eur)}</button><button class="incasa" data-a="casa" data-v="${v.id}" title="Ce l'abbiamo già" aria-label="${v.nome}: ce l'abbiamo già in casa">${ico('house-line:b')}</button></li>`; };
     const capo = (t, n, a, b) => `<h2>${tes(t)}${n}${b ? `<small>${a}/${b}</small>` : ''}</h2>`;
     return `<header class="titolo"><h1>Spesa</h1><button class="chip" data-a="mandalista">${ico('export:b')}Manda</button></header>
       <section class="carrello">${anello(tot ? presi / tot : 0, `<b>${presi}</b><small>di ${tot}</small>`)}<div><small>${S.negozio === 'altro' ? 'Totale stimato' : 'Al ' + esc(L.negozio(S).nome) + ', circa'}</small><b>${euro(sp.totale)}</b><span>${sp.totale > S.budget ? euro(sp.totale - S.budget) + ' oltre il budget' : 'Dentro i ' + S.budget + ' €'}</span></div></section>
       <p class="guida">Tocca un prezzo per correggerlo: ${'~'} vuol dire stimato. Tocca ${ico('house-line:b')} se ce l'avete già.</p>
-      ${D.reparti.map((n, k) => { const l = da.filter(v => v.rep === k); return l.length ? `<section class="reparto">${capo(REPARTI[k], n, l.filter(v => S.presi[v.id]).length, l.length)}<ul>${l.map(riga).join('')}</ul></section>` : ''; }).join('')}
-      <section class="reparto">${capo(['plus-square', 'verde'], 'Aggiunte da voi')}<ul>${S.extra.map((x, i) => `<li class="${x.ok ? 'preso' : ''}"><button class="spunta" role="checkbox" aria-checked="${!!x.ok}" data-a="extraok" data-v="${i}"><i>${ico('check:b')}</i><span><b>${esc(x.t)}</b></span></button><button class="incasa" data-a="extravia" data-v="${i}" aria-label="Togli ${esc(x.t)}">${ico('x:b')}</button></li>`).join('')}
-      <li><form id="aggiungi"><input id="nuova" data-i="nuova" value="${esc(U.nuova)}" enterkeyhint="done" placeholder="Caffè, detersivo…" aria-label="Aggiungi alla lista" maxlength="60" autocomplete="off"><button class="tondo pieno" aria-label="Aggiungi">${ico('plus:b')}</button></form></li></ul></section>
+      ${D.reparti.map((n, k) => { const l = da.filter(v => v.rep === k); return l.length ? `<section class="reparto" data-c="${k}">${capo(REPARTI[k], n, l.filter(v => S.presi[v.id]).length, l.length)}<ul>${l.map(riga).join('')}</ul></section>` : ''; }).join('')}
+      <section class="reparto" data-c="extra">${capo(['plus-square', 'verde'], 'Aggiunte da voi')}<ul>${S.extra.map((x, i) => `<li data-c="x${i}" class="${x.ok ? 'preso' : ''}"><button class="spunta" role="checkbox" aria-checked="${!!x.ok}" data-a="extraok" data-v="${i}"><i>${ico('check:b')}</i><span><b>${esc(x.t)}</b></span></button><button class="incasa" data-a="extravia" data-v="${i}" aria-label="Togli ${esc(x.t)}">${ico('x:b')}</button></li>`).join('')}
+      <li data-c="aggiungi"><form id="aggiungi"><input id="nuova" data-i="nuova" value="${esc(U.nuova)}" enterkeyhint="done" placeholder="Caffè, detersivo…" aria-label="Aggiungi alla lista" maxlength="60" autocomplete="off"><button class="tondo pieno" aria-label="Aggiungi">${ico('plus:b')}</button></form></li></ul></section>
       ${casa.length ? `<section class="reparto">${capo(['house-line', 'blu'], "Ce l'avete già")}<div class="chips">${casa.map(v => chip('casa', v.id, v.nome + ico('x:b'), true, `aria-label="Rimetti ${v.nome} in lista"`)).join('')}</div></section>` : ''}
       ${sp.base.length ? `<section class="reparto">${capo(['jar-label', 'giallo'], 'Controllate in dispensa')}<p>${sp.base.map(b => b.nome.toLowerCase()).join(', ').replace(/^./, c => c.toUpperCase())}. Non sono nel conto.</p></section>` : ''}`;
   }
@@ -162,7 +168,7 @@
     const av = s ? L.avanziDi(S, src).length : 0;
     const tot = r.n.p * 4 + r.n.c * 4 + r.n.f * 9, macro = [['Proteine', r.n.p, 4, 'p'], ['Carboidrati', r.n.c, 4, 'c'], ['Grassi', r.n.f, 9, 'f']];
     let giro = 0; const archi = macro.map(([, g, k, c]) => { const q = g * k / tot * 100, a = `<circle class="${c}" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${Math.max(1, q - 3.5)} 100" stroke-dashoffset="${-giro - 1.75}"/>`; giro += q; return a; }).join('');
-    return `<div class="copertina">${foto(r)}<button class="tondo" data-a="chiudiric" aria-label="Indietro">${ico('caret-left:b')}</button></div><div class="corpo">
+    return `<div class="copertina" data-c="${r.id}">${foto(r, '', 'decoding="sync"')}<button class="tondo" data-a="chiudiric" aria-label="Indietro">${ico('caret-left:b')}</button></div><div class="corpo" data-c="corpo-${r.id}">
       <h1>${r.nome}</h1>
       <div class="numeri"><p>${tes(['clock', 'blu'])}<b>${r.min}</b><small>minuti</small></p><p>${tes(['fire', 'arancio'])}<b>${Math.round(r.n.kcal)}</b><small>kcal</small></p><p>${tes(['coins', 'giallo'])}<b>${euro(L.costo(S, r)).replace(/\s*€/, '')}</b><small>€ a testa</small></p>${r.box ? `<p>${tes(['bowl-food', 'verde'])}<b>Sì</b><small>anche domani</small></p>` : ''}</div>
       <div class="cuori">${S.persone.map((p, k) => `<button data-a="pref" data-v="${k}:${r.id}" aria-pressed="${p.pref.includes(r.id)}">${iniz(p, k)}<span>Piace a ${esc(p.nome)}</span>${ico(p.pref.includes(r.id) ? 'heart:f' : 'heart:b')}</button>`).join('')}</div>
@@ -187,7 +193,7 @@
     const i = f.i, s = S.slot[i], ora = L.spesa(S).totale;
     return `<h2>${maiusc(nomePasto(i))}</h2><div class="cuori">${S.persone.map((p, k) => `<button data-a="chi" data-v="${i}:${k}" aria-pressed="${!!s.chi[k]}">${iniz(p, k)}<span>${esc(p.nome)}</span>${ico(s.chi[k] ? 'check-circle:f' : 'plus:b')}</button>`).join('')}</div>
       ${L.attivo(s) ? `${s.r || s.da != null ? inter('fissa', 'Tieni questo piatto', 'Resta al suo posto quando rimescoli', s.fisso) : ''}
-      <h3>Oppure cambia con</h3><div class="alt">${f.alt.map(id => { const r = RIC[id], d = L.seCambio(S, i, id) - ora; return `<button data-a="usa" data-v="${i}:${id}">${foto(r)}<span><b>${r.nome}</b><small>${r.min} min · ${Math.round(r.n.kcal)} kcal</small></span><em class="${d < -.05 ? 'meno' : ''}">${diff(d)}</em></button>`; }).join('') || '<p>Nessun’altra ricetta va bene per chi mangia.</p>'}</div>
+      <h3>Oppure cambia con</h3><div class="alt">${f.alt.map(id => { const r = RIC[id], d = L.seCambio(S, i, id) - ora; return `<button data-c="${id}" data-a="usa" data-v="${i}:${id}">${foto(r)}<span><b>${r.nome}</b><small>${r.min} min · ${Math.round(r.n.kcal)} kcal</small></span><em class="${d < -.05 ? 'meno' : ''}">${diff(d)}</em></button>`; }).join('') || '<p>Nessun’altra ricetta va bene per chi mangia.</p>'}</div>
       <div class="due"><button class="chip" data-a="altre">${ico('shuffle:b')}Altre idee</button><button class="chip" data-a="tutte" data-v="${i}">${ico('magnifying-glass:b')}Cerca tra tutte</button></div>` : '<p>Nessuno: pasto fuori casa, tolto anche dalla spesa.</p>'}
       <button class="primo" data-a="chiudi">Fatto</button>`;
   }
@@ -203,29 +209,52 @@
   const idee = i => { const attuale = L.ricettaDi(S, i), usate = new Set(S.slot.map((_, j) => L.ricettaDi(S, j)?.id)), l = L.adatte(S, i).filter(r => r !== attuale).map(r => [Math.random() + (usate.has(r.id) ? 2 : 0) - .25 * r.stili.filter(x => S.stili.includes(x)).length, r.id]).sort((a, b) => a[0] - b[0]); return l.slice(0, 4).map(x => x[1]); };
 
   /* ---------- Disegno ---------- */
+  /* Porta `da` a somigliare ad `a` cambiando solo quello che è diverso: le foto non si ricaricano, le transizioni
+     partono, tastiera e scorrimento restano dove sono. `data-c` riconosce un pezzo anche se cambia posto. */
+  const chiave = n => n.nodeType !== 1 ? n.nodeName : n.nodeName + ' ' + (n.dataset.c || n.id || (n.getAttribute('class') || '').split(' ')[0]);
+  function allinea(da, a) {
+    const vecchi = {}, nuovi = [...a.childNodes].map(n => [n, chiave(n)]), servono = {};
+    for (const [, k] of nuovi) servono[k] = (servono[k] || 0) + 1;
+    for (const n of [...da.childNodes]) { const k = chiave(n); if (servono[k]) { servono[k]--; (vecchi[k] ||= []).push(n); } else n.remove(); }
+    let qui = da.firstChild;
+    for (const [n, k] of nuovi) {
+      const v = vecchi[k]?.shift();
+      if (!v) { da.insertBefore(n, qui); continue; }
+      if (v === qui) qui = qui.nextSibling; else da.insertBefore(v, qui);
+      if (v.nodeType !== 1) { if (v.data !== n.data) v.data = n.data; continue; }
+      for (const { name } of [...v.attributes]) if (!n.hasAttribute(name)) v.removeAttribute(name);
+      for (const { name, value } of n.attributes) if (v.getAttribute(name) !== value) v.setAttribute(name, value);
+      const scritto = /^(INPUT|TEXTAREA|SELECT)$/.test(n.nodeName) ? n.value : null; // va letto prima: allinea() sposta i figli di n
+      allinea(v, n);
+      if (scritto != null && v.value !== scritto) v.value = scritto;
+    }
+  }
+  const scrivi = (el, html) => { const t = document.createElement('template'); t.innerHTML = html; allinea(el, t.content); };
+  function mostra(el, si, html) { // pannelli e avviso: entrano ed escono con la loro animazione
+    if (si) { clearTimeout(el.esce); el.esce = 0; el.classList.remove('esce'); el.hidden = false; if (html != null) scrivi(el, html); }
+    else if (!el.hidden && !el.esce) { el.classList.add('esce'); el.esce = setTimeout(() => { el.esce = 0; el.hidden = true; el.classList.remove('esce'); el.textContent = ''; }, 200); }
+  }
   function fuoco(fn) { // ridisegna senza perdere il fuoco della tastiera
     const e = document.activeElement, k = e && (e.id ? '#' + e.id : e.dataset?.a ? `[data-a="${e.dataset.a}"]${e.dataset.v != null ? `[data-v="${CSS.escape(e.dataset.v)}"]` : ''}` : null), box = e?.closest?.('#foglio,#ricetta,#app');
     fn(); if (k && box && !document.contains(e)) box.querySelector(k)?.focus({ preventScroll: true });
   }
   function disegna(su) {
     fuoco(() => {
-      const m = $('#schermo'), t = m.scrollTop, fg = $('#foglio'), tf = fg.scrollTop, rc = $('#ricetta'), tr = rc.scrollTop, sx = m.querySelector('.scorri')?.scrollLeft;
-      const inizio = !S.pronto;
-      m.className = inizio ? 'avvio' : U.tab;
-      m.innerHTML = inizio ? avvio() : { settimana, ricette, spesa, noi }[U.tab]();
-      m.scrollTop = su ? 0 : t; if (sx) m.querySelector('.scorri').scrollLeft = sx;
+      const m = $('#schermo'), fg = $('#foglio'), rc = $('#ricetta');
+      const inizio = !S.pronto || U.rivedi, c = inizio ? 'avvio' : U.tab, html = inizio ? avvio() : { settimana, ricette, spesa, noi }[U.tab]();
+      if (m.className === c) scrivi(m, html); else { m.className = c; m.innerHTML = html; }
+      if (su) m.scrollTop = 0;
       $('#barra').hidden = inizio;
-      $('#barra').innerHTML = [['settimana', 'Settimana'], ['ricette', 'Ricette'], ['spesa', 'Spesa'], ['noi', 'Noi due']].map(([k, n]) => `<button data-a="tab" data-v="${k}" ${U.tab === k ? 'aria-current="page"' : ''}>${ico(TAB[k] + (U.tab === k ? ':f' : ''))}<span>${n}</span></button>`).join('');
-      rc.hidden = !U.ric; rc.innerHTML = ricetta(); rc.scrollTop = tr;
-      const mz = $('#mazzo'); mz.hidden = !U.mazzo; mz.innerHTML = mazzo();
-      fg.hidden = $('#velo').hidden = !U.foglio; fg.innerHTML = foglio(); fg.scrollTop = tf;
+      scrivi($('#barra'), [['settimana', 'Settimana'], ['ricette', 'Ricette'], ['spesa', 'Spesa'], ['noi', 'Noi due']].map(([k, n]) => `<button data-a="tab" data-v="${k}" ${U.tab === k ? 'aria-current="page"' : ''}>${ico(TAB[k] + (U.tab === k ? ':f' : ''))}<span>${n}</span></button>`).join(''));
+      mostra(rc, U.ric, ricetta()); mostra($('#mazzo'), U.mazzo, mazzo());
+      mostra(fg, U.foglio, foglio()); mostra($('#velo'), U.foglio);
       $('#app').inert = !!(U.ric || U.foglio || U.mazzo); rc.inert = !!U.foglio;
     });
     if (!su) segui();
   }
   function avviso(t, bottone) { // bottone: true = Annulla, oppure [azione, testo] per un avviso che resta
-    const a = $('#avviso'), [az, nome] = bottone === true ? ['annulla', 'Annulla'] : bottone || []; a.innerHTML = `<span>${esc(t)}</span>${az ? `<button data-a="${az}">${nome}</button>` : ''}`; a.hidden = false;
-    clearTimeout(timer); if (!Array.isArray(bottone)) timer = setTimeout(() => a.hidden = true, 6000);
+    const a = $('#avviso'), [az, nome] = bottone === true ? ['annulla', 'Annulla'] : bottone || []; mostra(a, true, `<span>${esc(t)}</span>${az ? `<button data-a="${az}">${nome}</button>` : ''}`);
+    clearTimeout(timer); if (!Array.isArray(bottone)) timer = setTimeout(() => mostra(a, false), 6000);
   }
   const apriFoglio = f => { U.foglio = f; $('#foglio').scrollTop = 0; disegna(); $('#foglio').focus(); };
   const correggi = (id, eur) => muta(eur ? 'Prezzo aggiornato' : 'Tornato al prezzo di partenza', () => { const l = S.prezzi[S.negozio] ||= {}; if (eur) l[id] = { eur, conf: L.prezzo(S, id).conf, data: L.oggi() }; else delete l[id]; U.foglio = null; });
@@ -237,9 +266,9 @@
     apriFoglio({ t: 'arrivata', s, testo }); return true;
   }
   const dalLink = async () => { const h = location.hash; if (!h.startsWith('#s=')) return false; history.replaceState(null, '', location.pathname); if (!await ricevi(h)) avviso('Il collegamento è incompleto. Fattelo rimandare.'); return true; };
-  const muta = (t, fn) => { prima = JSON.stringify(S); fn(); salva(); disegna(); if (t) avviso(t, true); };
+  const muta = (t, fn) => { const p = JSON.stringify(S); fn(); salva(); prima = p; disegna(); if (t) avviso(t, true); };
   const cambiaPersona = (v, campo) => { const [k, x] = v.split(':'), l = S.persone[k][campo], n = l.indexOf(x); n < 0 ? l.push(x) : l.splice(n, 1); };
-  const vai = t => { T.sveglio(false); U.scroll[U.tab] = $('#schermo').scrollTop; U.tab = t; U.ric = U.foglio = null; if (t !== 'ricette') U.scegli = null; disegna(true); $('#schermo').scrollTop = U.scroll[t] || 0; try { history.replaceState(null, '', '#' + t); } catch { } };
+  const vai = t => { T.sveglio(false); U.scroll[U.tab] = $('#schermo').scrollTop; U.tab = t; U.rivedi = false; U.ric = U.foglio = null; if (t !== 'ricette') U.scegli = null; disegna(true); $('#schermo').scrollTop = U.scroll[t] || 0; try { history.replaceState(null, '', '#' + t); } catch { } };
 
   function metti(i, id) {
     const s = S.slot[i];
@@ -257,9 +286,9 @@
 
   const A = {
     tab: v => { if (!S.pronto) { if (!S.slot.length) daOggi(); S.pronto = true; salva(); } vai(v); },
-    inizio: () => { S.pronto = false; U.passo = 0; U.ric = U.foglio = null; disegna(true); },
+    inizio: () => { U.rivedi = true; U.passo = 0; U.ric = U.foglio = null; disegna(true); },
     passo: v => { U.passo = +v; disegna(true); },
-    crea: () => { daOggi(); S.pronto = true; salva(); U.scroll = {}; vai('settimana'); },
+    crea: () => { const c = S.pronto; muta('', () => { daOggi(); S.pronto = true; }); U.scroll = {}; vai('settimana'); if (c) avviso('Nuova settimana pronta', true); },
     negozio: v => { S.negozio = v; salva(); disegna(); },
     dieta: v => { const [k, d] = v.split(':'); S.persone[k].dieta = d; salva(); disegna(); },
     no: v => { cambiaPersona(v, 'no'); salva(); disegna(); }, odia: v => { cambiaPersona(v, 'odia'); salva(); disegna(); },
@@ -292,7 +321,7 @@
     filtro: v => { U.filtro = v; disegna(); },
     mazzo: v => apriMazzo(+v), chiudimazzo: () => { U.mazzo = null; disegna(); $('#schermo').focus({ preventScroll: true }); },
     si: () => decidi(true), nope: () => decidi(false),
-    indietromazzo: () => { const z = U.mazzo; if (!z.n) return; z.n--; const id = z.l[z.n], l = S.persone[z.k].pref, x = l.indexOf(id); if (x >= 0) { l.splice(x, 1); salva(); } disegna(); },
+    indietromazzo: () => { const z = U.mazzo; if (!z.n) return; z.n--; const id = z.torna = z.l[z.n]; z.via = z.via.filter(x => x.id !== id); const l = S.persone[z.k].pref, x = l.indexOf(id); if (x >= 0) { l.splice(x, 1); salva(); } disegna(); },
     preso: v => { S.presi[v] = !S.presi[v]; salva(); disegna(); }, casa: v => { S.casa[v] = !S.casa[v]; salva(); disegna(); },
     extraok: v => { S.extra[v].ok = !S.extra[v].ok; salva(); disegna(); }, extravia: v => muta('Tolto dalla lista', () => S.extra.splice(+v, 1)),
     mandalista: async () => {
@@ -305,10 +334,10 @@
     ricopia: async () => dopoInvio(await T.copia(U.foglio.testo), 'Copiata. Ora apri Mangiam dalla schermata Home'),
     accetta: () => { const s = U.foglio.s; muta('', () => { S = s; U.foglio = U.ric = U.scegli = null; }); vai('settimana'); avviso('Settimana ricevuta', true); },
     aggiorna: () => T.aggiorna(),
-    annulla: () => { if (prima) { S = JSON.parse(prima); prima = null; salva(); disegna(); } $('#avviso').hidden = true; }
+    annulla: () => { if (prima) { S = JSON.parse(prima); salva(); disegna(); } mostra($('#avviso'), false); }
   };
 
-  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !['annulla', 'aggiorna'].includes(b.dataset.a)) $('#avviso').hidden = true; if (b) A[b.dataset.a]?.(b.dataset.v); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !['annulla', 'aggiorna'].includes(b.dataset.a)) mostra($('#avviso'), false); if (b) A[b.dataset.a]?.(b.dataset.v); });
   document.addEventListener('input', e => {
     const { i, v } = e.target.dataset || {};
     if (i === 'nome') { S.persone[v].nome = e.target.value.trim() || 'Persona ' + (+v + 1); salva(); }
@@ -316,7 +345,7 @@
     if (i === 'nuova') U.nuova = e.target.value;
     if (i === 'pagato') { U.foglio.testo = e.target.value; $('#correggi .primo').disabled = !euroScritti(U.foglio.testo); }
     if (i === 'ricevuta') { const f = U.foglio; f.testo = e.target.value; if (f.testo.trim()) ricevi(f.testo).then(ok => { if (!ok && U.foglio === f && !f.male) { f.male = true; disegna(); } }); }
-    if (i === 'cerca') { U.cerca = e.target.value; $('#elenco').innerHTML = elenco(); }
+    if (i === 'cerca') { U.cerca = e.target.value; scrivi($('#elenco'), elenco()); }
   });
   document.addEventListener('change', e => { const { i, v } = e.target.dataset || {}; 
     if (i === 'nome') { // senza ridisegnare: si perderebbe il tocco sul campo successivo
@@ -326,14 +355,14 @@
   });
   // trascinare la carta del mazzo
   let tira = null;
-  document.addEventListener('pointerdown', e => { const c = e.target.closest('#attuale'); if (c && !c.dataset.via) { tira = { c, x: e.clientX, d: 0 }; c.setPointerCapture(e.pointerId); c.classList.add('presa'); } });
+  document.addEventListener('pointerdown', e => { const c = e.target.closest('#attuale'); if (c && !tira) { tira = { c, x: e.clientX, d: 0 }; c.setPointerCapture(e.pointerId); c.classList.add('presa'); } });
   document.addEventListener('pointermove', e => { if (!tira) return; const d = tira.d = e.clientX - tira.x, s = tira.c.style; s.setProperty('--x', d + 'px'); s.setProperty('--giro', d / 18 + 'deg'); s.setProperty('--si', Math.max(0, Math.min(1, d / 90))); s.setProperty('--no', Math.max(0, Math.min(1, -d / 90))); });
-  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { if (!tira) return; const { c, d } = tira; tira = null; c.classList.remove('presa'); if (t === 'pointerup' && Math.abs(d) > 90) decidi(d > 0); else for (const v of ['--x', '--giro', '--si', '--no']) c.style.removeProperty(v); });
+  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { if (!tira) return; const { c, d } = tira; tira = null; c.classList.remove('presa', 'torna'); if (t === 'pointerup' && Math.abs(d) > 90) decidi(d > 0); else for (const v of ['--x', '--giro', '--si', '--no']) c.style.removeProperty(v); });
   document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'correggi') { const eur = euroScritti(U.foglio.testo); if (eur) correggi(U.foglio.id, eur); return; } const t = U.nuova.trim(); if (t) { S.extra.push({ t, ok: false }); salva(); U.nuova = ''; disegna(); $('#nuova').focus({ preventScroll: true }); } });
   document.addEventListener('toggle', e => { if (e.target.dataset?.k) U['p' + e.target.dataset.k] = e.target.open; }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') U.foglio ? A.chiudi() : U.mazzo ? A.chiudimazzo() : U.ric && A.chiudiric(); if (U.mazzo && e.key === 'ArrowRight') A.si(); if (U.mazzo && e.key === 'ArrowLeft') A.nope(); });
   function segui() { // evidenzia il giorno che si sta guardando
-    if (U.tab !== 'settimana' || !S.pronto) return;
+    if (U.tab !== 'settimana' || !S.pronto || U.rivedi) return;
     const m = $('#schermo'), y = m.getBoundingClientRect().top + 130; let g = 0;
     m.querySelectorAll('.di').forEach((s, d) => { if (s.getBoundingClientRect().top <= y) g = d; });
     if (m.scrollTop + m.clientHeight >= m.scrollHeight - 4) g = 6;
