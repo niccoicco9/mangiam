@@ -1,0 +1,24 @@
+/* node prove/prove.js — regole aggiunte alla versione web: prezzi corretti e settimane ricevute. */
+const fs = require('fs'), path = require('path'), assert = require('assert');
+globalThis.window = {};
+for (const f of ['dati.js', 'logica.js']) (0, eval)(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
+const L = window.Logica, S = L.nuovo();
+S.slot = L.genera(S, 40); S.pronto = true;
+
+// un prezzo corretto vale solo nel supermercato in cui è stato scritto
+const v = L.spesa(S).voci.find(x => x.conf), prima = L.spesa(S).totale;
+S.prezzi = { conad: { [v.id]: { eur: 9.99, data: '2026-12-23' } } };
+assert.equal(L.prezzo(S, v.id).origine, 'vostro');
+assert.ok(Math.abs(L.spesa(S).totale - (prima - v.eur + Math.round(v.conf * 999) / 100)) < 0.001);
+assert.notEqual(L.prezzo({ ...S, negozio: 'lidl' }, v.id).origine, 'vostro');
+
+// salvare e rileggere non cambia nulla; quello che non torna si scarta
+const copia = x => JSON.parse(JSON.stringify(x));
+assert.deepEqual(L.ripulito(copia(S)), S);
+for (const guasta of [x => x.v = 2, x => x.slot.pop(), x => x.persone.pop(), x => x.negozio = 'boh', x => x.budget = 'tanto', x => x.slot[3].chi = null, x => x.slot[2].da = 40, x => x.persone[0].dieta = 'boh', x => x.extra = [{}]]) { const x = copia(S); guasta(x); assert.equal(L.ripulito(x), null, String(guasta)); }
+assert.equal(L.ripulito(null), null);
+
+// una ricetta tolta dai dati lascia il pasto vuoto, senza rompere il resto
+const x = copia(S), i = x.slot.findIndex(s => s.r); x.slot[i].r = 'sparita'; x.persone[0].pref = ['sparita'];
+const y = L.ripulito(x); assert.equal(y.slot[i].r, null); assert.deepEqual(y.persone[0].pref, []); L.spesa(y); L.genera(y, 5);
+console.log('tutto bene');
