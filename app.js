@@ -115,7 +115,7 @@
     <div class="gusti scorri">${FILTRI.map(f => `<button data-a="filtro" data-v="${esc(f)}" aria-pressed="${U.filtro === f}">${tes(GUSTI[f] || GUSTI[chiaveStile(f)])}<small>${f}</small></button>`).join('')}</div><div class="griglia" id="elenco">${elenco()}</div>`;
 
   /* ---------- Piatti da scorrere ---------- */
-  const apriMazzo = k => { const p = S.persone[k]; U.mazzo = { k, n: 0, via: [], torna: null, l: D.ricette.filter(r => !L.motivo(r, p) && !p.pref.includes(r.id)).map(r => [Math.random(), r.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]) }; disegna(); $('#mazzo').focus(); };
+  const apriMazzo = k => { const p = S.persone[k]; U.mazzo = { k, n: 0, via: [], torna: null, l: D.ricette.filter(r => !L.motivo(r, p) && !p.pref.includes(r.id)).map(r => [Math.random(), r.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]) }; disegna(); $('#mazzo').focus({ preventScroll: true }); };
   function mazzo() {
     const z = U.mazzo; if (!z) return '';
     const l = z.l.slice(z.n, z.n + 3), p = S.persone[z.k];
@@ -266,7 +266,7 @@
     const a = $('#avviso'), [az, nome] = bottone === true ? ['annulla', 'Annulla'] : bottone || []; mostra(a, true, `<span>${esc(t)}</span>${az ? `<button data-a="${az}">${nome}</button>` : ''}`);
     clearTimeout(timer); if (!Array.isArray(bottone)) timer = setTimeout(() => mostra(a, false), 6000);
   }
-  const apriFoglio = f => { U.foglio = f; $('#foglio').scrollTop = 0; disegna(); $('#foglio').focus(); };
+  const apriFoglio = f => { U.foglio = f; $('#foglio').scrollTop = 0; disegna(); $('#foglio').focus({ preventScroll: true }); };
   const correggi = (id, eur) => muta(eur ? 'Prezzo aggiornato' : 'Tornato al prezzo di partenza', () => { const l = S.prezzi[S.negozio] ||= {}; if (eur) l[id] = { eur, conf: L.prezzo(S, id).conf, data: L.oggi() }; else delete l[id]; U.foglio = null; });
 
   /* ---------- Da un telefono all'altro ---------- */
@@ -319,7 +319,7 @@
     nuovasett: () => muta('Nuova settimana pronta', () => { S.casa = {}; S.extra = S.extra.filter(x => !x.ok); daOggi(); }),
     sostituisci: () => muta('Piatti sostituiti', () => S.slot.forEach((s, i) => { if (!L.problemi(S, i).length) return; const id = idee(s.da != null ? s.da : i)[0]; if (id) metti(s.da != null ? s.da : i, id); else { s.r = null; s.da = null; } })),
     giorno: v => { const g = $('#g' + v), m = $('#schermo'); m.scrollTo({ top: g.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 84, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
-    ricetta: v => { const [id, i] = v.split(':'); U.ric = id; U.slot = i ? +i : null; U.fatti = []; $('#ricetta').scrollTop = 0; disegna(); $('#ricetta').focus(); T.sveglio(true); },
+    ricetta: v => { const [id, i] = v.split(':'); U.ric = id; U.slot = i ? +i : null; U.fatti = []; $('#ricetta').scrollTop = 0; disegna(); $('#ricetta').focus({ preventScroll: true }); T.sveglio(true); },
     chiudiric: () => { U.ric = null; T.sveglio(false); disegna(); $('#schermo').focus({ preventScroll: true }); },
     fatto: v => { const n = U.fatti.indexOf(+v); n < 0 ? U.fatti.push(+v) : U.fatti.splice(n, 1); disegna(); },
     porz: v => { U.porz = Math.min(8, Math.max(1, U.porz + +v)); disegna(); },
