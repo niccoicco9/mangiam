@@ -2,7 +2,7 @@
 
 Il menù della settimana per due, con ricette, valori nutrizionali e lista della spesa. È una web app: si aggiunge alla schermata Home dell'iPhone e funziona anche senza rete. Nessuna libreria. I dati stanno sul telefono; se si collegano due telefoni passano anche da un database Firebase, per restare uguali.
 
-- `logica.js`: regole di menù, prezzi e spesa, senza interfaccia. Tutti i prezzi passano da `prezzo()`.
+- `logica.js`: regole di menù, prezzi e spesa, senza interfaccia. Tutti i prezzi passano da `prezzo()`: prima quelli scritti da voi e degli scontrini, poi quelli visti in quel supermercato (`rilevati`), infine `stima()`, che ragiona sugli altri supermercati. `node prove/errore.js` misura quanto sbaglia: da rilanciare quando cambiano i prezzi.
   Una settimana è `{ inizio, slot, presi, casa }`: quella in corso sta nello stato, quella preparata in anticipo in `prossima`, e `dopo()` la fa vedere al resto del codice come se fosse già cominciata. `avanza()` fa il passaggio quando arriva il giorno.
   La dispensa conta da sola: c'era + comprato (le spunte tengono i grammi) - usato dal menù. Un ingrediente nuovo che si conserva va aggiunto a `DURA`, altrimenti a fine settimana si considera finito.
 - `nostre.js`: le ricette scritte da chi usa l'app: la scheda, la bozza che resta anche chiudendo, le foto. Le regole (`valida()`, `registra()`) stanno in `logica.js`. Nello stato sono `ricette`, e gli ingredienti che Mangiam non conosce stanno dentro la ricetta, in `altri`.

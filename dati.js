@@ -3,8 +3,8 @@ window.DATI = {
  "versione": 2,
  "aggiornato": "2026-12-23",
  "note": {
-  "prezzi": "prezzo.fonte \"Conad online\" = letto sul sito di Conad nella data indicata (pagina del sito o sua copia recente); \"stima\" = ipotesi di Claude, da correggere con lo scontrino. Gli altri supermercati si ottengono con negozi[].indice. listini[negozio] = prezzi veri dagli scontrini, con il solo mese: valgono più di tutto il resto per quel supermercato (scontrini/aggiorna.js).",
-  "indici": "Indagine Altroconsumo 2026, classifica dei prodotti più economici, riportata a Conad = 1. Fonte: https://www.tariffando.it/supermercati-piu-convenienti-2026-altroconsumo/",
+  "prezzi": "prezzo.fonte \"Conad online\" = letto sul sito di Conad nella data indicata (pagina del sito o sua copia recente); \"stima\" = ipotesi di Claude, da correggere con lo scontrino. Gli altri supermercati si ottengono con negozi[].indice. listini[negozio] = prezzi veri dagli scontrini, con il solo mese: valgono più di tutto il resto per quel supermercato (scontrini/aggiorna.js). rilevati[negozio] = prezzi pieni visti in quel supermercato (conf null = al chilo), con indizio: true se in offerta o di un altro formato; si rigenerano con prezzi/applica.js. Dove non c'è niente l'app stima mettendo insieme tutto questo: vedi stima() in logica.js.",
+  "indici": "Livello di prezzo, Conad = 1. Esselunga, Coop e Carrefour: indagine Altroconsumo 2026, classifica dei prodotti più economici (https://www.tariffando.it/supermercati-piu-convenienti-2026-altroconsumo/). Penny ed Eurospin: misurato sui 40 confronti con i prezzi letti da Conad (0,91 e 0,83; tra loro due 1,00 su 70 prodotti), quindi 0,87 per entrambi. Lidl e Aldi: la stessa correzione applicata alla classifica. discount: i discount si somigliano tra loro più che ai supermercati.",
   "nutrizione": "Valori per 100 g di parte edibile. nutr.fonte: CREA, etichetta, stima, trascurabile.",
   "pesi": "Le ricette usano grammi puliti a persona. ed = parte edibile: per la spesa si divide per ed. pz = grammi puliti di un pezzo.",
   "avanzi": "Gli avanzi vanno in frigorifero entro due ore, in un contenitore chiuso, e si mangiano entro il giorno dopo. Il riso va raffreddato in fretta e riscaldato fino a farlo fumare.",
@@ -34,22 +34,26 @@ window.DATI = {
   {
    "id": "penny",
    "nome": "Penny Market",
-   "indice": 0.83
+   "indice": 0.87,
+   "discount": true
   },
   {
    "id": "lidl",
    "nome": "Lidl",
-   "indice": 0.78
+   "indice": 0.85,
+   "discount": true
   },
   {
    "id": "eurospin",
    "nome": "Eurospin",
-   "indice": 0.77
+   "indice": 0.87,
+   "discount": true
   },
   {
    "id": "aldi",
    "nome": "Aldi",
-   "indice": 0.79
+   "indice": 0.85,
+   "discount": true
   },
   {
    "id": "altro",
@@ -102,6 +106,18 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Pasta di semola Conad 500 g",
     "url": "https://spesaonline.conad.it/c/pasta-di-semola--1004"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.55,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.65,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "penne": {
@@ -126,6 +142,18 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Penne Conad 500 g",
     "url": "https://spesaonline.conad.it/c/pasta-di-semola--1004"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.55,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.65,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "orecchiette": {
@@ -147,6 +175,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.99,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.99,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "riso": {
@@ -169,6 +209,18 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Carnaroli Conad 1 kg",
     "url": "https://spesaonline.conad.it/c/riso--1005"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 2.99,
+     "conf": 1000,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 2.99,
+     "conf": 1000,
+     "data": "2026-12"
+    }
    }
   },
   "basmati": {
@@ -189,6 +241,18 @@ window.DATI = {
    "verifica": "tracce, se condito o precotto",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 4.49,
+     "conf": 2000,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 2.49,
+     "conf": 1000,
+     "data": "2026-12"
+    }
    }
   },
   "farro": {
@@ -210,6 +274,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.19,
+     "conf": 300,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.99,
+     "conf": 300,
+     "data": "2026-12"
+    }
    }
   },
   "couscous": {
@@ -231,6 +307,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 2.19,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.99,
+     "conf": 300,
+     "data": "2026-12"
+    }
    }
   },
   "gnocchi": {
@@ -257,6 +345,18 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Gnocchi di patate Conad 500 g",
     "url": "https://spesaonline.conad.it/p/conad-gnocchi-di-patate-500-g--208602"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.89,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.89,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "polenta": {
@@ -277,6 +377,18 @@ window.DATI = {
    "verifica": "dicitura “senza glutine”, se vi serve",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.65,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.65,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "pane": {
@@ -299,6 +411,18 @@ window.DATI = {
    "verifica": "latte, soia, sesamo",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.69,
+     "conf": 400,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 2.09,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "piadina": {
@@ -321,6 +445,13 @@ window.DATI = {
    "verifica": "che siano all’olio, senza strutto",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 0.95,
+     "conf": 300,
+     "data": "2026-12"
+    }
    }
   },
   "ceci": {
@@ -345,6 +476,13 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Ceci Conad 360 g",
     "url": "https://spesaonline.conad.it/c/altri-legumi-vegetali--080701"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 0.49,
+     "conf": 240,
+     "data": "2026-12"
+    }
    }
   },
   "borlotti": {
@@ -369,6 +507,13 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Fagioli borlotti Conad 360 g",
     "url": "https://spesaonline.conad.it/c/fagioli--080703"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 0.49,
+     "conf": 240,
+     "data": "2026-12"
+    }
    }
   },
   "cannellini": {
@@ -390,6 +535,13 @@ window.DATI = {
    "verifica": "dicitura “senza glutine”, se vi serve",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 0.49,
+     "conf": 240,
+     "data": "2026-12"
+    }
    }
   },
   "lenticchie": {
@@ -410,6 +562,18 @@ window.DATI = {
    "verifica": "dicitura “senza glutine”, se vi serve",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.99,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.09,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "passata": {
@@ -432,6 +596,18 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Passata classica Conad 700 g",
     "url": "https://spesaonline.conad.it/p/conad-passata-di-pomodoro-classica-700-g--109725"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.85,
+     "conf": 700,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.85,
+     "conf": 700,
+     "data": "2026-12"
+    }
    }
   },
   "pelati": {
@@ -455,6 +631,20 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Pomodori pelati Conad 3 × 400 g",
     "url": "https://spesaonline.conad.it/c/pelati-e-pomodorini--080404"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.09,
+     "conf": 800,
+     "formato": "1 lattina da 800 g",
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.09,
+     "conf": 800,
+     "formato": "1 lattina da 800 g",
+     "data": "2026-12"
+    }
    }
   },
   "tonno": {
@@ -481,6 +671,20 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Tonno al naturale Conad 3 × 80 g",
     "url": "https://spesaonline.conad.it/p/conad-tonno-al-naturale-3-x-80-g--168233"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.99,
+     "conf": 112,
+     "formato": "1 lattina da 160 g",
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.99,
+     "conf": 168,
+     "formato": "3 lattine da 80 g",
+     "data": "2026-12"
+    }
    }
   },
   "acciughe": {
@@ -502,6 +706,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 1.79,
+     "conf": 44,
+     "data": "2026-12"
+    }
    }
   },
   "olive": {
@@ -521,6 +732,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.99,
+     "conf": 150,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.99,
+     "conf": 150,
+     "data": "2026-12"
+    }
    }
   },
   "pesto": {
@@ -543,6 +766,18 @@ window.DATI = {
    "verifica": "tipo di frutta secca e di formaggio",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.19,
+     "conf": 190,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.19,
+     "conf": 190,
+     "data": "2026-12"
+    }
    }
   },
   "cocco": {
@@ -587,6 +822,20 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "6 uova medie da allevamento a terra Conad",
     "url": "https://spesaonline.conad.it/p/conad-percorso-qualita-6-uova-fresche-medie-da-galline-allevate-a-terra--349582"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 2.49,
+     "conf": 550,
+     "formato": "10 uova",
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 2.49,
+     "conf": 550,
+     "formato": "10 uova",
+     "data": "2026-12"
+    }
    }
   },
   "mozzarella": {
@@ -612,6 +861,18 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Mozzarella Conad 125 g",
     "url": "https://spesaonline.conad.it/c/mozzarelle-e-burrate--040102"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.85,
+     "conf": 125,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.85,
+     "conf": 125,
+     "data": "2026-12"
+    }
    }
   },
   "feta": {
@@ -637,6 +898,18 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Feta DOP Conad 200 g",
     "url": "https://spesaonline.conad.it/c/formaggi--0401"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.99,
+     "conf": 150,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 2.39,
+     "conf": 200,
+     "data": "2026-12"
+    }
    }
   },
   "ricotta": {
@@ -661,6 +934,18 @@ window.DATI = {
     "data": "2026-10-05",
     "prodotto": "Ricotta Conad 250 g",
     "url": "https://spesaonline.conad.it/p/conad-ricotta-250-g--296138"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.75,
+     "conf": 250,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.75,
+     "conf": 250,
+     "data": "2026-12"
+    }
    }
   },
   "parmigiano": {
@@ -685,6 +970,18 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Parmigiano Reggiano DOP Conad 100 g",
     "url": "https://spesaonline.conad.it/c/grana--040101"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 5.99,
+     "conf": 300,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 5.99,
+     "conf": 300,
+     "data": "2026-12"
+    }
    }
   },
   "pecorino": {
@@ -706,6 +1003,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 4.39,
+     "conf": 250,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 3.49,
+     "conf": 200,
+     "data": "2026-12"
+    }
    }
   },
   "stracchino": {
@@ -731,6 +1040,20 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Crescenza Conad 165 g",
     "url": "https://spesaonline.conad.it/c/formaggi--0401"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.19,
+     "conf": 200,
+     "formato": "2 da 100 g",
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.49,
+     "conf": 200,
+     "formato": "2 da 100 g",
+     "data": "2026-12"
+    }
    }
   },
   "scamorza": {
@@ -756,6 +1079,18 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Scamorza affumicata Conad 250 g",
     "url": "https://spesaonline.conad.it/c/da-tavola--040103"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 2.49,
+     "conf": 300,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 2.49,
+     "conf": 300,
+     "data": "2026-12"
+    }
    }
   },
   "yogurt": {
@@ -777,6 +1112,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 0.89,
+     "conf": 150,
+     "data": "2026-12"
+    }
    }
   },
   "pollo": {
@@ -799,6 +1141,18 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Filetti di petto di pollo Conad 400 g",
     "url": "https://spesaonline.conad.it/c/carne-di-pollo-e-tacchino--0204"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 4.2,
+     "conf": 400,
+     "data": "2026-11"
+    },
+    "eurospin": {
+     "eur": 4.2,
+     "conf": 400,
+     "data": "2026-12"
+    }
    }
   },
   "macinato": {
@@ -817,6 +1171,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 7,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "salsiccia": {
@@ -837,6 +1198,18 @@ window.DATI = {
    "verifica": "latte (lattosio) e glutine",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 3.79,
+     "conf": 450,
+     "data": "2026-10"
+    },
+    "eurospin": {
+     "eur": 3.6,
+     "conf": 400,
+     "data": "2026-12"
+    }
    }
   },
   "lonza": {
@@ -859,6 +1232,13 @@ window.DATI = {
     "data": "2026-10-21",
     "prodotto": "Fettine sottili di lonza Conad 200 g",
     "url": "https://spesaonline.conad.it/c/carne-di-suino--0203"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 3.8,
+     "conf": 400,
+     "data": "2026-12"
+    }
    }
   },
   "guanciale": {
@@ -877,6 +1257,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.99,
+     "conf": 100,
+     "data": "2026-11"
+    },
+    "eurospin": {
+     "eur": 1.59,
+     "conf": 100,
+     "data": "2026-12"
+    }
    }
   },
   "crudo": {
@@ -896,6 +1288,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.79,
+     "conf": 100,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.79,
+     "conf": 100,
+     "data": "2026-12"
+    }
    }
   },
   "salmone": {
@@ -917,6 +1321,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 5.99,
+     "conf": 300,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 5.99,
+     "conf": 250,
+     "data": "2026-12"
+    }
    }
   },
   "merluzzo": {
@@ -941,6 +1357,18 @@ window.DATI = {
     "data": "2026-12-23",
     "prodotto": "Filetti di merluzzo surgelati Conad 500 g",
     "url": "https://spesaonline.conad.it/c/pesce-al-naturale-surgelato--1102"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 4.49,
+     "conf": 400,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 4.49,
+     "conf": 400,
+     "data": "2026-12"
+    }
    }
   },
   "gamberi": {
@@ -964,6 +1392,18 @@ window.DATI = {
    "verifica": "solfiti",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 3.99,
+     "conf": 350,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 3.99,
+     "conf": 350,
+     "data": "2026-12"
+    }
    }
   },
   "piselli": {
@@ -983,6 +1423,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.09,
+     "conf": 450,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.79,
+     "conf": 1000,
+     "data": "2026-12"
+    }
    }
   },
   "spinaci": {
@@ -1002,6 +1454,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.89,
+     "conf": 1000,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.19,
+     "conf": 600,
+     "data": "2026-12"
+    }
    }
   },
   "pomodorini": {
@@ -1021,6 +1485,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.99,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.99,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "patate": {
@@ -1041,6 +1517,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.69,
+     "conf": 1000,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.49,
+     "conf": null,
+     "data": "2026-12"
+    }
    }
   },
   "carote": {
@@ -1061,6 +1549,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.29,
+     "conf": 1000,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.19,
+     "conf": 1000,
+     "data": "2026-12"
+    }
    }
   },
   "cipolla": {
@@ -1081,6 +1581,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.19,
+     "conf": 1000,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.19,
+     "conf": 1000,
+     "data": "2026-12"
+    }
    }
   },
   "sedano": {
@@ -1103,6 +1615,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.59,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.49,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "porri": {
@@ -1127,7 +1651,14 @@ window.DATI = {
    "mesi": [
     9,
     4
-   ]
+   ],
+   "rilevati": {
+    "penny": {
+     "eur": 2.49,
+     "conf": 500,
+     "data": "2026-12"
+    }
+   }
   },
   "broccoli": {
    "nome": "Broccoli",
@@ -1151,7 +1682,19 @@ window.DATI = {
    "mesi": [
     10,
     4
-   ]
+   ],
+   "rilevati": {
+    "penny": {
+     "eur": 1.29,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.49,
+     "conf": 500,
+     "data": "2026-12"
+    }
+   }
   },
   "cavolfiore": {
    "nome": "Cavolfiore",
@@ -1199,7 +1742,20 @@ window.DATI = {
    "mesi": [
     9,
     2
-   ]
+   ],
+   "rilevati": {
+    "penny": {
+     "eur": 1.49,
+     "conf": 450,
+     "formato": "già tagliata, 450 g",
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.49,
+     "conf": null,
+     "data": "2026-12"
+    }
+   }
   },
   "finocchi": {
    "nome": "Finocchi",
@@ -1223,7 +1779,15 @@ window.DATI = {
    "mesi": [
     10,
     5
-   ]
+   ],
+   "rilevati": {
+    "penny": {
+     "eur": 1.59,
+     "conf": null,
+     "data": "2026-12",
+     "indizio": true
+    }
+   }
   },
   "radicchio": {
    "nome": "Radicchio",
@@ -1247,7 +1811,19 @@ window.DATI = {
    "mesi": [
     9,
     4
-   ]
+   ],
+   "rilevati": {
+    "penny": {
+     "eur": 0.99,
+     "conf": 180,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 2.49,
+     "conf": 400,
+     "data": "2026-12"
+    }
+   }
   },
   "cime": {
    "nome": "Cime di rapa",
@@ -1294,7 +1870,14 @@ window.DATI = {
    "mesi": [
     10,
     3
-   ]
+   ],
+   "rilevati": {
+    "eurospin": {
+     "eur": 2.49,
+     "conf": null,
+     "data": "2026-12"
+    }
+   }
   },
   "funghi": {
    "nome": "Funghi champignon",
@@ -1314,6 +1897,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.99,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.39,
+     "conf": 350,
+     "data": "2026-12"
+    }
    }
   },
   "rucola": {
@@ -1333,6 +1928,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.99,
+     "conf": 125,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.49,
+     "conf": 200,
+     "data": "2026-12"
+    }
    }
   },
   "limone": {
@@ -1354,6 +1961,19 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.59,
+     "conf": null,
+     "data": "2026-12",
+     "indizio": true
+    },
+    "eurospin": {
+     "eur": 2.49,
+     "conf": null,
+     "data": "2026-12"
+    }
    }
   },
   "arancia": {
@@ -1379,7 +1999,21 @@ window.DATI = {
    "mesi": [
     11,
     4
-   ]
+   ],
+   "rilevati": {
+    "penny": {
+     "eur": 1.99,
+     "conf": null,
+     "data": "2026-12",
+     "indizio": true
+    },
+    "eurospin": {
+     "eur": 1.75,
+     "conf": null,
+     "data": "2026-12",
+     "indizio": true
+    }
+   }
   },
   "tofu": {
    "nome": "Tofu",
@@ -1399,6 +2033,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.49,
+     "conf": 200,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.85,
+     "conf": 250,
+     "data": "2026-12"
+    }
    }
   },
   "salsasoia": {
@@ -1421,6 +2067,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.09,
+     "conf": 250,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.65,
+     "conf": 250,
+     "data": "2026-12"
+    }
    }
   },
   "noci": {
@@ -1443,6 +2101,18 @@ window.DATI = {
    "verifica": "altra frutta a guscio e arachidi",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 2.49,
+     "conf": 250,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.89,
+     "conf": 100,
+     "data": "2026-12"
+    }
    }
   },
   "olio": {
@@ -1641,6 +2311,18 @@ window.DATI = {
    "verifica": "soia e senape",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.09,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.09,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "quinoa": {
@@ -1664,6 +2346,13 @@ window.DATI = {
     "data": "2026-09-27",
     "prodotto": "Quinoa Conad 400 g",
     "url": "https://spesaonline.conad.it/p/conad-quinoa-400-g--404086"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 3.49,
+     "conf": 400,
+     "data": "2026-12"
+    }
    }
   },
   "farinaceci": {
@@ -1683,6 +2372,13 @@ window.DATI = {
    "verifica": "dicitura “senza glutine”, se vi serve",
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 1.79,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "verza": {
@@ -1732,6 +2428,18 @@ window.DATI = {
     "data": "2026-10-21",
     "prodotto": "Mandorle sgusciate Conad 100 g",
     "url": "https://spesaonline.conad.it/c/frutta-secca--0102"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.49,
+     "conf": 100,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.49,
+     "conf": 100,
+     "data": "2026-12"
+    }
    }
   },
   "tamari": {
@@ -1778,6 +2486,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 2.99,
+     "conf": 600,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 2.99,
+     "conf": 600,
+     "data": "2026-12"
+    }
    }
   },
   "melanzane": {
@@ -1802,6 +2522,14 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.59,
+     "conf": null,
+     "data": "2026-11",
+     "indizio": true
+    }
    }
   },
   "peperoni": {
@@ -1826,6 +2554,19 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.99,
+     "conf": null,
+     "data": "2026-12",
+     "indizio": true
+    },
+    "eurospin": {
+     "eur": 2.99,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "pomodori": {
@@ -1850,6 +2591,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 2.99,
+     "conf": 600,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 2.99,
+     "conf": null,
+     "data": "2026-12"
+    }
    }
   },
   "cetrioli": {
@@ -1874,6 +2627,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 0.99,
+     "conf": 300,
+     "data": "2026-12"
+    }
    }
   },
   "fagiolini": {
@@ -1898,6 +2658,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.79,
+     "conf": 500,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.79,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "melone": {
@@ -1923,6 +2695,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 1.99,
+     "conf": null,
+     "data": "2026-12"
+    }
    }
   },
   "avocado": {
@@ -1944,6 +2723,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.99,
+     "conf": 300,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.49,
+     "conf": 200,
+     "data": "2026-12"
+    }
    }
   },
   "mais": {
@@ -1965,6 +2756,20 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.79,
+     "conf": 285,
+     "formato": "1 lattina da 285 g",
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.79,
+     "conf": 285,
+     "formato": "1 lattina da 285 g",
+     "data": "2026-12"
+    }
    }
   },
   "bresaola": {
@@ -1987,6 +2792,18 @@ window.DATI = {
     "data": "2026-10-05",
     "prodotto": "Bresaola della Valtellina IGP Conad 60 g",
     "url": "https://spesaonline.conad.it/p/conad-freschi-soffici-bresaola-della-valtellina-igp-60-g--348382"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 3.99,
+     "conf": 80,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 3.19,
+     "conf": 80,
+     "data": "2026-12"
+    }
    }
   },
   "salmoneaff": {
@@ -2008,6 +2825,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 3.99,
+     "conf": 100,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 3.99,
+     "conf": 100,
+     "data": "2026-12"
+    }
    }
   },
   "ravioli": {
@@ -2032,6 +2861,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 2.65,
+     "conf": 550,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.79,
+     "conf": 250,
+     "data": "2026-12"
+    }
    }
   },
   "spaghettiriso": {
@@ -2051,6 +2892,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 2.99,
+     "conf": 250,
+     "data": "2026-12"
+    }
    }
   },
   "basilico": {
@@ -2116,6 +2964,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.19,
+     "conf": 1000,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.39,
+     "conf": 1000,
+     "data": "2026-12"
+    }
    }
   },
   "panna": {
@@ -2137,6 +2997,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.89,
+     "conf": 200,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.75,
+     "conf": 200,
+     "data": "2026-12"
+    }
    }
   },
   "robiola": {
@@ -2158,6 +3030,19 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.19,
+     "conf": 100,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.79,
+     "conf": 200,
+     "formato": "2 da 100 g",
+     "data": "2026-12"
+    }
    }
   },
   "gorgonzola": {
@@ -2179,6 +3064,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 2.69,
+     "conf": 300,
+     "data": "2026-12"
+    }
    }
   },
   "provolone": {
@@ -2200,6 +3092,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 3.59,
+     "conf": 300,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 3.19,
+     "conf": 300,
+     "data": "2026-12"
+    }
    }
   },
   "fontina": {
@@ -2221,6 +3125,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 4.89,
+     "conf": 250,
+     "data": "2026-12"
+    }
    }
   },
   "farina": {
@@ -2264,6 +3175,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.85,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "tagliatelle": {
@@ -2286,6 +3204,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 0.95,
+     "conf": 250,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 0.95,
+     "conf": 250,
+     "data": "2026-12"
+    }
    }
   },
   "tacchino": {
@@ -2305,6 +3235,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 6.5,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "manzo": {
@@ -2324,6 +3261,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 6.65,
+     "conf": 350,
+     "data": "2026-12"
+    }
    }
   },
   "cotto": {
@@ -2344,6 +3288,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.79,
+     "conf": 150,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.79,
+     "conf": 150,
+     "data": "2026-12"
+    }
    }
   },
   "speck": {
@@ -2363,6 +3319,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.55,
+     "conf": 110,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.69,
+     "conf": 120,
+     "data": "2026-12"
+    }
    }
   },
   "pancetta": {
@@ -2383,6 +3351,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 5.49,
+     "conf": 300,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.29,
+     "conf": 100,
+     "data": "2026-12"
+    }
    }
   },
   "wurstel": {
@@ -2403,6 +3383,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.39,
+     "conf": 250,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.39,
+     "conf": 250,
+     "data": "2026-12"
+    }
    }
   },
   "orata": {
@@ -2424,6 +3416,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 7.99,
+     "conf": 380,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 5.49,
+     "conf": 230,
+     "data": "2026-12"
+    }
    }
   },
   "lattuga": {
@@ -2444,6 +3448,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.29,
+     "conf": 150,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 1.29,
+     "conf": 270,
+     "data": "2026-12"
+    }
    }
   },
   "bietole": {
@@ -2464,6 +3480,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 1.59,
+     "conf": null,
+     "data": "2026-12"
+    }
    }
   },
   "asparagi": {
@@ -2533,6 +3556,20 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 1.5,
+     "conf": null,
+     "data": "2026-12",
+     "indizio": true
+    },
+    "eurospin": {
+     "eur": 1.5,
+     "conf": null,
+     "data": "2026-12",
+     "indizio": true
+    }
    }
   },
   "pere": {
@@ -2554,6 +3591,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 2.99,
+     "conf": null,
+     "data": "2026-12"
+    }
    }
   },
   "pinoli": {
@@ -2574,6 +3618,18 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "penny": {
+     "eur": 4.99,
+     "conf": 50,
+     "data": "2026-12"
+    },
+    "eurospin": {
+     "eur": 3.99,
+     "conf": 40,
+     "data": "2026-12"
+    }
    }
   },
   "pistacchi": {
@@ -2595,6 +3651,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 0.99,
+     "conf": 20,
+     "data": "2026-12"
+    }
    }
   },
   "miele": {
@@ -2614,6 +3677,13 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 3.49,
+     "conf": 500,
+     "data": "2026-12"
+    }
    }
   },
   "zucchero": {

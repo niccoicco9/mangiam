@@ -268,3 +268,10 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .nuovoing{display:grid;gap:12px;border-top:1px solid var(--linea);padding-top:14px}
 .riepilogo{padding:0 4px;display:grid;gap:4px;font-size:15px}.riepilogo p+p{color:var(--tenue)}.riepilogo:empty{display:none}
 #foglio .rosso{color:light-dark(#b3261e,#ff9a8c)}
+/* prezzi: ricerca e confronto */
+.cercaprezzo{margin:12px 14px 0;background:var(--carta);box-shadow:var(--ombra)}
+#foglio .cerca{margin:0}#foglio .cerca input{background:var(--campo);box-shadow:none}
+#listino{display:grid;gap:8px}#listino .riga{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left;border-bottom:1px solid var(--linea)}#listino .riga:last-child{border:0}#listino .riga span{flex:1}
+#listino b,#listino small,.altrove b,.altrove small{display:block;line-height:1.25}
+.altrove{display:grid}.altrove li{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 0;border-bottom:1px solid var(--linea)}.altrove li:last-child{border:0}.altrove span{flex:1}.altrove .qui{color:var(--segno)}
+#listino em,.altrove em{white-space:nowrap;font-weight:700}

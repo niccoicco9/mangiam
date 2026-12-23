@@ -9,7 +9,7 @@ S.slot = L.genera(S, 40); S.pronto = true;
 const v = L.spesa(S).voci.find(x => x.conf), prima = L.spesa(S).totale;
 S.prezzi = { conad: { [v.id]: { eur: 9.99, data: '2026-12-23' } } };
 assert.equal(L.prezzo(S, v.id).origine, 'vostro');
-assert.ok(Math.abs(L.spesa(S).totale - (prima - v.eur + Math.round(v.conf * 999) / 100)) < 0.001);
+{ const dopo = L.spesa(S), w = dopo.voci.find(x => x.id === v.id); assert.equal(w.eur, Math.round(w.conf * 999) / 100); assert.ok(Math.abs(dopo.totale - w.eur - (prima - v.eur)) <= (prima - v.eur) * .05); } // le altre stime si spostano di poco
 assert.notEqual(L.prezzo({ ...S, negozio: 'lidl' }, v.id).origine, 'vostro');
 
 // gli scontrini valgono solo nel loro supermercato, anche con una confezione diversa; un prezzo a mano recente vince
@@ -23,8 +23,26 @@ assert.notEqual(L.prezzo({ ...S, negozio: 'lidl' }, v.id).origine, 'vostro');
   T.prezzi = { conad: { [v.id]: { eur: 4, conf: x.conf, data: '2026-12-02' } } }; assert.equal(L.prezzo(T, v.id).conf, x.conf); assert.equal(L.prezzo(T, v.id).origine, 'vostro');
   T.prezzi.conad[v.id].data = '2026-11-30'; assert.equal(L.prezzo(T, v.id).origine, 'scontrino');
   delete x.listini;
-  assert.ok(L.spesa({ ...T, negozio: 'penny', prezzi: {} }).voci.every(y => y.stima)); // senza scontrini, fuori da Conad è tutto indicativo
   function D(id) { return L.D.ricette.find(r => id in r.ing); }
+}
+
+// la stima: un prezzo visto in quel supermercato vale così com'è, quello di un altro è solo un indizio, e le correzioni insegnano
+{
+  const T = n => ({ ...L.nuovo(), negozio: n }), tutti = Object.keys(L.ING).filter(i => !L.ING[i].base);
+  for (const n of L.D.negozi) for (const id of tutti) {
+    const p = L.prezzo(T(n.id), id); assert.ok(p.eur > 0 && (p.conf === null || p.conf > 0), n.id + ' ' + id);
+    if (p.circa) assert.ok(p.da <= p.eur && p.eur <= p.a, n.id + ' ' + id);
+  }
+  const x = L.ING.penne, prima = x.rilevati, mese = L.oggi().slice(0, 7); x.rilevati = { penny: { eur: 1, conf: 400, data: mese } };
+  let p = L.prezzo(T('penny'), 'penne'); assert.deepEqual([p.origine, p.eur, p.conf, !!p.circa], ['rilevato', 1, 400, false]);
+  p = L.prezzo(T('eurospin'), 'penne'); assert.deepEqual([p.origine, p.conf], ['stima', 400]); assert.ok(p.eur > .7 && p.eur <= 1.05);
+  assert.equal(L.prezzo(T('coop'), 'penne').conf, x.conf); // la confezione di un discount non vale per un supermercato
+  x.rilevati.penny.indizio = true; assert.equal(L.prezzo(T('penny'), 'penne').origine, 'stima'); // in offerta: aiuta e basta
+  x.rilevati = { penny: { eur: 1, conf: 400, data: '2020-01' } }; assert.equal(L.prezzo(T('penny'), 'penne').origine, 'stima'); // troppo vecchio
+  x.rilevati = prima;
+  const C = T('coop'), base = L.prezzo(C, 'riso').eur, cari = tutti.filter(i => L.prezzo(C, i).circa && i !== 'riso').slice(0, 12);
+  C.prezzi = { coop: Object.fromEntries(cari.map(i => { const q = L.prezzo(C, i); return [i, { eur: Math.round(q.eur * 120) / 100, conf: q.conf, data: L.oggi() }]; })) };
+  const k = L.prezzo(C, 'riso').eur / base; assert.ok(k > 1.05 && k < 1.2, 'imparato ' + k); // dodici prezzi più alti del 20% alzano anche gli altri, ma meno
 }
 
 // salvare e rileggere non cambia nulla; quello che non torna si scarta

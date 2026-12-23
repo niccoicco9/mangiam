@@ -130,17 +130,72 @@ window.Logica = (() => {
     } catch { return null; } finally { registra(prima); }
   }
 
-  /* Tutti i prezzi passano da qui: prima quello scritto da voi per quel supermercato, poi quello degli scontrini
-     (`listini`, con il solo mese), poi il listino generale adattato al negozio. Uno scontrino di un mese successivo
-     vale più di un prezzo scritto a mano. `eur` è a confezione, oppure al chilo se manca `conf`. `circa`: stimato, o letto da Conad e adattato a un altro negozio. */
+  /* ---------- Prezzi ----------
+     Tutti i prezzi passano da prezzo(). Per un supermercato vale, in ordine: quello scritto da voi, quello degli scontrini (`listini`; se è di un
+     mese successivo vale più di quello scritto a mano), quello visto da Claude in quel supermercato (`rilevati`, o il listino di Conad), la stima.
+     `eur` è a confezione, oppure al chilo se manca `conf`. `circa`: non è un prezzo visto lì; `da` e `a` dicono tra quanto e quanto può stare. */
   const negozio = S => D.negozi.find(n => n.id === S.negozio);
-  function prezzo(S, id) {
-    const x = ING[id], mio = S.prezzi[S.negozio]?.[id], sc = x.listini?.[S.negozio];
+  const alKg = p => p.eur / (p.conf || 1000) * 1000;
+  const VECCHIO = 270; // giorni dopo i quali un prezzo visto non vale più da solo, ma aiuta ancora a stimare
+  function noto(S, n, id) {
+    const x = ING[id], mio = S.prezzi[n]?.[id], sc = x.listini?.[n], ril = x.rilevati?.[n];
     const taglia = y => y.conf > 0 && y.conf !== x.conf ? { conf: y.conf, formato: y.formato } : { conf: x.conf, formato: x.formato };
     if (mio && !(sc && sc.data > mio.data)) return { ...taglia(mio), eur: mio.eur, origine: 'vostro', data: mio.data };
     if (sc) return { ...taglia(sc), eur: sc.eur, origine: 'scontrino', data: sc.data };
-    if (x.mio) return { ...taglia({}), eur: x.eur || 0, origine: x.prezzo.fonte, data: x.prezzo.data };
-    return { ...taglia({}), eur: x.eur * negozio(S).indice, origine: x.prezzo.fonte === 'stima' ? 'stima' : 'letto', circa: x.prezzo.fonte === 'stima' || S.negozio !== 'conad', data: x.prezzo.data, prodotto: x.prezzo.prodotto, url: x.prezzo.url };
+    if (ril) return { conf: ril.conf, formato: ril.formato || (ril.conf === x.conf ? x.formato : undefined), eur: ril.eur, origine: 'rilevato', data: ril.data, indizio: ril.indizio || giorni(ril.data + '-01', oggi()) > VECCHIO };
+    if (n === 'conad' && !x.mio && x.prezzo.fonte !== 'stima') return { ...taglia({}), eur: x.eur, origine: 'letto', data: x.prezzo.data, prodotto: x.prezzo.prodotto, url: x.prezzo.url, indizio: giorni(x.prezzo.data, oggi()) > VECCHIO };
+    return null;
+  }
+
+  /* La stima: ogni prezzo conosciuto dello stesso prodotto è un indizio. Si porta al livello del supermercato cercato (`indice`) e se ne fa la media,
+     pesando di più quelli più vicini: gli altri discount per un discount, gli altri supermercati per un supermercato. SCARTO è quanto si sbaglia di
+     solito con ciascun tipo di indizio (in logaritmi, 0,1 = circa il 10%), misurato con prove/errore.js. Poi si corregge con quello che avete insegnato voi. */
+  const SCARTO = { qui: .3, simile: .15, diverso: .3, ipotesi: .5 }, INDIZIO = .25;
+  function indizi(S, n, id) {
+    const x = ING[id], q = D.negozi.find(k => k.id === n), l = [];
+    for (const k of D.negozi) {
+      const p = noto(S, k.id, id); if (!p || (k === q && !p.indizio)) continue;
+      const s = k === q ? SCARTO.qui : Math.hypot(!!k.discount === !!q.discount ? SCARTO.simile : SCARTO.diverso, p.indizio ? INDIZIO : 0);
+      l.push({ p, s, simile: !!k.discount === !!q.discount, v: Math.log(alKg(p) * q.indice / k.indice) });
+    }
+    if (x.prezzo.fonte === 'stima') l.push({ p: x, s: SCARTO.ipotesi, v: Math.log(alKg(x) * q.indice) });
+    return l;
+  }
+  function media(l) { let t = 0, w = 0; for (const { v, s } of l) { t += v / s ** 2; w += 1 / s ** 2; } return { v: t / w, s: Math.max(l.some(i => i.simile) ? .15 : .26, Math.sqrt(1 / w)) }; } // due discount d'accordo non dicono di più su un supermercato
+  // di quanto i prezzi scritti da voi e quelli degli scontrini si discostano dalle stime, in quel supermercato; con pochi si corregge poco
+  let imparato = {}, perCosa = '';
+  function spinta(S, n) {
+    const ora = JSON.stringify(S.prezzi); if (ora !== perCosa) { perCosa = ora; imparato = {}; }
+    if (n in imparato) return imparato[n];
+    const l = [];
+    for (const id in ING) {
+      if (ING[id].base || ING[id].mio || !(S.prezzi[n]?.[id] || ING[id].listini?.[n])) continue;
+      const altri = indizi(S, n, id); if (altri.length) l.push(Math.max(-.4, Math.min(.4, Math.log(alKg(noto(S, n, id))) - media(altri).v)));
+    }
+    return imparato[n] = l.reduce((a, b) => a + b, 0) / (l.length + 8);
+  }
+  function stima(S, id) {
+    const x = ING[id], l = indizi(S, S.negozio, id); if (!l.length) return null;
+    const { v, s } = media(l), kg = Math.exp(v + spinta(S, S.negozio)), meglio = l.filter(i => i.simile).sort((a, b) => a.s - b.s)[0]?.p || x;
+    const eur = k => Math.max(.01, Math.round(kg * k * (meglio.conf || 1000) / 10) / 100);
+    return { conf: meglio.conf, formato: meglio.formato, eur: eur(1), da: eur(Math.exp(-1.28 * s)), a: eur(Math.exp(1.28 * s)), scarto: s, visti: l.filter(i => i.p !== x).length, origine: 'stima', circa: true };
+  }
+  function prezzo(S, id) {
+    const x = ING[id], p = noto(S, S.negozio, id);
+    if (p && !p.indizio) return p;
+    if (x.mio) return { conf: x.conf, formato: x.formato, eur: x.eur || 0, origine: x.prezzo.fonte, data: x.prezzo.data };
+    return stima(S, id);
+  }
+  // i supermercati da mettere a confronto: quello scelto, quelli di cui si conoscono i prezzi, più Coop ed Esselunga
+  const paragoni = S => D.negozi.filter(n => n.id === S.negozio || ['conad', 'penny', 'eurospin', 'coop', 'esselunga'].includes(n.id));
+  /* Quanto costa altrove quello che serve questa settimana, a parità di grammi: così una confezione più grande non fa sembrare caro un negozio.
+     `visti`: su quanti prodotti il prezzo è stato visto lì. */
+  function confronto(S) {
+    const q = Object.entries(servono(S)).filter(([id]) => !ING[id].base && !S.casa[id]);
+    return paragoni(S).map(n => {
+      const T = { ...S, negozio: n.id }, l = q.map(([id, { g }]) => { const p = prezzo(T, id); return { eur: g / 1000 * alKg(p), visto: !p.circa }; });
+      return { ...n, eur: l.reduce((t, x) => t + x.eur, 0), visti: l.filter(x => x.visto).length, su: l.length };
+    }).sort((a, b) => a.eur - b.eur);
   }
   // costo di una porzione normale, senza contare gli avanzi di confezione
   const costo = (S, r) => Object.entries(r.ing).reduce((t, [id, g]) => { const x = ING[id]; if (x.base) return t; const p = prezzo(S, id); return t + p.eur * g / (x.ed || 1) / (p.conf || 1000); }, 0);
@@ -325,5 +380,5 @@ window.Logica = (() => {
   // totale della spesa se nello slot i ci fosse la ricetta id
   const seCambio = (S, i, id) => spesa({ ...S, slot: S.slot.map((s, j) => j === i ? { ...s, r: id, da: null } : s) }).totale;
 
-  return { D, ING, RIC, STILI, DURA, registra, valida, completa, piatto, disegno, aggiungiIngredienti, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio };
+  return { D, ING, RIC, STILI, DURA, registra, valida, completa, piatto, disegno, aggiungiIngredienti, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, stima, alKg, paragoni, confronto, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio };
 })();
