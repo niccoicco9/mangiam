@@ -4,18 +4,28 @@
 
    Lo stato diventa un elenco di voci { percorso: testo JSON }, così due persone che toccano cose diverse non si cancellano
    a vicenda. Le modifiche da mandare non stanno in una coda: sono la differenza tra il telefono e l'ultima copia nota del
-   server, quindi valgono anche dopo ore senza rete o a app chiusa. La settimana è una voce sola: se è cambiata da
-   entrambe le parti resta quella già arrivata al server. */
+   server, quindi valgono anche dopo ore senza rete o a app chiusa. Il menù di una settimana è una voce sola: se è cambiato da
+   entrambe le parti resta quello già arrivato al server.
+
+   Una versione di prima ignora le voci che non conosce e non le cancella: quello che si aggiunge allo stato va quindi in voci
+   nuove, mai dentro quelle esistenti. La P in fondo (presiP, casaP, restiP) vuol dire “della settimana prossima”. */
 window.Insieme = (() => {
   const L = window.Logica, DB = window.DATABASE ?? 'https://mangiam-4b312-default-rtdb.europe-west1.firebasedatabase.app', CHIAVE = 'mangiam-insieme', CODICE = /#casa=([\w-]{22})(?![\w-])/;
-  const CAMPI = ['nome', 'dieta', 'no', 'odia', 'app', 'pref'], SEMPLICI = ['negozio', 'budget', 'stili'], testo = JSON.stringify;
+  const CAMPI = ['nome', 'dieta', 'no', 'odia', 'app', 'pref'], SEMPLICI = ['negozio', 'budget', 'stili'], DOPO = { presiP: 'presi', casaP: 'casa', restiP: 'resti' }, testo = JSON.stringify;
 
   /* ---------- Stato <-> voci ---------- */
   function voci(S) {
     const v = { settimana: testo({ inizio: S.inizio, slot: S.slot, pranzi: S.pranzi, avanzi: S.avanzi }) };
     for (const k of SEMPLICI) v[k] = testo(S[k]);
     S.persone.forEach((p, k) => { for (const c of CAMPI) v[`persone/p${k}/${c}`] = testo(p[c]); });
-    for (const n of ['presi', 'casa']) for (const id in S[n]) if (S[n][id]) v[`${n}/${id}`] = 'true';
+    for (const id in S.presi) if (S.presi[id]) v['presi/' + id] = testo(S.presi[id]);
+    for (const id in S.casa) if (S.casa[id]) v['casa/' + id] = 'true';
+    for (const n of ['dispensa', 'storico']) for (const k in S[n]) v[`${n}/${k}`] = testo(S[n][k]);
+    const p = S.prossima;
+    if (p) {
+      v.prossima = testo({ inizio: p.inizio, slot: p.slot });
+      for (const n in DOPO) for (const id in p[DOPO[n]]) { const x = p[DOPO[n]][id]; if (x || n === 'restiP') v[`${n}/${id}`] = testo(x); }
+    }
     for (const { id, t, ok } of S.extra) v['extra/' + id] = testo({ t, ok: !!ok });
     for (const n in S.prezzi) for (const id in S.prezzi[n]) v[`prezzi/${n}/${id}`] = testo(S.prezzi[n][id]);
     return v;
@@ -24,11 +34,13 @@ window.Insieme = (() => {
   function stato(v) {
     try {
       const S = { ...L.nuovo(), pronto: true, ...JSON.parse(v.settimana) };
+      if (v.prossima) S.prossima = { ...JSON.parse(v.prossima), presi: {}, casa: {}, resti: {} };
       for (const p of Object.keys(v).sort()) {
-        const [a, b, c] = p.split('/'), x = p === 'settimana' ? null : JSON.parse(v[p]);
+        const [a, b, c] = p.split('/'), x = p === 'settimana' || p === 'prossima' ? null : JSON.parse(v[p]);
         if (SEMPLICI.includes(a)) S[a] = x;
         else if (a === 'persone' && CAMPI.includes(c)) S.persone[b.slice(1)][c] = x;
-        else if (a === 'presi' || a === 'casa') S[a][b] = true;
+        else if (['presi', 'casa', 'dispensa', 'storico'].includes(a)) S[a][b] = x;
+        else if (a in DOPO) { if (S.prossima) S.prossima[DOPO[a]][b] = x; }
         else if (a === 'extra') S.extra.push({ ...x, id: b });
         else if (a === 'prezzi') (S.prezzi[b] ||= {})[c] = x;
       }
@@ -53,14 +65,16 @@ window.Insieme = (() => {
 
   /* Cambia la copia del server e porta le novità nell'app, tenendo sopra le modifiche fatte qui e non ancora partite. */
   function aggiorna(cambia) {
-    const prima = previsto() || {}, mie = differenza(prima, voci(app.leggi()));
+    // se qui è già cominciata la settimana preparata, si confronta come se fosse cominciata anche là: restano solo le modifiche vere
+    const pari = v => { const s = v && stato(v); return s && L.avanza(s, app.leggi().inizio) ? voci(s) : v; };
+    const prima = pari(previsto()) || {}, mie = differenza(prima, voci(app.leggi()));
     cambia(); ricorda();
-    const dopo = previsto();
+    const dopo = pari(previsto());
     if (!dopo) { if (Object.keys(server).length) { pronto = false; dire('vecchia'); } return; } // casa vuota: si rimanda tutto
     const nuove = differenza(prima, dopo); let perso = false;
-    if ('settimana' in mie && 'settimana' in nuove && mie.settimana !== dopo.settimana) {
-      perso = true; delete mie.settimana;
-      for (const k in mie) if (k.startsWith('presi/') && mie[k] == null) delete mie[k]; // azzerate insieme al menù che non vale più
+    for (const [menu, spunte] of [['settimana', 'presi/'], ['prossima', 'presiP/']]) if (menu in mie && menu in nuove && (mie[menu] ?? null) !== (dopo[menu] ?? null)) {
+      perso = true; delete mie[menu];
+      for (const k in mie) if (k.startsWith(spunte) && mie[k] == null) delete mie[k]; // azzerate insieme al menù che non vale più
     }
     if (!Object.keys(nuove).length) return;
     const s = stato(con(dopo, mie)); if (s) app.cambia(s, nuove, perso);

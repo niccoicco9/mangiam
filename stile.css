@@ -148,6 +148,9 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .fuori{justify-content:space-between;padding:14px 14px 14px 18px}.fuori .chip{flex:none}
 .fine{text-align:center;color:var(--tenue);font-size:14px;padding:14px 20px}
 
+.reparto p+.chips{margin-top:12px}
+.quali{margin:2px 14px 12px}.prepara{margin-top:6px;padding:20px}.prepara h3{font-size:19px;margin-top:4px}
+
 /* ricette */
 .titolo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 12px}.titolo h1{font-size:40px;font-weight:900}.ricette .titolo:has(.chip) h1{font-size:30px}
 .cerca{display:block;position:relative;margin:0 14px}.cerca .ico{position:absolute;left:18px;top:16px;color:var(--tenue);pointer-events:none}.cerca input{padding-left:48px;min-height:52px;border-radius:26px;background:var(--carta);box-shadow:var(--ombra);-webkit-appearance:none}
@@ -237,6 +240,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #foglio .due .chip{flex:1}
 .costo{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.costo b{font:900 42px/1.1 var(--tit);letter-spacing:-.03em}
 #correggi{display:grid;gap:12px;background:var(--carta);border-radius:26px;padding:16px;box-shadow:var(--ombra)}#correggi label{font-weight:700}.euro{display:flex;align-items:center;gap:10px}.euro input{max-width:150px}
+.conta.grande{justify-content:center;gap:22px;background:var(--carta);border-radius:26px;padding:16px;box-shadow:var(--ombra)}.grande b{font:900 38px/1.1 var(--tit);letter-spacing:-.03em;min-width:150px;text-align:center}
 #foglio a{color:var(--segno);font-weight:600;display:inline-flex;align-items:center;min-height:44px}
 #foglio textarea{font:16px/1.4 Figtree,sans-serif;color:inherit;width:100%;border-radius:18px;border:0;background:var(--carta);padding:14px 16px;resize:none}
 .passaggi{counter-reset:p;display:grid;gap:14px}.passaggi li{counter-increment:p;display:flex;gap:14px;align-items:flex-start;font-size:17px}.passaggi li::before{content:counter(p);width:36px;height:36px;border-radius:13px;background:var(--lime);color:var(--su-lime);display:grid;place-items:center;flex:none;font:800 18px var(--tit)}.passaggi span{padding-top:4px}.passaggi .ico{vertical-align:-4px;margin:0 2px}

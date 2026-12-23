@@ -36,6 +36,45 @@ assert.equal(L.ripulito(null), null);
 // una ricetta tolta dai dati lascia il pasto vuoto, senza rompere il resto
 const x = copia(S), i = x.slot.findIndex(s => s.r); x.slot[i].r = 'sparita'; x.persone[0].pref = ['sparita'];
 const y = L.ripulito(x); assert.equal(y.slot[i].r, null); assert.deepEqual(y.persone[0].pref, []); L.spesa(y); L.genera(y, 5);
+// da una settimana all'altra: dispensa, piatti già mangiati, settimana preparata in anticipo
+{
+  const T = L.nuovo(), sett = (inizio, r) => Array.from({ length: 14 }, (_, i) => ({ d: i >> 1, m: i % 2 ? 'cena' : 'pranzo', chi: i % 2 && r[i >> 1] ? [1, 1] : [0, 0], r: r[i >> 1] || null, da: null, fisso: false }));
+  T.pronto = true; T.inizio = '2027-01-04'; T.slot = sett(T.inizio, ['carbonara', 'pomodoro']);
+  const voce = (S, id) => L.spesa(S).voci.find(x => x.id === id), spa = L.RIC.carbonara.ing.spaghetti;
+  assert.ok(spa > 0); const a = voce(T, 'spaghetti'); assert.equal(a.preso, false);
+  // una spunta di una versione di prima vale quanto chiede la lista; se il menù ne vuole di più, manca solo la differenza
+  T.presi = { spaghetti: true }; assert.ok(voce(T, 'spaghetti').preso); L.conta(T); assert.equal(T.presi.spaghetti, a.compra);
+  const resto = a.compra - a.g; assert.equal(L.rimanenze(T, '2027-01-11').spaghetti.g, Math.round(resto)); assert.equal(L.rimanenze(T, '2027-01-05').spaghetti.g, Math.round(a.compra - spa * 2));
+  { const Z = copia(T); Z.slot = sett(Z.inizio, ['carbonara', 'carbonara', 'carbonara', 'carbonara']); const z = voce(Z, 'spaghetti'); assert.equal(z.preso, false); assert.equal(z.gia, a.compra); assert.ok(z.gia + z.compra >= z.g * .95); assert.ok(z.speso > z.eur); }
+  { const Z = copia(T); Z.slot = sett(Z.inizio, ['risozucca']); const z = voce(Z, 'spaghetti'); assert.ok(z.inutile && z.preso); assert.ok(L.spesa(Z).totale >= z.speso); }
+  // la settimana prossima parte prima che finisca questa: i giorni ceduti escono da questa spesa, e la sua conta gli avanzi
+  T.prossima = { inizio: '2027-01-05', slot: sett('2027-01-05', ['carbonara']), presi: {}, casa: {}, resti: {} };
+  assert.equal(L.vale(T, 1), true); assert.equal(L.vale(T, 3), false); assert.ok(!voce(T, 'passata') && !voce(T, 'pomodorini'));
+  const N = L.dopo(T), n = voce(N, 'spaghetti'); assert.ok(n.disp > 0); assert.ok(n.coperta || n.g < spa * 2); assert.deepEqual(N.storico, { '2027-01-04': ['carbonara'] }); assert.equal(L.recenti(N).carbonara, 1);
+  T.prossima.resti = { spaghetti: 0, riso: 700 }; assert.equal(L.dopo(T).dispensa.spaghetti, undefined); assert.equal(L.dopo(T).dispensa.riso.g, 700);
+  assert.deepEqual(L.ripulito(copia(T)), T); T.prossima.presi = { uova: 330 }; T.extra = [{ id: 'a', t: 'Pane', ok: true }, { id: 'b', t: 'Sale', ok: false }];
+  const prima = copia(T); assert.equal(L.avanza(T, '2027-01-04'), false); assert.deepEqual(T, prima);
+  const attesa = L.dopo(T).dispensa; assert.equal(L.avanza(T, '2027-01-07'), true); assert.equal(T.inizio, '2027-01-05'); assert.equal(T.prossima, null); assert.deepEqual(T.presi, { uova: 330 }); assert.deepEqual(T.dispensa, attesa); assert.equal(T.extra.length, 1); assert.ok(L.ripulito(copia(T)));
+  // una settimana cominciata dopo, da una versione di prima, fa cadere quella preparata
+  { const Z = copia(prima); Z.inizio = '2027-01-08'; assert.equal(L.avanza(Z, '2027-01-08'), true); assert.equal(Z.inizio, '2027-01-08'); assert.equal(Z.prossima, null); }
+  // quello che scade non si conta più; un barattolo aperto non si conserva
+  T.dispensa = { uova: { g: 330, data: '2026-12-01' } }; assert.equal(L.inDispensa(T, 'uova'), 0);
+  { const Z = copia(T); Z.prossima = null; Z.dispensa = {}; Z.slot = sett(Z.inizio, []); Z.presi = { ceci: 100 }; assert.deepEqual(L.rimanenze(Z, '2027-02-01'), {}); Z.presi = { ceci: 480, salmone: 250 }; assert.equal(L.rimanenze(Z, '2027-02-01').ceci.g, 480); assert.equal(L.rimanenze(Z, '2027-02-01').salmone, undefined); }
+  // parti nuove illeggibili: si perdono solo quelle
+  { const Z = copia(S); Object.assign(Z, { prossima: { inizio: 'boh' }, dispensa: { boh: 1 }, storico: { x: 1 } }); const y = L.ripulito(Z); assert.equal(y.prossima, null); assert.deepEqual(y.dispensa, {}); assert.deepEqual(y.slot, S.slot); }
+  for (const id in L.DURA) assert.ok(L.ING[id], id);
+}
+
+// “Rimescola” a metà settimana: quello che è passato resta, e i piatti dell'ultima settimana non tornano
+{
+  const Vera = Date, ora = new Vera(2027, 0, 7, 16); globalThis.Date = class extends Vera { constructor(...a) { a.length ? super(...a) : super(+ora); } static now() { return +ora; } };
+  const T = L.nuovo(); T.inizio = '2027-01-04'; T.slot = L.genera(T, 60); T.slot[2].chi = [1, 0];
+  const p = copia(T.slot); T.slot = L.genera(T, 60); assert.deepEqual(T.slot.slice(0, 7), p.slice(0, 7)); assert.notDeepEqual(T.slot.slice(7), p.slice(7));
+  let ripetuti = 0; for (let k = 0; k < 5; k++) { const Z = copia(T); L.chiudi(Z, '2027-01-11'); Z.inizio = '2027-01-11'; Z.slot = []; Z.slot = L.genera(Z, 60); ripetuti += Z.slot.filter(s => s.r && Z.storico['2027-01-04'].includes(s.r)).length; } assert.ok(ripetuti <= 2, 'ripetuti ' + ripetuti);
+  const O = L.nuovo(); O.slot = L.genera(O, 20); assert.deepEqual(O.slot[0].chi, [0, 0]); assert.deepEqual(O.slot[1].chi, [1, 1]); // cominciata alle 16: il pranzo è passato
+  globalThis.Date = Vera;
+}
+
 // ogni foto elencata esiste, è di una ricetta vera ed è tra quelle tenute per l'uso senza rete
 (0, eval)(fs.readFileSync(path.join(__dirname, '../foto.js'), 'utf8'));
 const sw = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
@@ -46,6 +85,7 @@ for (const [id, f] of Object.entries(window.FOTO)) { assert.ok(L.RIC[id], id); a
   globalThis.localStorage = { getItem: () => null };
   (0, eval)(fs.readFileSync(path.join(__dirname, '../insieme.js'), 'utf8'));
   const I = window.Insieme, T = copia(S); T.extra = [{ id: 'a1', t: 'Caffè', ok: false }, { id: 'a2', t: 'Pane', ok: true }]; T.presi = { riso: true }; T.casa = { [v.id]: true }; T.persone[0].pref = [L.D.ricette[0].id];
+  T.presi.uova = 330; T.dispensa = { penne: { g: 320, data: '2026-12-14' } }; T.storico = { '2026-12-14': ['carbonara'] }; T.prossima = { inizio: L.iso(L.data(T.inizio, 7)), slot: copia(T.slot), presi: { riso: 1000 }, casa: { penne: true }, resti: { riso: 0 } };
   const w = I.voci(T); assert.deepEqual(I.stato(w), T);
   assert.deepEqual(I.voci(I.stato(w)), w); assert.equal(I.stato({ ...w, settimana: '{' }), null); assert.equal(I.stato({}), null);
   const regole = JSON.parse(fs.readFileSync(path.join(__dirname, '../regole-database.json'), 'utf8')).rules.case.$codice;
