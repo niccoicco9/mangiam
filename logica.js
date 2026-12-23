@@ -33,7 +33,7 @@ window.Logica = (() => {
       { nome: 'Persona 2', dieta: 'tutto', no: [], odia: [], app: 1, pref: [] }],
     negozio: 'conad', budget: 70, pranzi: true, avanzi: true, stili: ['classici', 'veloci'],
     inizio: oggi(), slot: [], casa: {}, presi: {}, extra: [],
-    prezzi: {} // corretti a mano: { negozio: { ingrediente: { eur, data } } }
+    prezzi: {} // corretti a mano: { negozio: { ingrediente: { eur, conf, data } } }
   });
 
   // uno stato salvato o ricevuto da un altro telefono, reso compatibile con le ricette di oggi; null se non è leggibile
@@ -52,13 +52,16 @@ window.Logica = (() => {
     } catch { return null; }
   }
 
-  /* Tutti i prezzi passano da qui: prima quello scritto da voi per quel supermercato, poi il listino
-     adattato al negozio. `eur` è a confezione, oppure al chilo se manca `conf`. */
+  /* Tutti i prezzi passano da qui: prima quello scritto da voi per quel supermercato, poi quello degli scontrini
+     (`listini`, con il solo mese), poi il listino generale adattato al negozio. Uno scontrino di un mese successivo
+     vale più di un prezzo scritto a mano. `eur` è a confezione, oppure al chilo se manca `conf`. `circa`: stimato, o letto da Conad e adattato a un altro negozio. */
   const negozio = S => D.negozi.find(n => n.id === S.negozio);
   function prezzo(S, id) {
-    const x = ING[id], mio = S.prezzi[S.negozio]?.[id], base = { conf: x.conf, formato: x.formato };
-    if (mio) return { ...base, eur: mio.eur, origine: 'vostro', data: mio.data };
-    return { ...base, eur: x.eur * negozio(S).indice, origine: x.prezzo.fonte === 'stima' ? 'stima' : 'letto', data: x.prezzo.data, prodotto: x.prezzo.prodotto, url: x.prezzo.url };
+    const x = ING[id], mio = S.prezzi[S.negozio]?.[id], sc = x.listini?.[S.negozio];
+    const taglia = y => y.conf > 0 && y.conf !== x.conf ? { conf: y.conf, formato: y.formato } : { conf: x.conf, formato: x.formato };
+    if (mio && !(sc && sc.data > mio.data)) return { ...taglia(mio), eur: mio.eur, origine: 'vostro', data: mio.data };
+    if (sc) return { ...taglia(sc), eur: sc.eur, origine: 'scontrino', data: sc.data };
+    return { ...taglia({}), eur: x.eur * negozio(S).indice, origine: x.prezzo.fonte === 'stima' ? 'stima' : 'letto', circa: x.prezzo.fonte === 'stima' || S.negozio !== 'conad', data: x.prezzo.data, prodotto: x.prezzo.prodotto, url: x.prezzo.url };
   }
   // costo di una porzione normale, senza contare gli avanzi di confezione
   const costo = (S, r) => Object.entries(r.ing).reduce((t, [id, g]) => { const x = ING[id]; if (x.base) return t; const p = prezzo(S, id); return t + p.eur * g / (x.ed || 1) / (p.conf || 1000); }, 0);
@@ -92,12 +95,13 @@ window.Logica = (() => {
     for (const id in q) {
       const x = ING[id], g = q[id] / (x.ed || 1); // peso da comprare, scarti compresi
       if (x.base) { base.push({ id, nome: x.nome }); continue; }
+      const p = prezzo(S, id);
       let compra, conf = 0, pezzi = 0;
-      if (x.conf) { conf = Math.max(1, Math.ceil(g / x.conf - 0.05)); compra = conf * x.conf; } // 5% di tolleranza: non si compra un pacco per 10 g
+      if (p.conf) { conf = Math.max(1, Math.ceil(g / p.conf - 0.05)); compra = conf * p.conf; } // 5% di tolleranza: non si compra un pacco per 10 g
       else if (x.pz) { pezzi = Math.ceil(q[id] / x.pz - 0.05); compra = pezzi * x.pz / (x.ed || 1); }
       else compra = Math.ceil(g / 50) * 50;
-      const p = prezzo(S, id), eur = Math.round((x.conf ? conf * p.eur : compra * p.eur / 1000) * 100) / 100;
-      voci.push({ id, nome: x.nome, nota: x.nota, rep: x.rep, g, compra, conf, pezzi, eur, stima: p.origine === 'stima', casa: !!S.casa[id], per: [...da[id]] });
+      const eur = Math.round((p.conf ? conf * p.eur : compra * p.eur / 1000) * 100) / 100;
+      voci.push({ id, nome: x.nome, nota: x.nota, rep: x.rep, g, compra, conf, taglia: p.conf, formato: p.formato, pezzi, eur, stima: !!p.circa, casa: !!S.casa[id], per: [...da[id]] });
     }
     voci.sort((a, b) => a.rep - b.rep || a.nome.localeCompare(b.nome, 'it'));
     return { voci, base, totale: voci.reduce((t, v) => t + (v.casa ? 0 : v.eur), 0) };

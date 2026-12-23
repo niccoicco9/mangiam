@@ -1,6 +1,6 @@
 /* Tiene una copia dell'app sul telefono, così si apre anche senza rete.
    Le due righe qui sotto le scrive strumenti/prepara.js: non modificarle a mano. */
-const VERSIONE = '3052bd82c1';
+const VERSIONE = '8489010e55';
 const FILE = ["./","index.html","stile.css","dati.js","logica.js","piatti.js","telefono.js","app.js","manifest.webmanifest","font/figtree.woff2","font/gabarito.woff2","icone/icona-180.png","icone/icona-192.png","icone/icona-512.png"];
 
 self.addEventListener('install', e => e.waitUntil(

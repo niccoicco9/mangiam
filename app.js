@@ -102,7 +102,7 @@
     <div class="chips scorri">${FILTRI.map(f => chip('filtro', f, f, U.filtro === f)).join('')}</div><div class="griglia" id="elenco">${elenco()}</div>`;
 
   /* ---------- Spesa ---------- */
-  const comprare = v => { const x = ING[v.id]; return v.conf ? (x.formato ? (v.conf > 1 ? v.conf + ' × ' : '') + x.formato : `${v.conf} × ${peso(x.conf)}`) : v.pezzi ? `${v.pezzi} pz` : peso(v.compra); };
+  const comprare = v => v.conf ? (v.formato ? (v.conf > 1 ? v.conf + ' × ' : '') + v.formato : `${v.conf} × ${peso(v.taglia)}`) : v.pezzi ? `${v.pezzi} pz` : peso(v.compra);
   function spesa() {
     const sp = L.spesa(S), da = sp.voci.filter(v => !v.casa), casa = sp.voci.filter(v => v.casa), presi = da.filter(v => S.presi[v.id]).length + S.extra.filter(x => x.ok).length, tot = da.length + S.extra.length;
     const riga = v => { const av = v.compra - v.g; return `<li class="${S.presi[v.id] ? 'preso' : ''}"><button class="spunta" role="checkbox" aria-checked="${!!S.presi[v.id]}" data-a="preso" data-v="${v.id}"><i>${ico('ok')}</i><span><b>${v.nome}</b><small>${comprare(v)}${v.nota ? ', ' + v.nota : ''}${v.conf && av > v.compra * .15 ? ` · avanzano ${peso(Math.round(av / 5) * 5)}` : ''}</small></span></button><button class="prezzo" data-a="prezzo" data-v="${v.id}" aria-label="${v.nome}, ${v.stima ? 'circa ' : ''}${euro(v.eur)}: da dove viene il prezzo">${v.stima ? '~ ' : ''}${euro(v.eur)}</button><button class="chip" data-a="casa" data-v="${v.id}" aria-label="${v.nome}: ce l'abbiamo già in casa">In casa</button></li>`; };
@@ -163,9 +163,9 @@
   const euroScritti = t => { const n = Number(String(t || '').trim().replace(',', '.')); return n > 0 && n < 1000 ? Math.round(n * 100) / 100 : null; };
   function foglioPrezzo(f) {
     const p = L.prezzo(S, f.id), unita = p.conf ? 'per ' + (p.formato || peso(p.conf)) : 'al chilo', v = L.spesa(S).voci.find(x => x.id === f.id);
-    const da = p.origine === 'vostro' ? `Scritto da voi il ${giornoLungo(p.data)}.` : p.origine === 'stima' ? "È una stima: non l'ho trovato su nessun listino."
+    const da = p.origine === 'vostro' ? `Scritto da voi il ${giornoLungo(p.data)}.` : p.origine === 'scontrino' ? `Dai vostri scontrini, ${L.data(p.data + '-01').toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}.` : p.origine === 'stima' ? "È una stima: non l'ho trovato su nessun listino."
       : `Letto sul sito di Conad${p.data ? ' il ' + giornoLungo(p.data) : ''}${p.prodotto ? ': ' + esc(p.prodotto) : ''}.${S.negozio === 'conad' ? '' : ' Adattato al livello di prezzi del vostro supermercato.'}`;
-    return `<h2>${ING[f.id].nome}</h2><p class="costo"><b>${p.origine === 'stima' ? '~ ' : ''}${euro(p.eur)}</b> ${unita}</p><p>${da}</p>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Apri la pagina</a>` : ''}
+    return `<h2>${ING[f.id].nome}</h2><p class="costo"><b>${p.circa ? '~ ' : ''}${euro(p.eur)}</b> ${unita}</p><p>${da}</p>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Apri la pagina</a>` : ''}
       ${v ? `<p>Serve per: ${v.per.join(', ')}.</p>` : ''}<form id="correggi"><label for="pagato">Quanto l'avete pagato?</label><div class="euro"><input id="pagato" data-i="pagato" inputmode="decimal" enterkeyhint="done" placeholder="0,00" value="${esc(f.testo || '')}" autocomplete="off"><span>€ ${unita}</span></div><small>Vale solo per ${S.negozio === 'altro' ? 'questo supermercato' : esc(L.negozio(S).nome)} e resta anche nelle prossime settimane.</small><button class="primo" ${euroScritti(f.testo) ? '' : 'disabled'}>Salva il prezzo</button></form>
       ${p.origine === 'vostro' ? '<button class="testuale" data-a="prezzoiniziale">Torna al prezzo di partenza</button>' : ''}`;
   }
@@ -196,7 +196,7 @@
     clearTimeout(timer); if (!Array.isArray(bottone)) timer = setTimeout(() => a.hidden = true, 6000);
   }
   const apriFoglio = f => { U.foglio = f; $('#foglio').scrollTop = 0; disegna(); $('#foglio').focus(); };
-  const correggi = (id, eur) => muta(eur ? 'Prezzo aggiornato' : 'Tornato al prezzo di partenza', () => { const l = S.prezzi[S.negozio] ||= {}; if (eur) l[id] = { eur, data: L.oggi() }; else delete l[id]; U.foglio = null; });
+  const correggi = (id, eur) => muta(eur ? 'Prezzo aggiornato' : 'Tornato al prezzo di partenza', () => { const l = S.prezzi[S.negozio] ||= {}; if (eur) l[id] = { eur, conf: L.prezzo(S, id).conf, data: L.oggi() }; else delete l[id]; U.foglio = null; });
 
   /* ---------- Da un telefono all'altro ---------- */
   // cerca una settimana in un testo (il collegamento, o tutto il messaggio) e chiede conferma

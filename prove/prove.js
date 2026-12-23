@@ -12,6 +12,21 @@ assert.equal(L.prezzo(S, v.id).origine, 'vostro');
 assert.ok(Math.abs(L.spesa(S).totale - (prima - v.eur + Math.round(v.conf * 999) / 100)) < 0.001);
 assert.notEqual(L.prezzo({ ...S, negozio: 'lidl' }, v.id).origine, 'vostro');
 
+// gli scontrini valgono solo nel loro supermercato, anche con una confezione diversa; un prezzo a mano recente vince
+{
+  const T = JSON.parse(JSON.stringify(S)), x = L.ING[v.id]; T.prezzi = {};
+  x.listini = { conad: { eur: 5, conf: x.conf * 2, data: '2026-12' } };
+  const w = L.spesa(T).voci.find(y => y.id === v.id);
+  assert.equal(L.prezzo(T, v.id).origine, 'scontrino'); assert.equal(w.stima, false); assert.equal(w.taglia, x.conf * 2);
+  assert.ok(w.compra >= w.g * .95 && Math.abs(w.eur - w.conf * 5) < .001); assert.ok(L.costo(T, D(v.id)) > 0);
+  assert.notEqual(L.prezzo({ ...T, negozio: 'lidl' }, v.id).origine, 'scontrino');
+  T.prezzi = { conad: { [v.id]: { eur: 4, conf: x.conf, data: '2026-12-02' } } }; assert.equal(L.prezzo(T, v.id).conf, x.conf); assert.equal(L.prezzo(T, v.id).origine, 'vostro');
+  T.prezzi.conad[v.id].data = '2026-11-30'; assert.equal(L.prezzo(T, v.id).origine, 'scontrino');
+  delete x.listini;
+  assert.ok(L.spesa({ ...T, negozio: 'penny', prezzi: {} }).voci.every(y => y.stima)); // senza scontrini, fuori da Conad è tutto indicativo
+  function D(id) { return L.D.ricette.find(r => id in r.ing); }
+}
+
 // salvare e rileggere non cambia nulla; quello che non torna si scarta
 const copia = x => JSON.parse(JSON.stringify(x));
 assert.deepEqual(L.ripulito(copia(S)), S);

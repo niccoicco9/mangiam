@@ -3,7 +3,7 @@ window.DATI = {
  "versione": 2,
  "aggiornato": "2026-12-23",
  "note": {
-  "prezzi": "prezzo.fonte \"Conad online\" = letto sul sito di Conad nella data indicata (pagina del sito o sua copia recente); \"stima\" = ipotesi di Claude, da correggere con lo scontrino. Gli altri supermercati si ottengono con negozi[].indice.",
+  "prezzi": "prezzo.fonte \"Conad online\" = letto sul sito di Conad nella data indicata (pagina del sito o sua copia recente); \"stima\" = ipotesi di Claude, da correggere con lo scontrino. Gli altri supermercati si ottengono con negozi[].indice. listini[negozio] = prezzi veri dagli scontrini, con il solo mese: valgono più di tutto il resto per quel supermercato (scontrini/aggiorna.js).",
   "indici": "Indagine Altroconsumo 2026, classifica dei prodotti più economici, riportata a Conad = 1. Fonte: https://www.tariffando.it/supermercati-piu-convenienti-2026-altroconsumo/",
   "nutrizione": "Valori per 100 g di parte edibile. nutr.fonte: CREA, etichetta, stima, trascurabile.",
   "pesi": "Le ricette usano grammi puliti a persona. ed = parte edibile: per la spesa si divide per ed. pz = grammi puliti di un pezzo.",
@@ -29,6 +29,11 @@ window.DATI = {
    "id": "carrefour",
    "nome": "Carrefour",
    "indice": 1.04
+  },
+  {
+   "id": "penny",
+   "nome": "Penny Market",
+   "indice": 0.83
   },
   {
    "id": "lidl",
