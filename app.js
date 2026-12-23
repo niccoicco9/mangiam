@@ -21,7 +21,7 @@
   const REPARTI = [['carrot', 'verde'], ['cow', 'rosso'], ['fish-simple', 'blu'], ['cheese', 'giallo'], ['grains', 'arancio'], ['jar-label', 'mattone'], ['snowflake', 'cielo'], ['package', 'viola']];
   const GUSTI = { Tutte: ['squares-four', 'verde'], Preferite: ['heart', 'rosso'], Vostre: ['chef-hat', 'viola'], Carne: ['cow', 'mattone'], Pesce: ['fish-simple', 'blu'], Vegetariani: ['plant', 'verde'], veloci: ['lightning', 'giallo'], proteici: ['barbell', 'viola'], leggeri: ['feather', 'cielo'], classici: ['pizza', 'arancio'], economici: ['piggy-bank', 'rosso'], asporto: ['hamburger', 'mattone'], Estivi: ['sun', 'giallo'] };
   const tes = ([i, t]) => `<i class="tes ${t}">${ico(i + ':d')}</i>`;
-  const foto = (r, c = '', come = 'decoding="async"') => { const f = FOTO[r.id], u = r.mia && N.url(r.foto); if (u) return `<img class="foto ${c}" src="${u}" alt="" ${come}>`; return f ? `<img class="foto ${c}" src="foto/${f.f}.webp" alt="" ${come}>` : `<span class="foto disegno ${c}">${P.svg(r)}</span>`; };
+  const foto = (r, c = '', come = '') => { const f = FOTO[r.id], u = r.mia && N.url(r.foto); if (u) return `<img class="foto ${c}" src="${u}" alt="" ${come}>`; return f ? `<img class="foto ${c}" src="foto/${f.f}.webp" alt="" ${come}>` : `<span class="foto disegno ${c}">${P.svg(r)}</span>`; };
 
   // la settimana che si sta guardando: W() è dove stanno il suo menù e le sue spunte, V() la stessa con gusti, prezzi, dispensa e piatti recenti
   const W = () => U.sett && S.prossima || S, V = () => W() === S ? S : L.dopo(S);
@@ -342,12 +342,17 @@
     const e = document.activeElement, k = e && (e.id ? '#' + e.id : e.dataset?.a ? `[data-a="${e.dataset.a}"]${e.dataset.v != null ? `[data-v="${CSS.escape(e.dataset.v)}"]` : ''}` : null), box = e?.closest?.('#foglio,#ricetta,#app');
     fn(); if (k && box && !document.contains(e)) box.querySelector(k)?.focus({ preventScroll: true });
   }
+  const tenute = {};
   function disegna(su) {
     L.registra(S.ricette);
     fuoco(() => {
       const m = $('#schermo');
       const inizio = !S.pronto || U.rivedi, c = inizio ? 'avvio' : U.tab, html = inizio ? avvio() : { settimana, ricette, spesa, noi }[U.tab]();
-      if (m.className === c) scrivi(m, html); else { m.className = c; m.innerHTML = html; }
+      if (m.className !== c) { // le altre sezioni restano pronte da parte: tornandoci le foto sono già lì
+        const via = document.createDocumentFragment(); via.append(...m.childNodes); tenute[m.className] = via;
+        m.className = c; if (tenute[c]) m.append(tenute[c]);
+      }
+      scrivi(m, html);
       if (su) m.scrollTop = 0;
       $('#barra').hidden = inizio;
       scrivi($('#barra'), [['settimana', 'Settimana'], ['ricette', 'Ricette'], ['spesa', 'Spesa'], ['noi', 'Noi due']].map(([k, n]) => `<button data-a="tab" data-v="${k}" ${U.tab === k ? 'aria-current="page"' : ''}>${ico(TAB[k] + (U.tab === k ? ':f' : ''))}<span>${n}</span></button>`).join(''));
