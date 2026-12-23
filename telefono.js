@@ -43,6 +43,7 @@ window.Telefono = (() => {
     if (!('serviceWorker' in navigator)) return;
     try { registro = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch { return; }
     if (registro.waiting && navigator.serviceWorker.controller) return aggiorna();
+    navigator.serviceWorker.ready.then(r => r.active?.postMessage('foto'));
     registro.addEventListener('updatefound', () => {
       const nuovo = registro.installing;
       nuovo?.addEventListener('statechange', () => { if (nuovo.state === 'installed' && navigator.serviceWorker.controller) cePronta(); });

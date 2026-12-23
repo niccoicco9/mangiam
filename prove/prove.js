@@ -1,4 +1,4 @@
-/* node prove/prove.js — regole aggiunte alla versione web: prezzi corretti e settimane ricevute. */
+/* node prove/prove.js — regole aggiunte alla versione web: prezzi corretti, settimane ricevute, foto. */
 const fs = require('fs'), path = require('path'), assert = require('assert');
 globalThis.window = {};
 for (const f of ['dati.js', 'logica.js']) (0, eval)(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
@@ -36,4 +36,8 @@ assert.equal(L.ripulito(null), null);
 // una ricetta tolta dai dati lascia il pasto vuoto, senza rompere il resto
 const x = copia(S), i = x.slot.findIndex(s => s.r); x.slot[i].r = 'sparita'; x.persone[0].pref = ['sparita'];
 const y = L.ripulito(x); assert.equal(y.slot[i].r, null); assert.deepEqual(y.persone[0].pref, []); L.spesa(y); L.genera(y, 5);
+// ogni foto elencata esiste, è di una ricetta vera ed è tra quelle tenute per l'uso senza rete
+(0, eval)(fs.readFileSync(path.join(__dirname, '../foto.js'), 'utf8'));
+const sw = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
+for (const [id, f] of Object.entries(window.FOTO)) { assert.ok(L.RIC[id], id); assert.ok(fs.existsSync(path.join(__dirname, `../foto/${f.f}.webp`)), id); assert.ok(sw.includes(`"foto/${f.f}.webp"`), id); }
 console.log('tutto bene');

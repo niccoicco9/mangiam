@@ -4,7 +4,8 @@ Il menù della settimana per due, con ricette, valori nutrizionali e lista della
 
 - `logica.js`: regole di menù, prezzi e spesa, senza interfaccia. Tutti i prezzi passano da `prezzo()`.
 - `dati.js`: ricette, ingredienti, listino. È generato, non si modifica a mano.
-- `piatti.js`: i piatti illustrati. `app.js` e `stile.css`: le schermate.
+- `app.js` e `stile.css`: le schermate. `icone.js`: le icone.
+- `foto/` e `foto.js`: una foto per ricetta, quadrata, 880 px, webp. Senza foto si vede il piatto illustrato di `piatti.js`.
 - `telefono.js` e `sw.js`: installazione, uso senza rete, aggiornamenti, settimana da mandare all'altro telefono.
 
 ## Pubblicare una modifica
@@ -14,4 +15,4 @@ Il menù della settimana per due, con ricette, valori nutrizionali e lista della
 
 Per provarla sul computer: `npx http-server` in questa cartella.
 
-Font Figtree e Gabarito, licenza OFL (in `font/`).
+Font Figtree e Gabarito, licenza OFL; icone Phosphor, licenza MIT (testi in `font/`). Foto da Unsplash, licenza Unsplash: gli autori sono in `foto.js`.
