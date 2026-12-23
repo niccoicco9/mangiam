@@ -109,7 +109,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .stili [aria-pressed=true]{background:var(--bosco);color:#fff;box-shadow:none}.stili [aria-pressed=true] .tes{background:var(--lime);color:var(--su-lime)}
 
 /* settimana */
-.cima{display:flex;justify-content:space-between;align-items:center;padding:12px 20px}
+.cima{min-height:68px;display:flex;justify-content:space-between;align-items:center;padding:12px 20px}
 .cima .chip,.titolo .chip{background:var(--carta);box-shadow:var(--ombra)}
 .eroe{display:block;position:relative;width:calc(100% - 28px);margin:2px 14px 0;height:clamp(330px,50vh,430px);border-radius:36px;overflow:hidden;color:#fff;isolation:isolate;box-shadow:0 18px 40px #06180f2e}
 .eroe>.foto,.apri>.foto,.scorri-carta>.foto{position:absolute;inset:0;z-index:-1}
