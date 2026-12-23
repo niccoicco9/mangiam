@@ -6,7 +6,7 @@ Il menù della settimana per due, con ricette, valori nutrizionali e lista della
 - `dati.js`: ricette, ingredienti, listino. È generato, non si modifica a mano.
 - `app.js` e `stile.css`: le schermate. `icone.js`: le icone.
   Dopo ogni tocco `disegna()` riscrive l'HTML e `allinea()` cambia solo le parti diverse, così foto e animazioni non ripartono: agli elenchi che cambiano ordine serve un `data-c`.
-- `foto/` e `foto.js`: una foto per ricetta, quadrata, 880 px, webp. Senza foto si vede il piatto illustrato di `piatti.js`.
+- `foto/` e `foto.js`: una foto per ricetta, quadrata, 880 px, webp. Senza foto si vede il piatto illustrato di `piatti.js`. Per cambiare una foto le si dà un nome nuovo: i telefoni non riscaricano quelle che hanno già.
 - `telefono.js` e `sw.js`: installazione, uso senza rete, aggiornamenti.
 - `insieme.js`: i due telefoni collegati. Come si uniscono le modifiche è spiegato in cima al file.
 - `regole-database.json`: le regole di accesso del database (progetto Firebase `mangiam-4b312`, Realtime Database, piano gratuito). Una copia: valgono quelle pubblicate nella console, scheda Regole. Una voce nuova nello stato va aggiunta anche lì, altrimenti il database la rifiuta. L'indirizzo del database è pubblico; il codice che apre la lista sta solo sui telefoni e nell'invito.

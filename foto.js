@@ -267,5 +267,157 @@ window.FOTO = {
 "insceci": {
 "f": "insceci",
 "a": "Bakd&Raw by Karolin Baitinger"
+},
+"cacioepepe": {
+"f": "cacioepepe",
+"a": "Rosa Rafael"
+},
+"aglioolio": {
+"f": "aglioolio",
+"a": "Helen Van"
+},
+"ravioliburro": {
+"f": "ravioliburro",
+"a": "Janesca"
+},
+"gnocchipesto": {
+"f": "gnocchipesto",
+"a": "Shakti Rajpurohit"
+},
+"pennetonno": {
+"f": "pennetonno",
+"a": "Ben Lei"
+},
+"bresaola": {
+"f": "bresaola",
+"a": "Douglas Lopez"
+},
+"uovafunghi": {
+"f": "uovafunghi",
+"a": "amirali mirhashemian"
+},
+"straccetti": {
+"f": "straccetti",
+"a": "Rodrigo Rodrigues"
+},
+"lonzapizzaiola": {
+"f": "lonzapizzaiola",
+"a": "Clark Douglas"
+},
+"piadinamex": {
+"f": "piadinamex",
+"a": "Roman Lopez"
+},
+"merluzzopiselli": {
+"f": "merluzzopiselli",
+"a": "Marcos Paulo Prado"
+},
+"noodlesgamberi": {
+"f": "noodlesgamberi",
+"a": "Sarabjeet Singh"
+},
+"noodlestofu": {
+"f": "noodlestofu",
+"a": "Drake Whitney"
+},
+"ciotolasalmone": {
+"f": "ciotolasalmone",
+"a": "Hendo Wang"
+},
+"bruschettecann": {
+"f": "bruschettecann",
+"a": "Margarita Zueva"
+},
+"couscoustonno": {
+"f": "couscoustonno",
+"a": "Aneta Voborilova"
+},
+"pennericotta": {
+"f": "pennericotta",
+"a": "amin ramezani"
+},
+"pennesalmone": {
+"f": "pennesalmone",
+"a": "Daniela"
+},
+"cecispinpom": {
+"f": "cecispinpom",
+"a": "Hermes Rivera"
+},
+"fagiolitonno": {
+"f": "fagiolitonno",
+"a": "Farhad Ibrahimzade"
+},
+"caprese": {
+"f": "caprese",
+"a": "CARMELA LUSTRE"
+},
+"panzanella": {
+"f": "panzanella",
+"a": "Luisa Brimble"
+},
+"norma": {
+"f": "norma",
+"a": "Artem Beliaikin"
+},
+"insalatariso": {
+"f": "insalatariso",
+"a": "Markus Winkler"
+},
+"pastafredda": {
+"f": "pastafredda",
+"a": "engin akyurt"
+},
+"crudomelone": {
+"f": "crudomelone",
+"a": "Chris Ralston"
+},
+"peperonata": {
+"f": "peperonata",
+"a": "Artur Kornakov"
+},
+"frittatazucchine": {
+"f": "frittatazucchine",
+"a": "Jacob Thomas"
+},
+"zucchinegamberi": {
+"f": "zucchinegamberi",
+"a": "Andreas Conrad"
+},
+"pomodorocrudo": {
+"f": "pomodorocrudo",
+"a": "Malin Strandvall"
+},
+"greca": {
+"f": "greca",
+"a": "Jacques Bopp"
+},
+"couscousverdure": {
+"f": "couscousverdure",
+"a": "Anto Meneghini"
+},
+"quinoamais": {
+"f": "quinoamais",
+"a": "silvia balbi"
+},
+"pollozucchine": {
+"f": "pollozucchine",
+"a": "Jana Ohajdova"
+},
+"salmonefagiolini": {
+"f": "salmonefagiolini",
+"a": "George Serb"
+},
+"gazpacho": {
+"f": "gazpacho",
+"a": "Karolin Baitinger"
+},
+"melanzanepizz": {
+"f": "melanzanepizz",
+"a": "Moira Nazzari"
+},
+"fagiolinipatate": {
+"f": "fagiolinipatate",
+"a": "David Magalhães"
 }
 };

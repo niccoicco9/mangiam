@@ -7,7 +7,8 @@ window.DATI = {
   "indici": "Indagine Altroconsumo 2026, classifica dei prodotti più economici, riportata a Conad = 1. Fonte: https://www.tariffando.it/supermercati-piu-convenienti-2026-altroconsumo/",
   "nutrizione": "Valori per 100 g di parte edibile. nutr.fonte: CREA, etichetta, stima, trascurabile.",
   "pesi": "Le ricette usano grammi puliti a persona. ed = parte edibile: per la spesa si divide per ed. pz = grammi puliti di un pezzo.",
-  "avanzi": "Gli avanzi vanno in frigorifero entro due ore, in un contenitore chiuso, e si mangiano entro il giorno dopo. Il riso va raffreddato in fretta e riscaldato fino a farlo fumare."
+  "avanzi": "Gli avanzi vanno in frigorifero entro due ore, in un contenitore chiuso, e si mangiano entro il giorno dopo. Il riso va raffreddato in fretta e riscaldato fino a farlo fumare.",
+  "stagioni": "ingredienti[].mesi = [primo, ultimo] mese in cui si trova fresco in Italia (può passare l'anno: [9,2]). ricette[].stag = estate (maggio-settembre) o inverno (ottobre-aprile); senza, va bene sempre."
  },
  "negozi": [
   {
@@ -1122,7 +1123,11 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
-   }
+   },
+   "mesi": [
+    9,
+    4
+   ]
   },
   "broccoli": {
    "nome": "Broccoli",
@@ -1142,7 +1147,11 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
-   }
+   },
+   "mesi": [
+    10,
+    4
+   ]
   },
   "cavolfiore": {
    "nome": "Cavolfiore",
@@ -1162,7 +1171,11 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
-   }
+   },
+   "mesi": [
+    10,
+    4
+   ]
   },
   "zucca": {
    "nome": "Zucca",
@@ -1182,7 +1195,11 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
-   }
+   },
+   "mesi": [
+    9,
+    2
+   ]
   },
   "finocchi": {
    "nome": "Finocchi",
@@ -1202,7 +1219,11 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
-   }
+   },
+   "mesi": [
+    10,
+    5
+   ]
   },
   "radicchio": {
    "nome": "Radicchio",
@@ -1222,7 +1243,11 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
-   }
+   },
+   "mesi": [
+    9,
+    4
+   ]
   },
   "cime": {
    "nome": "Cime di rapa",
@@ -1242,7 +1267,11 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
-   }
+   },
+   "mesi": [
+    10,
+    3
+   ]
   },
   "cavolonero": {
    "nome": "Cavolo nero",
@@ -1261,7 +1290,11 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
-   }
+   },
+   "mesi": [
+    10,
+    3
+   ]
   },
   "funghi": {
    "nome": "Funghi champignon",
@@ -1342,7 +1375,11 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
-   }
+   },
+   "mesi": [
+    11,
+    4
+   ]
   },
   "tofu": {
    "nome": "Tofu",
@@ -1666,7 +1703,11 @@ window.DATI = {
    },
    "prezzo": {
     "fonte": "stima"
-   }
+   },
+   "mesi": [
+    10,
+    4
+   ]
   },
   "mandorle": {
    "nome": "Mandorle sgusciate",
@@ -1713,6 +1754,347 @@ window.DATI = {
    "verifica": "dicitura “senza glutine”, se vi serve",
    "prezzo": {
     "fonte": "stima"
+   }
+  },
+  "zucchine": {
+   "nome": "Zucchine",
+   "rep": 0,
+   "kcal": 16,
+   "p": 1.5,
+   "c": 1.7,
+   "f": 0.1,
+   "conf": null,
+   "eur": 2.3,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.88,
+   "mesi": [
+    5,
+    10
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/005730"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "melanzane": {
+   "nome": "Melanzane",
+   "rep": 0,
+   "kcal": 23,
+   "p": 1,
+   "c": 2.6,
+   "f": 0.4,
+   "conf": null,
+   "eur": 2.2,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.92,
+   "mesi": [
+    6,
+    10
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/005500"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "peperoni": {
+   "nome": "Peperoni",
+   "rep": 0,
+   "kcal": 35,
+   "p": 0.9,
+   "c": 6.7,
+   "f": 0.3,
+   "conf": null,
+   "eur": 2.9,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.81,
+   "mesi": [
+    6,
+    10
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/005610"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "pomodori": {
+   "nome": "Pomodori da insalata",
+   "rep": 0,
+   "kcal": 19,
+   "p": 1.2,
+   "c": 2.8,
+   "f": 0.2,
+   "conf": null,
+   "eur": 2.5,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.95,
+   "mesi": [
+    5,
+    10
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/006600"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "cetrioli": {
+   "nome": "Cetrioli",
+   "rep": 0,
+   "kcal": 16,
+   "p": 0.7,
+   "c": 1.8,
+   "f": 0.5,
+   "conf": null,
+   "eur": 1.9,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.77,
+   "mesi": [
+    5,
+    9
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/005220"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "fagiolini": {
+   "nome": "Fagiolini",
+   "rep": 0,
+   "kcal": 24,
+   "p": 2.1,
+   "c": 2.4,
+   "f": 0.1,
+   "conf": null,
+   "eur": 4.2,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.95,
+   "mesi": [
+    5,
+    10
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/004310"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "melone": {
+   "nome": "Meloni",
+   "rep": 0,
+   "kcal": 34,
+   "p": 0.8,
+   "c": 7.4,
+   "f": 0.2,
+   "conf": null,
+   "eur": 1.9,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.47,
+   "pz": 560,
+   "mesi": [
+    6,
+    9
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007230"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "avocado": {
+   "nome": "Avocado",
+   "rep": 0,
+   "kcal": 238,
+   "p": 4.4,
+   "c": 1.8,
+   "f": 23,
+   "conf": null,
+   "eur": 5.9,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.76,
+   "pz": 150,
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007490"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "mais": {
+   "nome": "Mais in scatola",
+   "rep": 5,
+   "kcal": 105,
+   "p": 3.4,
+   "c": 20.5,
+   "f": 1.3,
+   "conf": 420,
+   "eur": 2.19,
+   "all": [],
+   "tipo": "v",
+   "nota": "peso sgocciolato",
+   "formato": "3 lattine da 160 g",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/000070"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "bresaola": {
+   "nome": "Bresaola",
+   "rep": 1,
+   "kcal": 152,
+   "p": 33.1,
+   "c": 0.4,
+   "f": 2,
+   "conf": 60,
+   "eur": 2.69,
+   "all": [],
+   "tipo": "m",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/110020"
+   },
+   "prezzo": {
+    "fonte": "Conad online",
+    "data": "2026-10-05",
+    "prodotto": "Bresaola della Valtellina IGP Conad 60 g",
+    "url": "https://spesaonline.conad.it/p/conad-freschi-soffici-bresaola-della-valtellina-igp-60-g--348382"
+   }
+  },
+  "salmoneaff": {
+   "nome": "Salmone affumicato",
+   "rep": 2,
+   "kcal": 147,
+   "p": 25.4,
+   "c": 1.2,
+   "f": 4.5,
+   "conf": 100,
+   "eur": 4.49,
+   "all": [
+    "pesce"
+   ],
+   "tipo": "f",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/122410"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "ravioli": {
+   "nome": "Ravioli freschi ricotta e spinaci",
+   "rep": 4,
+   "kcal": 265,
+   "p": 10.6,
+   "c": 40.7,
+   "f": 7.3,
+   "conf": 250,
+   "eur": 1.79,
+   "all": [
+    "glutine",
+    "latte",
+    "uova"
+   ],
+   "tipo": "c",
+   "verifica": "frutta a guscio e soia",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/000875"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "spaghettiriso": {
+   "nome": "Spaghetti di riso",
+   "rep": 4,
+   "kcal": 360,
+   "p": 6,
+   "c": 80,
+   "f": 0.6,
+   "conf": 250,
+   "eur": 1.89,
+   "all": [],
+   "tipo": "v",
+   "verifica": "glutine: serve la scritta “senza glutine”",
+   "nutr": {
+    "fonte": "stima"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "basilico": {
+   "nome": "Basilico",
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "base": true,
+   "q": "q.b.",
+   "all": [],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
+   }
+  },
+  "menta": {
+   "nome": "Menta",
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "base": true,
+   "q": "q.b.",
+   "all": [],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
+   }
+  },
+  "aceto": {
+   "nome": "Aceto di vino",
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "base": true,
+   "q": "q.b.",
+   "all": [
+    "solfiti"
+   ],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
    }
   }
  },
@@ -1849,7 +2231,8 @@ window.DATI = {
     "Frulla circa un terzo dei ceci e rimettili in pentola: servono a dare cremosità.",
     "Versa la pasta e cuocila direttamente nella zuppa, mescolando spesso e aggiungendo acqua calda se serve.",
     "Lascia riposare 3 minuti e servi con un filo d’olio."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "pestopatate",
@@ -2247,7 +2630,8 @@ window.DATI = {
     "Aggiungi patate, cavolo nero e 400 ml d'acqua a persona. Cuoci 15 minuti.",
     "Unisci farro e borlotti e prosegui per circa 20 minuti.",
     "Aggiusta di sale e servi con un filo d’olio a crudo."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "lenticchie",
@@ -2283,7 +2667,8 @@ window.DATI = {
     "Aggiungi le lenticchie e 400 ml d'acqua a persona e cuoci 20 minuti a fuoco dolce.",
     "Unisci i pelati schiacciati e cuoci altri 15 minuti: se li metti prima, le lenticchie restano dure.",
     "Sala solo alla fine e servi con il pane tostato."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "vellutata",
@@ -2314,7 +2699,8 @@ window.DATI = {
     "Aggiungi le patate a cubetti, copri di brodo e cuoci 18 minuti.",
     "Frulla e regola la densità con altro brodo.",
     "Servi con un cucchiaio di yogurt e crostini di pane tostato."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "ribollita",
@@ -2384,7 +2770,8 @@ window.DATI = {
     "Aggiungi le lenticchie sciacquate e 300 ml d'acqua a persona. Copri e cuoci 20 minuti.",
     "Unisci i pelati schiacciati e il resto del latte di cocco, sala e cuoci scoperto altri 15 minuti.",
     "Servi con il riso basmati lessato a parte."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "pollocurry",
@@ -2558,7 +2945,8 @@ window.DATI = {
     "Aggiungi il macinato e fallo dorare a fuoco vivo.",
     "Unisci pelati e fagioli e cuoci 25 minuti a fuoco medio-basso.",
     "Servi con il riso lessato."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "lonzafunghi",
@@ -2625,7 +3013,8 @@ window.DATI = {
     "Aggiungi il cavolo nero a strisce con l'aglio e poca acqua. Copri per 8 minuti.",
     "Versa la farina a pioggia in 300 ml d'acqua salata bollente a persona e mescola per il tempo indicato sulla confezione.",
     "Servi la polenta con sopra salsiccia e cavolo."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "polentafunghi",
@@ -2658,7 +3047,8 @@ window.DATI = {
     "Profuma con rosmarino tritato, sala e tieni in caldo.",
     "Cuoci la polenta in 330 ml d'acqua salata a persona, mescolando.",
     "Servi la polenta morbida con i funghi e un filo d’olio."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "salmonefinocchi",
@@ -3490,7 +3880,8 @@ window.DATI = {
     "Rosola cipolla e carote a dadini nell'olio con paprika e peperoncino per 6 minuti.",
     "Aggiungi pelati schiacciati, lenticchie e borlotti scolati. Sala e cuoci 18 minuti.",
     "Servi con il riso lessato."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "tofucurry",
@@ -3559,7 +3950,8 @@ window.DATI = {
     "Rosola cipolla e carote a dadini nell'olio con la salvia per 6 minuti.",
     "Unisci lenticchie e passata, sala e cuoci 12 minuti.",
     "Versa la farina a pioggia in 280 ml d'acqua salata bollente a persona, mescola per il tempo indicato sulla confezione e servi con le lenticchie."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "polentaborlotti",
@@ -3594,7 +3986,8 @@ window.DATI = {
     "Aggiungi il cavolo nero senza coste, a strisce, e mezzo bicchiere d'acqua. Copri e cuoci 10 minuti.",
     "Unisci borlotti scolati e passata, sala e cuoci 8 minuti.",
     "Versa la farina a pioggia in 280 ml d'acqua salata bollente a persona, mescola per il tempo indicato sulla confezione e servi con i fagioli."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "stufatoceci",
@@ -3629,7 +4022,8 @@ window.DATI = {
     "Aggiungi patate a cubetti, cavolo nero a strisce e 200 ml d'acqua a persona. Sala e cuoci coperto 15 minuti.",
     "Unisci pelati schiacciati e ceci scolati e cuoci scoperto altri 12 minuti.",
     "Spegni e lascia riposare 5 minuti."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "tegliafinocchi",
@@ -3891,7 +4285,8 @@ window.DATI = {
     "Aggiungi la zucca a cubetti, le lenticchie sciacquate e 400 ml d'acqua a persona. Cuoci 28 minuti, finché le lenticchie sono tenere.",
     "Sala, unisci il latte di cocco e frulla metà della zuppa.",
     "Rimescola e servi con qualche lenticchia intera in superficie."
-   ]
+   ],
+   "stag": "inverno"
   },
   {
    "id": "minestraquinoa",
@@ -3956,6 +4351,1286 @@ window.DATI = {
     "Pela l'arancia al vivo e tagliala a pezzetti.",
     "Tosta le mandorle tritate grosse in padella per 2 minuti.",
     "Scola e sciacqua i ceci, mescolali con finocchi, arancia, olive e mandorle e condisci con olio, sale e pepe."
+   ]
+  },
+  {
+   "id": "cacioepepe",
+   "nome": "Spaghetti cacio e pepe",
+   "min": 15,
+   "stile": [
+    "classici"
+   ],
+   "box": 0,
+   "img": [
+    "spag",
+    "#f3e2ae",
+    [
+     "#3a2a20",
+     "#3a2a20",
+     "#fff6dc"
+    ]
+   ],
+   "ing": {
+    "spaghetti": 90,
+    "pecorino": 45,
+    "sale": 1
+   },
+   "passi": [
+    "Cuoci gli spaghetti in poca acqua, salata meno del solito: il pecorino è già saporito e l'acqua deve restare ricca di amido.",
+    "Tosta abbondante pepe macinato grosso in una padella asciutta per un minuto, poi aggiungi un mestolo d'acqua di cottura.",
+    "Grattugia fine il pecorino e lavoralo in una ciotola con poca acqua di cottura tiepida, fino ad avere una crema liscia.",
+    "Scola gli spaghetti 2 minuti prima e finisci di cuocerli nella padella del pepe.",
+    "Spegni, aspetta un minuto, unisci la crema di pecorino e mescola in fretta. Se si addensa aggiungi un goccio d'acqua."
+   ]
+  },
+  {
+   "id": "aglioolio",
+   "nome": "Spaghetti aglio, olio e peperoncino",
+   "min": 15,
+   "stile": [
+    "classici"
+   ],
+   "box": 0,
+   "img": [
+    "spag",
+    "#f1d88c",
+    [
+     "#c23b2a",
+     "#f6e8c0",
+     "#4d7a3c"
+    ]
+   ],
+   "ing": {
+    "spaghetti": 100,
+    "olio": 18,
+    "aglio": 1,
+    "peperoncino": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Cuoci gli spaghetti in acqua salata.",
+    "Intanto scalda l'olio a fuoco basso con l'aglio a fettine e il peperoncino. Quando l'aglio è appena dorato spegni: se scurisce diventa amaro.",
+    "Versa nell'olio un mestolo d'acqua di cottura e fai sobbollire un minuto.",
+    "Scola gli spaghetti 2 minuti prima e saltali in padella finché il condimento li vela."
+   ]
+  },
+  {
+   "id": "ravioliburro",
+   "nome": "Ravioli burro, salvia e noci",
+   "min": 10,
+   "stile": [
+    "classici"
+   ],
+   "box": 0,
+   "img": [
+    "gnocchi",
+    "#f4dc9a",
+    [
+     "#5c8a3e",
+     "#a8713f",
+     "#fff3c9"
+    ]
+   ],
+   "ing": {
+    "ravioli": 125,
+    "burro": 12,
+    "noci": 12,
+    "parmigiano": 10,
+    "salvia": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Porta a bollore una pentola d'acqua salata e cuoci i ravioli per il tempo indicato, di solito 3 o 4 minuti.",
+    "Sciogli il burro in una padella larga con la salvia, a fuoco medio, finché profuma e diventa color nocciola.",
+    "Raccogli i ravioli con una schiumarola e passali nel burro per un minuto, con un cucchiaio d'acqua di cottura.",
+    "Servi con le noci spezzettate e il parmigiano."
+   ]
+  },
+  {
+   "id": "gnocchipesto",
+   "nome": "Gnocchi al pesto con pomodorini",
+   "min": 10,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "gnocchi",
+    "#a9c25a",
+    [
+     "#e0452e",
+     "#e0452e",
+     "#4f8033"
+    ]
+   ],
+   "ing": {
+    "gnocchi": 250,
+    "pesto": 35,
+    "pomodorini": 120,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia i pomodorini in quattro e salali leggermente.",
+    "Cuoci gli gnocchi in acqua salata: sono pronti quando salgono a galla, dopo 2 o 3 minuti.",
+    "Sciogli il pesto in una ciotola con due cucchiai d'acqua di cottura.",
+    "Scola gli gnocchi, mescolali al pesto e aggiungi i pomodorini. Il pesto non va scaldato sul fuoco."
+   ]
+  },
+  {
+   "id": "pennetonno",
+   "nome": "Penne al tonno e pomodoro",
+   "min": 20,
+   "stile": [
+    "classici"
+   ],
+   "box": 1,
+   "img": [
+    "corta",
+    "#dd6038",
+    [
+     "#c98f7a",
+     "#c98f7a",
+     "#3b2f3f"
+    ]
+   ],
+   "ing": {
+    "penne": 90,
+    "tonno": 84,
+    "passata": 150,
+    "olive": 20,
+    "olio": 8,
+    "aglio": 1,
+    "peperoncino": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Scalda l'olio con l'aglio e il peperoncino, poi versa la passata e fai cuocere 10 minuti a fuoco medio.",
+    "Cuoci le penne in acqua salata.",
+    "Negli ultimi 2 minuti unisci al sugo le olive e il tonno sgocciolato, a pezzi grossi.",
+    "Scola le penne, versale nel sugo e mescola un minuto sul fuoco."
+   ]
+  },
+  {
+   "id": "bresaola",
+   "nome": "Bresaola con rucola e parmigiano",
+   "min": 10,
+   "stile": [
+    "classici"
+   ],
+   "box": 0,
+   "img": [
+    "fetta",
+    "#8c2f3c",
+    [
+     "#3f8f45",
+     "#3f8f45",
+     "#fff3c9",
+     "#f7e04b"
+    ]
+   ],
+   "ing": {
+    "bresaola": 60,
+    "rucola": 40,
+    "parmigiano": 25,
+    "pane": 90,
+    "limone": 20,
+    "olio": 12,
+    "sale": 1
+   },
+   "passi": [
+    "Stendi le fette di bresaola su un piatto largo.",
+    "Mescola olio, succo di limone e pepe con una forchetta.",
+    "Copri la bresaola con la rucola e il parmigiano a scaglie.",
+    "Condisci all'ultimo momento e servi con il pane tostato."
+   ]
+  },
+  {
+   "id": "uovafunghi",
+   "nome": "Uova strapazzate ai funghi su pane tostato",
+   "min": 15,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "uova",
+    "#f4d060",
+    [
+     "#b98a62",
+     "#8a5f3f",
+     "#7fae55"
+    ]
+   ],
+   "ing": {
+    "uova": 110,
+    "funghi": 150,
+    "pane": 80,
+    "burro": 8,
+    "parmigiano": 8,
+    "sale": 1
+   },
+   "passi": [
+    "Affetta i funghi e cuocili nella metà del burro a fuoco vivo per 6 o 7 minuti, finché la loro acqua è evaporata. Sala alla fine.",
+    "Tosta il pane.",
+    "Sbatti le uova con il parmigiano e un pizzico di sale.",
+    "Sciogli il resto del burro a fuoco basso, versa le uova e mescola piano finché sono rapprese ma ancora morbide.",
+    "Metti sul pane prima le uova e poi i funghi, con una macinata di pepe."
+   ]
+  },
+  {
+   "id": "straccetti",
+   "nome": "Straccetti di pollo con rucola e pomodorini",
+   "min": 15,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "fetta",
+    "#e2ad5c",
+    [
+     "#e0452e",
+     "#3f8f45",
+     "#3f8f45"
+    ]
+   ],
+   "ing": {
+    "pollo": 150,
+    "rucola": 40,
+    "pomodorini": 120,
+    "pane": 80,
+    "olio": 12,
+    "limone": 20,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia il pollo a striscioline larghe un dito e asciugalo bene.",
+    "Scalda metà dell'olio in una padella larga e rosola il pollo a fuoco vivo per 5 o 6 minuti, senza ammucchiarlo. All'interno non deve restare rosa.",
+    "Aggiungi i pomodorini a metà e un pizzico di sale e lascia sul fuoco altri 2 minuti.",
+    "Spegni, unisci la rucola, il succo di limone e il resto dell'olio. Servi con il pane."
+   ]
+  },
+  {
+   "id": "lonzapizzaiola",
+   "nome": "Lonza alla pizzaiola",
+   "min": 20,
+   "stile": [
+    "classici"
+   ],
+   "box": 0,
+   "img": [
+    "fetta",
+    "#d2492e",
+    [
+     "#fff6e6",
+     "#fff6e6",
+     "#4d6b35"
+    ]
+   ],
+   "ing": {
+    "lonza": 100,
+    "passata": 150,
+    "mozzarella": 62,
+    "pane": 80,
+    "olio": 8,
+    "capperi": 1,
+    "origano": 1,
+    "aglio": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Scalda l'olio con l'aglio, versa la passata con capperi e origano e cuoci 8 minuti.",
+    "Intanto rosola la lonza in un'altra padella ben calda, un minuto per lato.",
+    "Passa le fettine nel sugo e copri ognuna con la mozzarella a fette, ben sgocciolata.",
+    "Metti il coperchio e lascia sul fuoco 3 minuti, finché la mozzarella è fusa. Servi con il pane."
+   ]
+  },
+  {
+   "id": "piadinamex",
+   "nome": "Piadina con manzo speziato e fagioli",
+   "min": 20,
+   "stile": [
+    "asporto"
+   ],
+   "box": 0,
+   "img": [
+    "tondo",
+    "#ecd2a0",
+    [
+     "#7a3f28",
+     "#7a3f28",
+     "#8c3f35",
+     "#3f8f45"
+    ]
+   ],
+   "ing": {
+    "piadina": 120,
+    "macinato": 100,
+    "borlotti": 60,
+    "pelati": 60,
+    "cipolla": 30,
+    "rucola": 20,
+    "olio": 5,
+    "paprika": 1,
+    "peperoncino": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Fai appassire la cipolla tritata nell'olio per 4 minuti.",
+    "Unisci il macinato e rosolalo a fuoco vivo sgranandolo, finché non è più rosa.",
+    "Aggiungi pelati schiacciati, borlotti scolati, paprika, peperoncino e sale e cuoci 8 minuti, finché il sugo è asciutto.",
+    "Scalda la piadina un minuto per lato, farciscila con la carne e la rucola e chiudila."
+   ]
+  },
+  {
+   "id": "merluzzopiselli",
+   "nome": "Merluzzo in umido con piselli",
+   "min": 20,
+   "stile": [
+    "classici"
+   ],
+   "box": 1,
+   "img": [
+    "zuppa",
+    "#d8603a",
+    [
+     "#fdf3e2",
+     "#fdf3e2",
+     "#6fae4c",
+     "#6fae4c"
+    ]
+   ],
+   "ing": {
+    "merluzzo": 200,
+    "piselli": 120,
+    "passata": 100,
+    "cipolla": 30,
+    "pane": 70,
+    "olio": 10,
+    "sale": 1
+   },
+   "passi": [
+    "Scongela il merluzzo in frigorifero la sera prima e asciugalo.",
+    "Fai appassire la cipolla nell'olio per 4 minuti, poi unisci piselli e passata con mezzo bicchiere d'acqua e cuoci 6 minuti.",
+    "Aggiungi il merluzzo a pezzi, sala, copri e cuoci altri 6 o 7 minuti senza mescolare, finché si sfalda con la forchetta.",
+    "Servi con il pane."
+   ]
+  },
+  {
+   "id": "noodlesgamberi",
+   "nome": "Spaghetti di riso con gamberi e carote",
+   "min": 20,
+   "stile": [
+    "asporto"
+   ],
+   "box": 0,
+   "img": [
+    "spag",
+    "#f3e6c4",
+    [
+     "#ef8a63",
+     "#ef8a63",
+     "#ef7f2d",
+     "#7fae55"
+    ]
+   ],
+   "ing": {
+    "spaghettiriso": 75,
+    "gamberi": 100,
+    "carote": 80,
+    "piselli": 60,
+    "tamari": 12,
+    "olio": 9,
+    "aglio": 1,
+    "peperoncino": 1
+   },
+   "passi": [
+    "Scongela i gamberi in frigorifero e asciugali. Taglia le carote a bastoncini sottili.",
+    "Ammolla o lessa gli spaghetti di riso come indicato sulla confezione, poi sciacquali con acqua fredda.",
+    "Scalda l'olio con aglio e peperoncino e salta carote e piselli a fuoco vivo per 5 minuti.",
+    "Unisci i gamberi e cuocili 2 o 3 minuti, finché sono rosa e opachi.",
+    "Aggiungi spaghetti e tamari e mescola un minuto sul fuoco."
+   ]
+  },
+  {
+   "id": "noodlestofu",
+   "nome": "Spaghetti di riso con tofu e carote",
+   "min": 20,
+   "stile": [
+    "asporto"
+   ],
+   "box": 1,
+   "img": [
+    "spag",
+    "#eed9a8",
+    [
+     "#e3b058",
+     "#e3b058",
+     "#ef7f2d",
+     "#6fae4c"
+    ]
+   ],
+   "ing": {
+    "spaghettiriso": 75,
+    "tofu": 125,
+    "carote": 100,
+    "piselli": 60,
+    "tamari": 14,
+    "olio": 9,
+    "aglio": 1,
+    "peperoncino": 1
+   },
+   "passi": [
+    "Asciuga il tofu, taglialo a cubetti e rosolalo in metà dell'olio per 7 o 8 minuti, finché è dorato. Tienilo da parte.",
+    "Ammolla o lessa gli spaghetti di riso come indicato sulla confezione, poi sciacquali con acqua fredda.",
+    "Nella stessa padella salta nel resto dell'olio l'aglio, il peperoncino, le carote a bastoncini e i piselli per 5 minuti.",
+    "Unisci spaghetti, tofu e tamari e mescola un minuto a fuoco vivo."
+   ]
+  },
+  {
+   "id": "ciotolasalmone",
+   "nome": "Ciotola di riso con salmone affumicato e avocado",
+   "min": 20,
+   "stile": [
+    "asporto"
+   ],
+   "box": 0,
+   "img": [
+    "riso",
+    "#fbf4e2",
+    [
+     "#f08a62",
+     "#f08a62",
+     "#a9c25a",
+     "#ef7f2d"
+    ]
+   ],
+   "ing": {
+    "basmati": 70,
+    "salmoneaff": 50,
+    "avocado": 75,
+    "carote": 60,
+    "tamari": 10,
+    "limone": 20
+   },
+   "passi": [
+    "Sciacqua il riso e cuocilo con una volta e mezza il suo volume d'acqua, coperto, per 11 minuti. Lascialo riposare 5 minuti.",
+    "Taglia le carote a nastri con il pelapatate e l'avocado a fettine, e bagnali con metà del limone.",
+    "Mescola tamari e resto del limone.",
+    "Dividi il riso nelle ciotole, copri con salmone, avocado e carote e versa sopra la salsa."
+   ]
+  },
+  {
+   "id": "bruschettecann",
+   "nome": "Bruschette con cannellini e pomodorini",
+   "min": 10,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "tondo",
+    "#e3bd7c",
+    [
+     "#f6ebcb",
+     "#f6ebcb",
+     "#e0452e",
+     "#e0452e"
+    ]
+   ],
+   "ing": {
+    "pane": 100,
+    "cannellini": 120,
+    "pomodorini": 120,
+    "olio": 14,
+    "aglio": 1,
+    "rosmarino": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Scola e sciacqua i cannellini e scaldali 5 minuti con metà dell'olio, il rosmarino e due cucchiai d'acqua. Schiacciane una parte con la forchetta.",
+    "Taglia i pomodorini a pezzetti e condiscili con sale e resto dell'olio.",
+    "Tosta il pane e strofinalo con l'aglio.",
+    "Copri le fette con i cannellini e poi con i pomodorini."
+   ]
+  },
+  {
+   "id": "couscoustonno",
+   "nome": "Couscous con tonno, pomodorini e olive",
+   "min": 15,
+   "stile": [],
+   "box": 1,
+   "img": [
+    "riso",
+    "#eac768",
+    [
+     "#c98f7a",
+     "#e0452e",
+     "#e0452e",
+     "#3b2f3f"
+    ]
+   ],
+   "ing": {
+    "couscous": 75,
+    "tonno": 84,
+    "pomodorini": 120,
+    "olive": 25,
+    "limone": 20,
+    "olio": 10,
+    "capperi": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Versa sul couscous lo stesso volume d'acqua bollente salata, copri e aspetta 5 minuti. Poi sgranalo con la forchetta e metà dell'olio.",
+    "Taglia i pomodorini a metà e spezza il tonno sgocciolato.",
+    "Mescola tutto con olive, capperi, succo di limone e il resto dell'olio.",
+    "È buono tiepido, e ancora di più freddo il giorno dopo."
+   ]
+  },
+  {
+   "id": "pennericotta",
+   "nome": "Penne con ricotta, limone e rucola",
+   "min": 15,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#fbf0cf",
+    [
+     "#3f8f45",
+     "#3f8f45",
+     "#f7e04b"
+    ]
+   ],
+   "ing": {
+    "penne": 90,
+    "ricotta": 100,
+    "rucola": 30,
+    "limone": 20,
+    "parmigiano": 10,
+    "olio": 6,
+    "sale": 1
+   },
+   "passi": [
+    "Cuoci le penne in acqua salata.",
+    "In una ciotola lavora la ricotta con parmigiano, olio, pepe, poca scorza di limone e qualche goccia di succo.",
+    "Allunga la ricotta con un mestolo d'acqua di cottura, fino a una crema.",
+    "Scola le penne, mescolale alla crema e unisci la rucola spezzettata."
+   ]
+  },
+  {
+   "id": "pennesalmone",
+   "nome": "Penne al salmone affumicato e piselli",
+   "min": 20,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#f7dcc0",
+    [
+     "#f08a62",
+     "#f08a62",
+     "#6fae4c"
+    ]
+   ],
+   "ing": {
+    "penne": 85,
+    "salmoneaff": 50,
+    "ricotta": 60,
+    "piselli": 70,
+    "cipolla": 20,
+    "limone": 10,
+    "olio": 7,
+    "sale": 1
+   },
+   "passi": [
+    "Fai appassire la cipolla nell'olio, unisci i piselli con mezzo bicchiere d'acqua e cuoci 8 minuti.",
+    "Cuoci le penne in acqua poco salata.",
+    "Fuori dal fuoco sciogli la ricotta nei piselli con un mestolo d'acqua di cottura.",
+    "Scola le penne, mescolale al condimento e aggiungi il salmone a listarelle e poco limone. Il salmone non va cotto: diventa salato e asciutto."
+   ]
+  },
+  {
+   "id": "cecispinpom",
+   "nome": "Ceci in padella con spinaci e pomodorini",
+   "min": 15,
+   "stile": [],
+   "box": 1,
+   "img": [
+    "zuppa",
+    "#d9793a",
+    [
+     "#f3dca0",
+     "#f3dca0",
+     "#3f7a3b",
+     "#e0452e"
+    ]
+   ],
+   "ing": {
+    "ceci": 240,
+    "spinaci": 120,
+    "pomodorini": 120,
+    "olio": 12,
+    "aglio": 1,
+    "paprika": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Scalda l'olio con l'aglio e unisci gli spinaci ancora surgelati. Copri e cuoci 5 minuti.",
+    "Aggiungi ceci scolati, pomodorini a metà, paprika e sale.",
+    "Cuoci scoperto 7 o 8 minuti, finché i pomodorini si sono ammorbiditi e il fondo si è ristretto.",
+    "Schiaccia qualche cece con il cucchiaio per legare il sugo e servi."
+   ]
+  },
+  {
+   "id": "fagiolitonno",
+   "nome": "Insalata di cannellini, tonno e cipolla",
+   "min": 10,
+   "stile": [
+    "classici"
+   ],
+   "box": 1,
+   "img": [
+    "insalata",
+    "#f4ead0",
+    [
+     "#f6ebcb",
+     "#f6ebcb",
+     "#c98f7a",
+     "#c44a6a"
+    ]
+   ],
+   "ing": {
+    "cannellini": 180,
+    "tonno": 84,
+    "cipolla": 30,
+    "pane": 70,
+    "olio": 12,
+    "aceto": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Affetta la cipolla sottile e lasciala 5 minuti in acqua fredda con un goccio d'aceto: perde il piccante.",
+    "Scola e sciacqua i cannellini.",
+    "Mescola cannellini, tonno sgocciolato e cipolla strizzata.",
+    "Condisci con olio, poco aceto, sale e pepe e servi con il pane."
+   ]
+  },
+  {
+   "id": "caprese",
+   "nome": "Caprese con pane tostato",
+   "min": 10,
+   "stile": [
+    "classici"
+   ],
+   "box": 0,
+   "stag": "estate",
+   "img": [
+    "fetta",
+    "#e0452e",
+    [
+     "#fffaf0",
+     "#fffaf0",
+     "#3f8f45"
+    ]
+   ],
+   "ing": {
+    "mozzarella": 125,
+    "pomodori": 250,
+    "pane": 80,
+    "olio": 8,
+    "basilico": 1,
+    "origano": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Togli la mozzarella dal frigorifero mezz'ora prima e lasciala sgocciolare.",
+    "Affetta pomodori e mozzarella e sala leggermente i pomodori.",
+    "Alternali nel piatto con le foglie di basilico.",
+    "Condisci con olio e origano e servi con il pane tostato."
+   ]
+  },
+  {
+   "id": "panzanella",
+   "nome": "Panzanella",
+   "min": 20,
+   "stile": [
+    "classici"
+   ],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "insalata",
+    "#e5c58c",
+    [
+     "#e0452e",
+     "#e0452e",
+     "#a9cf8a",
+     "#c44a6a"
+    ]
+   ],
+   "ing": {
+    "pane": 100,
+    "pomodori": 200,
+    "cetrioli": 100,
+    "cipolla": 30,
+    "olio": 16,
+    "aceto": 1,
+    "basilico": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Usa pane del giorno prima. Bagnalo con poca acqua e un goccio d'aceto, aspetta 5 minuti, strizzalo e sbriciolalo in una ciotola.",
+    "Taglia i pomodori a pezzi, il cetriolo a fettine e la cipolla sottilissima.",
+    "Mescola tutto con olio, sale e pepe.",
+    "Lascia riposare in frigorifero, se puoi mezz'ora. Aggiungi il basilico solo alla fine."
+   ]
+  },
+  {
+   "id": "norma",
+   "nome": "Penne alla Norma",
+   "min": 35,
+   "stile": [
+    "classici"
+   ],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "corta",
+    "#d9502f",
+    [
+     "#4a2b45",
+     "#4a2b45",
+     "#fff8ea",
+     "#3f8f45"
+    ]
+   ],
+   "ing": {
+    "penne": 90,
+    "melanzane": 180,
+    "passata": 150,
+    "ricotta": 40,
+    "olio": 14,
+    "aglio": 1,
+    "basilico": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia le melanzane a cubetti e rosolale in una padella larga con due terzi dell'olio per 12 minuti, girandole spesso. Salale alla fine.",
+    "In un pentolino scalda il resto dell'olio con l'aglio, versa la passata e cuoci 12 minuti.",
+    "Cuoci le penne al dente, scolale e mescolale al sugo con metà delle melanzane.",
+    "Servi con il resto delle melanzane, la ricotta a fiocchi e il basilico. Con la ricotta salata è ancora più buona."
+   ]
+  },
+  {
+   "id": "insalatariso",
+   "nome": "Insalata di riso",
+   "min": 30,
+   "stile": [
+    "classici"
+   ],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "riso",
+    "#faf0d2",
+    [
+     "#e0452e",
+     "#6fae4c",
+     "#f2c02c",
+     "#3b2f3f"
+    ]
+   ],
+   "ing": {
+    "basmati": 70,
+    "tonno": 56,
+    "mais": 50,
+    "piselli": 50,
+    "pomodorini": 80,
+    "olive": 20,
+    "mozzarella": 40,
+    "olio": 8,
+    "sale": 1
+   },
+   "passi": [
+    "Lessa il riso in acqua salata e unisci i piselli negli ultimi 4 minuti.",
+    "Scola, passa sotto l'acqua fredda e allarga su un vassoio, così si raffredda in fretta.",
+    "Aggiungi tonno e mais sgocciolati, olive, pomodorini e mozzarella a dadini.",
+    "Condisci con olio e sale e tieni in frigorifero fino al momento di mangiare."
+   ]
+  },
+  {
+   "id": "pastafredda",
+   "nome": "Penne fredde con pomodorini e mozzarella",
+   "min": 20,
+   "stile": [],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "corta",
+    "#f3dca0",
+    [
+     "#e0452e",
+     "#e0452e",
+     "#fffaf0",
+     "#3f8f45"
+    ]
+   ],
+   "ing": {
+    "penne": 85,
+    "pomodorini": 150,
+    "mozzarella": 62,
+    "olive": 20,
+    "olio": 10,
+    "basilico": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Cuoci le penne al dente, scolale e passale un attimo sotto l'acqua fredda. Condiscile subito con metà dell'olio.",
+    "Taglia i pomodorini a metà e la mozzarella a dadini e lasciala sgocciolare.",
+    "Mescola tutto con olive, sale e il resto dell'olio.",
+    "Unisci il basilico spezzettato e tieni in frigorifero fino al momento di mangiare."
+   ]
+  },
+  {
+   "id": "crudomelone",
+   "nome": "Prosciutto e melone",
+   "min": 10,
+   "stile": [
+    "classici"
+   ],
+   "box": 0,
+   "stag": "estate",
+   "img": [
+    "fetta",
+    "#f6a54a",
+    [
+     "#c9574a",
+     "#c9574a",
+     "#fffaf0"
+    ]
+   ],
+   "ing": {
+    "melone": 280,
+    "crudo": 50,
+    "mozzarella": 62,
+    "pane": 80,
+    "olio": 5,
+    "sale": 1
+   },
+   "passi": [
+    "Tieni il melone in frigorifero almeno un paio d'ore.",
+    "Taglialo a metà, togli i semi e la buccia e fallo a spicchi.",
+    "Disponi nel piatto melone, prosciutto e mozzarella a pezzi.",
+    "Finisci con olio e pepe e servi con il pane."
+   ]
+  },
+  {
+   "id": "peperonata",
+   "nome": "Peperonata con patate e ceci",
+   "min": 40,
+   "stile": [
+    "classici"
+   ],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "zuppa",
+    "#d8572c",
+    [
+     "#e33d2b",
+     "#f2b52c",
+     "#f0cf6a",
+     "#f3dca0"
+    ]
+   ],
+   "ing": {
+    "peperoni": 220,
+    "patate": 150,
+    "ceci": 120,
+    "passata": 80,
+    "cipolla": 50,
+    "olio": 14,
+    "aceto": 1,
+    "basilico": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Affetta la cipolla e falla appassire nell'olio per 5 minuti.",
+    "Aggiungi le patate a cubetti e i peperoni a strisce, sala e cuoci 10 minuti mescolando.",
+    "Versa la passata e mezzo bicchiere d'acqua, copri e cuoci altri 20 minuti, finché le patate sono morbide.",
+    "Unisci i ceci scolati e un goccio d'aceto e lascia sul fuoco scoperto 5 minuti. Finisci con il basilico."
+   ]
+  },
+  {
+   "id": "frittatazucchine",
+   "nome": "Frittata di zucchine e menta",
+   "min": 20,
+   "stile": [
+    "classici"
+   ],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "tondo",
+    "#f3c448",
+    [
+     "#8fbf6a",
+     "#8fbf6a",
+     "#3f8f45"
+    ]
+   ],
+   "ing": {
+    "uova": 110,
+    "zucchine": 200,
+    "parmigiano": 15,
+    "pane": 70,
+    "olio": 10,
+    "menta": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Affetta le zucchine sottili e saltale in metà dell'olio a fuoco vivo per 7 minuti, finché sono dorate.",
+    "Sbatti le uova con parmigiano, menta spezzettata, sale e pepe e unisci le zucchine.",
+    "Scalda il resto dell'olio in una padella piccola, versa il composto, copri e cuoci a fuoco basso 6 minuti.",
+    "Girala con l'aiuto di un piatto e cuoci altri 2 minuti, finché il centro è rappreso. Servi con il pane."
+   ]
+  },
+  {
+   "id": "zucchinegamberi",
+   "nome": "Penne con zucchine e gamberi",
+   "min": 20,
+   "stile": [
+    "classici"
+   ],
+   "box": 0,
+   "stag": "estate",
+   "img": [
+    "corta",
+    "#f1e0a8",
+    [
+     "#ef8a63",
+     "#ef8a63",
+     "#7fae55",
+     "#7fae55"
+    ]
+   ],
+   "ing": {
+    "penne": 85,
+    "gamberi": 100,
+    "zucchine": 180,
+    "olio": 12,
+    "aglio": 1,
+    "menta": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Scongela i gamberi in frigorifero e asciugali. Taglia le zucchine a mezze rondelle.",
+    "Cuoci le penne in acqua salata. Intanto salta le zucchine nell'olio con l'aglio per 8 minuti.",
+    "Unisci i gamberi alle zucchine e cuocili 2 o 3 minuti, finché sono rosa e opachi.",
+    "Scola le penne al dente e saltale in padella un minuto con poca acqua di cottura e la menta."
+   ]
+  },
+  {
+   "id": "pomodorocrudo",
+   "nome": "Spaghetti al pomodoro crudo e basilico",
+   "min": 15,
+   "stile": [
+    "classici"
+   ],
+   "box": 0,
+   "stag": "estate",
+   "img": [
+    "spag",
+    "#f0b48a",
+    [
+     "#e0452e",
+     "#e0452e",
+     "#3f8f45"
+    ]
+   ],
+   "ing": {
+    "spaghetti": 95,
+    "pomodori": 220,
+    "olio": 15,
+    "aglio": 1,
+    "basilico": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia i pomodori a cubetti piccoli, salali e lasciali 5 minuti in un colino.",
+    "Mettili in una ciotola larga con olio, basilico e l'aglio intero schiacciato.",
+    "Cuoci gli spaghetti al dente in acqua salata.",
+    "Togli l'aglio, versa gli spaghetti bollenti sui pomodori e mescola bene per un minuto."
+   ]
+  },
+  {
+   "id": "greca",
+   "nome": "Insalata greca",
+   "min": 10,
+   "stile": [],
+   "box": 0,
+   "stag": "estate",
+   "img": [
+    "insalata",
+    "#e9efd2",
+    [
+     "#e0452e",
+     "#ffffff",
+     "#ffffff",
+     "#3b2f3f",
+     "#a9cf8a"
+    ]
+   ],
+   "ing": {
+    "pomodori": 200,
+    "cetrioli": 150,
+    "feta": 100,
+    "olive": 30,
+    "cipolla": 25,
+    "pane": 70,
+    "olio": 8,
+    "origano": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia i pomodori a spicchi, il cetriolo a fette spesse e la cipolla ad anelli sottili.",
+    "Mescolali con le olive, olio e pochissimo sale: la feta è già saporita.",
+    "Appoggia sopra la feta a pezzi grossi e spolvera con l'origano.",
+    "Servi subito con il pane."
+   ]
+  },
+  {
+   "id": "couscousverdure",
+   "nome": "Couscous con zucchine, peperoni e ceci",
+   "min": 25,
+   "stile": [],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "riso",
+    "#eac768",
+    [
+     "#8fbf6a",
+     "#e33d2b",
+     "#f2b52c",
+     "#f3dca0"
+    ]
+   ],
+   "ing": {
+    "couscous": 70,
+    "zucchine": 120,
+    "peperoni": 100,
+    "ceci": 120,
+    "olio": 12,
+    "limone": 20,
+    "menta": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia zucchine e peperoni a dadini e saltali nell'olio a fuoco vivo per 10 minuti. Devono restare un po' croccanti.",
+    "Unisci i ceci scolati e cuoci altri 2 minuti.",
+    "Versa sul couscous lo stesso volume d'acqua bollente salata, copri, aspetta 5 minuti e sgranalo.",
+    "Mescola tutto con succo di limone e menta. È buono anche freddo."
+   ]
+  },
+  {
+   "id": "quinoamais",
+   "nome": "Quinoa con mais, pomodorini e fagioli",
+   "min": 25,
+   "stile": [],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "riso",
+    "#ece0b8",
+    [
+     "#f2c02c",
+     "#e0452e",
+     "#8c3f35",
+     "#5c8a3e"
+    ]
+   ],
+   "ing": {
+    "quinoa": 60,
+    "mais": 50,
+    "pomodorini": 150,
+    "borlotti": 80,
+    "cetrioli": 80,
+    "limone": 20,
+    "olio": 12,
+    "basilico": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Sciacqua bene la quinoa e cuocila in due volte il suo volume d'acqua salata per 15 minuti. Spegni e lascia coperto 5 minuti.",
+    "Allargala su un vassoio per farla raffreddare.",
+    "Taglia pomodorini e cetriolo a dadini e scola mais e borlotti.",
+    "Mescola tutto con olio, succo di limone, sale e basilico."
+   ]
+  },
+  {
+   "id": "pollozucchine",
+   "nome": "Pollo e zucchine al limone con riso",
+   "min": 20,
+   "stile": [],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "riso",
+    "#fbf4e2",
+    [
+     "#e2ad5c",
+     "#e2ad5c",
+     "#8fbf6a",
+     "#f7e04b"
+    ]
+   ],
+   "ing": {
+    "pollo": 150,
+    "zucchine": 200,
+    "basmati": 65,
+    "limone": 30,
+    "olio": 11,
+    "aglio": 1,
+    "menta": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Metti a cuocere il riso in acqua salata.",
+    "Taglia il pollo a bocconcini, rosolalo a fuoco vivo in metà dell'olio per 6 minuti e tienilo da parte.",
+    "Nella stessa padella salta le zucchine a rondelle nel resto dell'olio con l'aglio per 7 minuti.",
+    "Rimetti il pollo, aggiungi il succo di limone e cuoci altri 2 minuti: dentro non deve restare rosa. Finisci con la menta e servi con il riso."
+   ]
+  },
+  {
+   "id": "salmonefagiolini",
+   "nome": "Salmone in padella con fagiolini e patate",
+   "min": 30,
+   "stile": [],
+   "box": 0,
+   "stag": "estate",
+   "img": [
+    "fetta",
+    "#f08a62",
+    [
+     "#4f9a45",
+     "#4f9a45",
+     "#f0cf6a",
+     "#f7e04b"
+    ]
+   ],
+   "ing": {
+    "salmone": 125,
+    "fagiolini": 150,
+    "patate": 180,
+    "olio": 8,
+    "limone": 20,
+    "sale": 1
+   },
+   "passi": [
+    "Lessa le patate a cubetti in acqua salata per 5 minuti, poi aggiungi i fagiolini spuntati e cuoci altri 9 minuti.",
+    "Scalda bene una padella con un filo d'olio e metti il salmone con la pelle in basso. Cuoci 5 minuti senza toccarlo, poi giralo e cuoci altri 3 minuti.",
+    "Scola le verdure e condiscile con il resto dell'olio, sale e limone.",
+    "Servi il salmone sulle verdure tiepide."
+   ]
+  },
+  {
+   "id": "gazpacho",
+   "nome": "Gazpacho con crostini",
+   "min": 15,
+   "stile": [],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "zuppa",
+    "#df5233",
+    [
+     "#a9cf8a",
+     "#e33d2b",
+     "#e3bd7c",
+     "#e3bd7c"
+    ]
+   ],
+   "ing": {
+    "pomodori": 300,
+    "cetrioli": 100,
+    "peperoni": 70,
+    "pane": 90,
+    "cipolla": 15,
+    "olio": 18,
+    "aceto": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia le verdure a pezzi, tenendone da parte un po' a dadini.",
+    "Frulla il resto con un terzo del pane ammollato in acqua, due terzi dell'olio, un goccio d'aceto e sale, finché è liscio.",
+    "Se è troppo denso aggiungi acqua molto fredda. Tieni in frigorifero almeno mezz'ora, se puoi.",
+    "Taglia il resto del pane a cubetti e tostalo in padella con l'olio rimasto. Servi con i crostini e i dadini di verdura."
+   ]
+  },
+  {
+   "id": "melanzanepizz",
+   "nome": "Melanzane alla pizzaiola",
+   "min": 30,
+   "stile": [
+    "classici"
+   ],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "fetta",
+    "#c9402a",
+    [
+     "#4a2b45",
+     "#fff6e6",
+     "#fff6e6",
+     "#3f8f45"
+    ]
+   ],
+   "ing": {
+    "melanzane": 250,
+    "passata": 150,
+    "mozzarella": 62,
+    "parmigiano": 15,
+    "pane": 80,
+    "olio": 12,
+    "origano": 1,
+    "aglio": 1,
+    "basilico": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia le melanzane a fette alte un centimetro, ungile con metà dell'olio e cuocile in padella calda 4 minuti per lato.",
+    "Scalda il resto dell'olio con l'aglio, versa la passata con l'origano e cuoci 8 minuti.",
+    "Rimetti le melanzane nella padella larga, copri ogni fetta con sugo, mozzarella ben sgocciolata e parmigiano.",
+    "Metti il coperchio e cuoci 5 minuti a fuoco basso, finché la mozzarella è fusa. Servi con basilico e pane."
+   ]
+  },
+  {
+   "id": "fagiolinipatate",
+   "nome": "Insalata di fagiolini, patate e uova sode",
+   "min": 30,
+   "stile": [],
+   "box": 1,
+   "stag": "estate",
+   "img": [
+    "insalata",
+    "#eef0cf",
+    [
+     "#4f9a45",
+     "#4f9a45",
+     "#f0cf6a",
+     "#f8c63a"
+    ]
+   ],
+   "ing": {
+    "fagiolini": 180,
+    "patate": 200,
+    "uova": 110,
+    "pomodorini": 80,
+    "olive": 20,
+    "olio": 10,
+    "aceto": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Metti le uova in acqua fredda e cuocile 9 minuti da quando bolle. Raffreddale sotto l'acqua corrente.",
+    "Lessa le patate a cubetti in acqua salata per 5 minuti, aggiungi i fagiolini spuntati e cuoci altri 9 minuti.",
+    "Scola e condisci le verdure ancora tiepide con olio, un goccio d'aceto e sale.",
+    "Aggiungi pomodorini a metà, olive e uova a spicchi."
    ]
   }
  ]

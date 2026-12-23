@@ -41,6 +41,16 @@ const y = L.ripulito(x); assert.equal(y.slot[i].r, null); assert.deepEqual(y.per
 const sw = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
 for (const [id, f] of Object.entries(window.FOTO)) { assert.ok(L.RIC[id], id); assert.ok(fs.existsSync(path.join(__dirname, `../foto/${f.f}.webp`)), id); assert.ok(sw.includes(`"foto/${f.f}.webp"`), id); }
 
+// stagioni: d'inverno niente piatti estivi nel menù, d'estate niente zuppe; ogni persona ha comunque abbastanza scelta
+{
+  const T = copia(L.nuovo()), r = L.RIC;
+  assert.ok(L.stagione(r.cacioepepe, 1) && L.stagione(r.cacioepepe, 7)); assert.ok(!L.stagione(r.caprese, 12) && L.stagione(r.caprese, 7)); assert.ok(L.stagione(r.risozucca, 1) && !L.stagione(r.risozucca, 6));
+  for (const [inizio, m] of [['2026-12-28', 12], ['2027-07-05', 7]]) {
+    T.inizio = inizio; T.slot = []; const sl = L.genera(T, 120); assert.ok(sl.every(s => !s.r || L.stagione(r[s.r], m)), inizio);
+    for (const no of [[], ['glutine'], ['latte']]) assert.ok(L.D.ricette.filter(x => L.stagione(x, m) && !x.all.some(a => no.includes(a))).length >= 20, m + no);
+  }
+}
+
 // telefoni collegati: quello che parte da uno arriva uguale all'altro, e il database lo accetta
 {
   globalThis.localStorage = { getItem: () => null };

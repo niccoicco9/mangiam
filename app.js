@@ -19,7 +19,7 @@
   const TAB = { settimana: 'calendar-dots', ricette: 'cooking-pot', spesa: 'basket', noi: 'users-three' };
   // tessera colorata con icona: [icona, tinta]
   const REPARTI = [['carrot', 'verde'], ['cow', 'rosso'], ['fish-simple', 'blu'], ['cheese', 'giallo'], ['grains', 'arancio'], ['jar-label', 'mattone'], ['snowflake', 'cielo'], ['package', 'viola']];
-  const GUSTI = { Tutte: ['squares-four', 'verde'], Preferite: ['heart', 'rosso'], Carne: ['cow', 'mattone'], Pesce: ['fish-simple', 'blu'], Vegetariani: ['plant', 'verde'], veloci: ['lightning', 'giallo'], proteici: ['barbell', 'viola'], leggeri: ['feather', 'cielo'], classici: ['pizza', 'arancio'], economici: ['piggy-bank', 'rosso'], asporto: ['hamburger', 'mattone'] };
+  const GUSTI = { Tutte: ['squares-four', 'verde'], Preferite: ['heart', 'rosso'], Carne: ['cow', 'mattone'], Pesce: ['fish-simple', 'blu'], Vegetariani: ['plant', 'verde'], veloci: ['lightning', 'giallo'], proteici: ['barbell', 'viola'], leggeri: ['feather', 'cielo'], classici: ['pizza', 'arancio'], economici: ['piggy-bank', 'rosso'], asporto: ['hamburger', 'mattone'], Estivi: ['sun', 'giallo'] };
   const tes = ([i, t]) => `<i class="tes ${t}">${ico(i + ':d')}</i>`;
   const foto = (r, c = '', come = 'decoding="async"') => { const f = FOTO[r.id]; return f ? `<img class="foto ${c}" src="foto/${f.f}.webp" alt="" ${come}>` : `<span class="foto disegno ${c}">${P.svg(r)}</span>`; };
 
@@ -102,11 +102,11 @@
   }
 
   /* ---------- Ricette ---------- */
-  const FILTRI = ['Tutte', 'Preferite', 'Carne', 'Pesce', 'Vegetariani', ...Object.values(STILI)];
+  const FILTRI = ['Tutte', 'Preferite', 'Carne', 'Pesce', 'Vegetariani', ...Object.values(STILI), 'Estivi'];
   const chiaveStile = f => Object.keys(STILI).find(k => STILI[k] === f);
   function elenco() {
     const t = U.cerca.trim().toLowerCase(), chiave = chiaveStile(U.filtro);
-    const l = D.ricette.filter(r => (U.filtro === 'Tutte' || r.gruppo === U.filtro || r.stili.includes(chiave) || (U.filtro === 'Preferite' && cuori(r))) && (!t || r.nome.toLowerCase().includes(t) || Object.keys(r.ing).some(i => ING[i].nome.toLowerCase().includes(t))));
+    const l = D.ricette.filter(r => (U.filtro === 'Tutte' || r.gruppo === U.filtro || r.stili.includes(chiave) || (U.filtro === 'Preferite' && cuori(r)) || (U.filtro === 'Estivi' && r.stag === 'estate')) && (!t || r.nome.toLowerCase().includes(t) || Object.keys(r.ing).some(i => ING[i].nome.toLowerCase().includes(t))));
     return l.length ? l.map(r => { const no = S.persone.map(p => [p, L.motivo(r, p)]).filter(x => x[1]); return `<button class="ric" data-c="${r.id}" data-a="ricetta" data-v="${r.id}"><span class="cornice">${foto(r, '', 'loading="lazy" decoding="async"')}<i class="min">${r.min} min</i>${cuori(r) ? `<i class="cuore" title="Piace a ${cuori(r)}">${ico('heart:f')}</i>` : ''}</span><b>${r.nome}</b><small>${no.length ? `<span class="male">${no.map(([p, m]) => `${esc(p.nome)}: ${m}`).join(', ')}</span>` : `${euro(L.costo(S, r))} a testa`}</small></button>`; }).join('') : `<p class="niente">${U.filtro === 'Preferite' && !t ? 'Ancora nessuna. Apri una ricetta e tocca il cuore.' : 'Nessuna ricetta trovata. Prova con un ingrediente, per esempio “zucca”.'}</p>`;
   }
   const ricette = () => `<header class="titolo"><h1>${U.scegli != null ? 'Scegli per ' + nomePasto(U.scegli) : 'Ricette'}</h1>${U.scegli != null ? '<button class="chip" data-a="annullascelta">Annulla</button>' : ''}</header>
@@ -216,7 +216,7 @@
       ${v ? `<p>Serve per: ${v.per.join(', ')}.</p>` : ''}<form id="correggi"><label for="pagato">Quanto l'avete pagato?</label><div class="euro"><input id="pagato" data-i="pagato" inputmode="decimal" enterkeyhint="done" placeholder="0,00" value="${esc(f.testo || '')}" autocomplete="off"><span>€ ${unita}</span></div><small>Vale solo per ${S.negozio === 'altro' ? 'questo supermercato' : esc(L.negozio(S).nome)} e resta anche nelle prossime settimane.</small><button class="primo" ${euroScritti(f.testo) ? '' : 'disabled'}>Salva il prezzo</button></form>
       ${p.origine === 'vostro' ? '<button class="testuale" data-a="prezzoiniziale">Torna al prezzo di partenza</button>' : ''}`;
   }
-  const idee = i => { const attuale = L.ricettaDi(S, i), usate = new Set(S.slot.map((_, j) => L.ricettaDi(S, j)?.id)), l = L.adatte(S, i).filter(r => r !== attuale).map(r => [Math.random() + (usate.has(r.id) ? 2 : 0) - .25 * r.stili.filter(x => S.stili.includes(x)).length, r.id]).sort((a, b) => a[0] - b[0]); return l.slice(0, 4).map(x => x[1]); };
+  const idee = i => { const attuale = L.ricettaDi(S, i), usate = new Set(S.slot.map((_, j) => L.ricettaDi(S, j)?.id)), l = L.adatte(S, i).filter(r => r !== attuale).map(r => [Math.random() + (usate.has(r.id) ? 2 : 0) + (L.stagione(r, L.mese(S, i)) ? 0 : 1) - .25 * r.stili.filter(x => S.stili.includes(x)).length, r.id]).sort((a, b) => a[0] - b[0]); return l.slice(0, 4).map(x => x[1]); };
 
   /* ---------- Disegno ---------- */
   /* Porta `da` a somigliare ad `a` cambiando solo quello che è diverso: le foto non si ricaricano, le transizioni
