@@ -1,7 +1,7 @@
 /* Tiene una copia dell'app sul telefono, così si apre anche senza rete.
    Le quattro righe qui sotto le scrive strumenti/prepara.js: non modificarle a mano. */
 <<<<<<< HEAD
-const VERSIONE = "e826957816";
+const VERSIONE = "704fa51a76";
 const FILE = ["./","index.html","stile.css","dati.js","logica.js","piatti.js","icone.js","foto.js","telefono.js","insieme.js","nostre.js","app.js","manifest.webmanifest","font/figtree.woff2","font/gabarito.woff2","icone/icona-180.png","icone/icona-192.png","icone/icona-512.png"];
 =======
 const VERSIONE = "948cd506c1";
