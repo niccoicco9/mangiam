@@ -184,6 +184,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .carrello{margin:0 14px;padding:20px;border-radius:32px;background:var(--bosco);color:#fff;display:flex;align-items:center;gap:20px}
 .carrello .anello{width:104px;height:104px}.carrello .anello b{font:800 30px/1 var(--tit)}.carrello .anello small{color:#c9dfd2;line-height:1.2}
 .carrello>div:last-child>*{display:block}.carrello small{color:#c9dfd2}.carrello>div:last-child b{font:900 40px/1.1 var(--tit);letter-spacing:-.03em}.carrello span{font-weight:600;color:var(--lime);font-size:15px}
+.insieme{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--ink)!important}.insieme i{width:9px;height:9px;border-radius:50%;background:var(--tenue)}.insieme.diretta i{background:light-dark(#1f9d61,#d2f25a)}.insieme.vecchia i{background:var(--pom)}#schermo>.insieme{padding:14px 20px 0}
 .guida{padding:14px 20px 0;color:var(--tenue);font-size:14px}.guida .ico{width:16px;height:16px;vertical-align:-3px}
 .reparto{padding:24px 14px 0}.reparto h2{display:flex;align-items:center;gap:11px;font-size:21px;margin:0 6px 11px}.reparto h2 small{margin-left:auto;font:600 14px Figtree,sans-serif;letter-spacing:0}.reparto p{padding:0 6px;color:var(--tenue)}
 .reparto ul{background:var(--carta);border-radius:26px;box-shadow:var(--ombra);padding:4px 6px 4px 14px}

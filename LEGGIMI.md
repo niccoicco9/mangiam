@@ -1,13 +1,15 @@
 # Mangiam
 
-Il menù della settimana per due, con ricette, valori nutrizionali e lista della spesa. È una web app: si aggiunge alla schermata Home dell'iPhone e funziona anche senza rete. Nessuna libreria, nessun server: i dati restano sul telefono.
+Il menù della settimana per due, con ricette, valori nutrizionali e lista della spesa. È una web app: si aggiunge alla schermata Home dell'iPhone e funziona anche senza rete. Nessuna libreria. I dati stanno sul telefono; se si collegano due telefoni passano anche da un database Firebase, per restare uguali.
 
 - `logica.js`: regole di menù, prezzi e spesa, senza interfaccia. Tutti i prezzi passano da `prezzo()`.
 - `dati.js`: ricette, ingredienti, listino. È generato, non si modifica a mano.
 - `app.js` e `stile.css`: le schermate. `icone.js`: le icone.
   Dopo ogni tocco `disegna()` riscrive l'HTML e `allinea()` cambia solo le parti diverse, così foto e animazioni non ripartono: agli elenchi che cambiano ordine serve un `data-c`.
 - `foto/` e `foto.js`: una foto per ricetta, quadrata, 880 px, webp. Senza foto si vede il piatto illustrato di `piatti.js`.
-- `telefono.js` e `sw.js`: installazione, uso senza rete, aggiornamenti, settimana da mandare all'altro telefono.
+- `telefono.js` e `sw.js`: installazione, uso senza rete, aggiornamenti.
+- `insieme.js`: i due telefoni collegati. Come si uniscono le modifiche è spiegato in cima al file.
+- `regole-database.json`: le regole di accesso del database (progetto Firebase `mangiam-4b312`, Realtime Database, piano gratuito). Una copia: valgono quelle pubblicate nella console, scheda Regole. Una voce nuova nello stato va aggiunta anche lì, altrimenti il database la rifiuta. L'indirizzo del database è pubblico; il codice che apre la lista sta solo sui telefoni e nell'invito.
 
 ## Pubblicare una modifica
 1. `node strumenti/prepara.js` (oppure `node strumenti/prepara.js <apparecchia.json>` se sono cambiati ricette o prezzi). Senza questo passaggio i telefoni non vedono l'aggiornamento.

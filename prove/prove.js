@@ -40,4 +40,17 @@ const y = L.ripulito(x); assert.equal(y.slot[i].r, null); assert.deepEqual(y.per
 (0, eval)(fs.readFileSync(path.join(__dirname, '../foto.js'), 'utf8'));
 const sw = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
 for (const [id, f] of Object.entries(window.FOTO)) { assert.ok(L.RIC[id], id); assert.ok(fs.existsSync(path.join(__dirname, `../foto/${f.f}.webp`)), id); assert.ok(sw.includes(`"foto/${f.f}.webp"`), id); }
+
+// telefoni collegati: quello che parte da uno arriva uguale all'altro, e il database lo accetta
+{
+  globalThis.localStorage = { getItem: () => null };
+  (0, eval)(fs.readFileSync(path.join(__dirname, '../insieme.js'), 'utf8'));
+  const I = window.Insieme, T = copia(S); T.extra = [{ id: 'a1', t: 'Caffè', ok: false }, { id: 'a2', t: 'Pane', ok: true }]; T.presi = { riso: true }; T.casa = { [v.id]: true }; T.persone[0].pref = [L.D.ricette[0].id];
+  const w = I.voci(T); assert.deepEqual(I.stato(w), T);
+  assert.deepEqual(I.voci(I.stato(w)), w); assert.equal(I.stato({ ...w, settimana: '{' }), null); assert.equal(I.stato({}), null);
+  const regole = JSON.parse(fs.readFileSync(path.join(__dirname, '../regole-database.json'), 'utf8')).rules.case.$codice;
+  for (const k in w) { assert.ok(regole[k.split('/')[0]], k); assert.ok(!/[.$#\[\]]/.test(k), k); }
+  assert.ok(w.settimana.length < 6000); assert.ok(JSON.stringify(L.D.ricette.map(r => r.id)).length < 4000); // anche con tutte le ricette tra i preferiti
+  assert.equal(I.codiceIn('Ciao https://x.it/#casa=abcdefghijklmnopqrstuv grazie'), 'abcdefghijklmnopqrstuv');
+}
 console.log('tutto bene');

@@ -3,14 +3,8 @@ window.Telefono = (() => {
   const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const installata = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 
-  /* Settimana dentro un collegamento: JSON compresso e scritto in base64 dopo #s=.
-     Quello che segue # non arriva al server, quindi i dati passano solo nel messaggio. */
+  /* Settimana mandata con le versioni prima della lista condivisa: JSON compresso e scritto in base64 dopo #s=. */
   const passa = async (dati, filtro) => new Uint8Array(await new Response(new Blob([dati]).stream().pipeThrough(filtro)).arrayBuffer());
-  async function collegamento(stato) {
-    const b = await passa(JSON.stringify(stato), new CompressionStream('deflate-raw'));
-    let s = ''; for (const x of b) s += String.fromCharCode(x);
-    return location.origin + location.pathname + '#s=' + btoa(s).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-  }
   async function leggi(testo) {
     const c = /#s=([\w-]+)/.exec(testo)?.[1]; if (!c) return null;
     try {
@@ -57,5 +51,5 @@ window.Telefono = (() => {
   // su iPhone, chiusa la tastiera, la pagina può restare spostata in alto
   document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.matches('input,textarea,select')) scrollTo(0, 0); }, 150));
 
-  return { daInstallare: iPhone && !installata, collegamento, leggi, manda, copia, appunti, sveglio, avvia, aggiorna };
+  return { daInstallare: iPhone && !installata, leggi, manda, copia, appunti, sveglio, avvia, aggiorna };
 })();

@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "case": {
+      "$codice": {
+        ".read": "$codice.matches(/^[A-Za-z0-9_-]{22}$/)",
+        ".write": "$codice.matches(/^[A-Za-z0-9_-]{22}$/) && newData.hasChild('settimana')",
+        "settimana": { ".validate": "newData.isString() && newData.val().length < 6000" },
+        "negozio": { ".validate": "newData.isString() && newData.val().length < 40" },
+        "budget": { ".validate": "newData.isString() && newData.val().length < 10" },
+        "stili": { ".validate": "newData.isString() && newData.val().length < 200" },
+        "persone": { "$k": { ".validate": "$k.matches(/^p[01]$/)", "$campo": { ".validate": "newData.isString() && $campo.length < 10 && newData.val().length < 4000" } } },
+        "presi": { "$id": { ".validate": "newData.val() === 'true' && $id.length < 40" } },
+        "casa": { "$id": { ".validate": "newData.val() === 'true' && $id.length < 40" } },
+        "extra": { "$id": { ".validate": "newData.isString() && $id.length < 40 && newData.val().length < 500" } },
+        "prezzi": { "$negozio": { "$id": { ".validate": "newData.isString() && $negozio.length < 40 && $id.length < 40 && newData.val().length < 200" } } },
+        "$altro": { ".validate": false }
+      }
+    }
+  }
+}

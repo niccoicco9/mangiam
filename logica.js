@@ -25,6 +25,7 @@ window.Logica = (() => {
   const data = (s, d = 0) => { const [y, m, g] = s.split('-').map(Number); return new Date(y, m - 1, g + d); };
   const iso = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
   const oggi = () => iso(new Date());
+  const sigla = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7); // in ordine di tempo
 
   const nuovo = () => ({
     v: 1, pronto: false,
@@ -45,6 +46,7 @@ window.Logica = (() => {
       const posto = (s, i) => s.d === i >> 1 && s.m === (i % 2 ? 'cena' : 'pranzo') && Array.isArray(s.chi) && s.chi.length === 2 && (s.da == null || (S.slot[s.da] && S.slot[s.da].da == null));
       if (S.persone.length !== 2 || !S.persone.every(persona) || ![0, 14].includes(S.slot.length) || !S.slot.every(posto) || (S.pronto && !S.slot.length)
         || !/^\d{4}-\d\d-\d\d$/.test(S.inizio) || !(S.budget > 0) || !D.negozi.some(n => n.id === S.negozio) || !Array.isArray(S.stili) || !S.extra.every(e => typeof e.t === 'string')) return null;
+      S.extra.forEach(e => { e.id ||= sigla(); }); // le liste salvate prima della condivisione non l'avevano
       S.slot.forEach(s => { if (s.r && !RIC[s.r]) { s.r = null; s.fisso = false; } });
       S.persone.forEach(p => { p.no = p.no.filter(a => a in D.allergeni); p.odia = p.odia.filter(i => i in ING); p.pref = p.pref.filter(r => r in RIC); });
       for (const n in S.prezzi) for (const i in S.prezzi[n]) if (!(i in ING) || !(S.prezzi[n][i].eur > 0)) delete S.prezzi[n][i];
@@ -158,5 +160,5 @@ window.Logica = (() => {
   // totale della spesa se nello slot i ci fosse la ricetta id
   const seCambio = (S, i, id) => spesa({ ...S, slot: S.slot.map((s, j) => j === i ? { ...s, r: id, da: null } : s) }).totale;
 
-  return { D, ING, RIC, STILI, data, iso, oggi, nuovo, ripulito, negozio, prezzo, costo, motivo, attivo, ricettaDi, avanziDi, quote, problemi, adatte, spesa, genera, seCambio };
+  return { D, ING, RIC, STILI, data, iso, oggi, sigla, nuovo, ripulito, negozio, prezzo, costo, motivo, attivo, ricettaDi, avanziDi, quote, problemi, adatte, spesa, genera, seCambio };
 })();

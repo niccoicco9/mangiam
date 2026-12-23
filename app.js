@@ -1,6 +1,6 @@
 /* Interfaccia: disegna le schermate a partire dallo stato S e gestisce i tocchi. */
 {
-  const L = window.Logica, P = window.Piatti, T = window.Telefono, FOTO = window.FOTO || {}, { D, ING, RIC, STILI } = L;
+  const L = window.Logica, P = window.Piatti, T = window.Telefono, I = window.Insieme, FOTO = window.FOTO || {}, { D, ING, RIC, STILI } = L;
   const $ = s => document.querySelector(s);
   const CHIAVE = 'mangiam-v1';
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -27,11 +27,13 @@
   try {
     const testo = localStorage.getItem(CHIAVE), letto = testo && L.ripulito(JSON.parse(testo));
     if (letto) S = letto; else if (testo) localStorage.setItem(CHIAVE + '-vecchio', testo); // non si legge più: si mette da parte, non si perde
+    if (letto) localStorage.setItem(CHIAVE, JSON.stringify(S)); // le sigle date adesso alle voci aggiunte devono restare le stesse
     if (S.slot.length) S.pronto = true; // un “Rivedi il primo avvio” lasciato a metà non nasconde la settimana
   } catch { }
   // stato della sola interfaccia
   let U = { tab: 'settimana', passo: 0, g: 0, ric: null, slot: null, foglio: null, fatti: [], porz: 2, nuova: '', cerca: '', filtro: 'Tutte', scegli: null, scroll: {}, mazzo: null, rivedi: false };
-  const salva = () => { if (prima) { prima = null; mostra($('#avviso'), false); } try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch { } };
+  const scriviStato = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch { } };
+  const salva = () => { if (prima) { prima = null; mostra($('#avviso'), false); } scriviStato(); I.salvato(); };
 
   const chip = (a, v, t, on, extra = '') => `<button class="chip" data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}" ${extra}>${t}</button>`;
   const inter = (a, t, sotto, on) => `<button class="riga inter" role="switch" aria-checked="${!!on}" data-a="${a}"><span><b>${t}</b><small>${sotto}</small></span><i></i></button>`;
@@ -56,7 +58,7 @@
   const stili = () => `<div class="stili">${Object.entries(STILI).map(([k, n]) => `<button data-a="stile" data-v="${k}" aria-pressed="${S.stili.includes(k)}">${tes(GUSTI[k])}<b>${n}</b></button>`).join('')}</div>`;
 
   function avvio() {
-    if (!U.passo) return `<div class="benvenuto"><div class="piatti" aria-hidden="true">${['pennepomodorini', 'salmonefinocchi', 'risozucca'].map(x => foto(RIC[x])).join('')}</div><div class="testo"><p class="logo">${marchio}mangiam</p><h1>Stasera si mangia <mark>bene</mark></h1><p>Dite dove fate la spesa e quanto volete spendere. Al resto della settimana penso io.</p>${T.daInstallare ? '<button class="primo lime" data-a="installa">Mettila sulla schermata Home</button><button class="testuale" data-a="passo" data-v="1">Usala qui nel browser</button>' : `<button class="primo lime" data-a="passo" data-v="1">Cominciamo${ico('arrow-right:b')}</button>${U.rivedi ? '<button class="testuale" data-a="tab" data-v="settimana">Torna alla settimana</button>' : '<button class="testuale" data-a="incolla">Ho ricevuto una settimana</button>'}`}</div></div>`;
+    if (!U.passo) return `<div class="benvenuto"><div class="piatti" aria-hidden="true">${['pennepomodorini', 'salmonefinocchi', 'risozucca'].map(x => foto(RIC[x])).join('')}</div><div class="testo"><p class="logo">${marchio}mangiam</p><h1>Stasera si mangia <mark>bene</mark></h1><p>Dite dove fate la spesa e quanto volete spendere. Al resto della settimana penso io.</p>${T.daInstallare ? '<button class="primo lime" data-a="installa">Mettila sulla schermata Home</button><button class="testuale" data-a="passo" data-v="1">Usala qui nel browser</button>' : `<button class="primo lime" data-a="passo" data-v="1">Cominciamo${ico('arrow-right:b')}</button>${U.rivedi ? '<button class="testuale" data-a="tab" data-v="settimana">Torna alla settimana</button>' : '<button class="testuale" data-a="incolla">Ho ricevuto un invito</button>'}`}</div></div>`;
     const c = [null,
       ['Dove fate la spesa?', 'Serve a stimare il conto finale.', negozi(), ['storefront', 'arancio']],
       ['Quanto volete spendere?', 'Il menù cerca di stare sotto questa cifra.', '<div class="scatola">' + budget() + '</div><h3>Quali pasti?</h3><div class="scatola">' + pasti() + '</div>', ['wallet', 'verde']],
@@ -133,6 +135,8 @@
   }
 
   /* ---------- Spesa ---------- */
+  const COME = { diretta: ['In diretta sui due telefoni', 'Quello che spunti qui si vede subito anche sull\'altro.'], fuori: ['Senza collegamento', 'Usala pure: le modifiche passano all\'altro telefono appena torna la rete.'], vecchia: ['Da aggiornare', 'L\'altro telefono ha una versione più nuova: chiudi Mangiam e riaprila.'] };
+  const insieme = () => I.codice ? `<p class="insieme ${I.come}" role="status"><i></i>${COME[I.come][0]}</p>` : '';
   const comprare = v => v.conf ? (v.formato ? (v.conf > 1 ? v.conf + ' × ' : '') + v.formato : `${v.conf} × ${peso(v.taglia)}`) : v.pezzi ? `${v.pezzi} pz` : peso(v.compra);
   function spesa() {
     const sp = L.spesa(S), da = sp.voci.filter(v => !v.casa), casa = sp.voci.filter(v => v.casa), presi = da.filter(v => S.presi[v.id]).length + S.extra.filter(x => x.ok).length, tot = da.length + S.extra.length;
@@ -140,9 +144,10 @@
     const capo = (t, n, a, b) => `<h2>${tes(t)}${n}${b ? `<small>${a}/${b}</small>` : ''}</h2>`;
     return `<header class="titolo"><h1>Spesa</h1><button class="chip" data-a="mandalista">${ico('export:b')}Manda</button></header>
       <section class="carrello">${anello(tot ? presi / tot : 0, `<b>${presi}</b><small>di ${tot}</small>`)}<div><small>${S.negozio === 'altro' ? 'Totale stimato' : 'Al ' + esc(L.negozio(S).nome) + ', circa'}</small><b>${euro(sp.totale)}</b><span>${sp.totale > S.budget ? euro(sp.totale - S.budget) + ' oltre il budget' : 'Dentro i ' + S.budget + ' €'}</span></div></section>
+      ${insieme()}
       <p class="guida">Tocca un prezzo per correggerlo: ${'~'} vuol dire stimato. Tocca ${ico('house-line:b')} se ce l'avete già.</p>
       ${D.reparti.map((n, k) => { const l = da.filter(v => v.rep === k); return l.length ? `<section class="reparto" data-c="${k}">${capo(REPARTI[k], n, l.filter(v => S.presi[v.id]).length, l.length)}<ul>${l.map(riga).join('')}</ul></section>` : ''; }).join('')}
-      <section class="reparto" data-c="extra">${capo(['plus-square', 'verde'], 'Aggiunte da voi')}<ul>${S.extra.map((x, i) => `<li data-c="x${i}" class="${x.ok ? 'preso' : ''}"><button class="spunta" role="checkbox" aria-checked="${!!x.ok}" data-a="extraok" data-v="${i}"><i>${ico('check:b')}</i><span><b>${esc(x.t)}</b></span></button><button class="incasa" data-a="extravia" data-v="${i}" aria-label="Togli ${esc(x.t)}">${ico('x:b')}</button></li>`).join('')}
+      <section class="reparto" data-c="extra">${capo(['plus-square', 'verde'], 'Aggiunte da voi')}<ul>${S.extra.map((x, i) => `<li data-c="x${x.id}" class="${x.ok ? 'preso' : ''}"><button class="spunta" role="checkbox" aria-checked="${!!x.ok}" data-a="extraok" data-v="${i}"><i>${ico('check:b')}</i><span><b>${esc(x.t)}</b></span></button><button class="incasa" data-a="extravia" data-v="${i}" aria-label="Togli ${esc(x.t)}">${ico('x:b')}</button></li>`).join('')}
       <li data-c="aggiungi"><form id="aggiungi"><input id="nuova" data-i="nuova" value="${esc(U.nuova)}" enterkeyhint="done" placeholder="Caffè, detersivo…" aria-label="Aggiungi alla lista" maxlength="60" autocomplete="off"><button class="tondo pieno" aria-label="Aggiungi">${ico('plus:b')}</button></form></li></ul></section>
       ${casa.length ? `<section class="reparto">${capo(['house-line', 'blu'], "Ce l'avete già")}<div class="chips">${casa.map(v => chip('casa', v.id, v.nome + ico('x:b'), true, `aria-label="Rimetti ${v.nome} in lista"`)).join('')}</div></section>` : ''}
       ${sp.base.length ? `<section class="reparto">${capo(['jar-label', 'giallo'], 'Controllate in dispensa')}<p>${sp.base.map(b => b.nome.toLowerCase()).join(', ').replace(/^./, c => c.toUpperCase())}. Non sono nel conto.</p></section>` : ''}`;
@@ -153,10 +158,12 @@
   const blocco = (t, n, c) => `<section class="blocco"><h2>${tes(t)}${n}</h2>${c}</section>`;
   const noi = () => `<header class="titolo"><h1>Noi due</h1></header>
     ${S.persone.map((p, k) => `<details class="scheda" data-k="${k}" ${U['p' + k] ? 'open' : ''}><summary>${iniz(p, k)}<span><b>${esc(p.nome)}</b><small>${[{ tutto: 'mangia di tutto', pescetariano: 'pesce, no carne', vegetariano: 'dieta vegetariana', vegano: 'dieta vegana' }[p.dieta], ...p.no.map(a => 'no ' + D.allergeni[a].toLowerCase()), ...p.odia.map(o => 'no ' + ING[o].nome.toLowerCase()), p.pref.length && `${p.pref.length} ${p.pref.length > 1 ? 'piatti preferiti' : 'piatto preferito'}`].filter(Boolean).join(', ')}</small></span>${ico('caret-right:b')}</summary>${persona(p, k)}</details>`).join('')}
+    ${I.possibile ? blocco(['device-mobile', 'viola'], "L'altro telefono", I.codice
+      ? `${insieme()}<p>${COME[I.come][1]}</p><div class="due"><button class="chip" data-a="invito">${ico('export:b')}Manda l'invito</button><button class="chip" data-a="scollega">${ico('x:b')}Scollega</button></div>`
+      : `<p>Collegate i telefoni e menù, spesa e preferenze restano uguali da soli: se uno spunta il latte, l'altro lo vede subito.</p><div class="due"><button class="chip pieno" data-a="collega">${ico('device-mobile:d')}Collega i telefoni</button><button class="chip" data-a="incolla">${ico('clipboard-text:b')}Ho un invito</button></div>`) : ''}
     ${blocco(['storefront', 'arancio'], 'Supermercato', negozi())}${blocco(['wallet', 'verde'], 'Budget', budget())}${blocco(['cooking-pot', 'blu'], 'Pasti', pasti())}
     ${blocco(['calendar-heart', 'rosso'], 'Stile', stili() + '<p>Vale dal prossimo “Rimescola”.</p>')}
-    ${blocco(['device-mobile', 'viola'], "L'altro telefono", `<p>Manda menù, spesa e preferenze con un messaggio. Chi lo riceve lo copia, apre Mangiam e tocca “Incolla”. I due telefoni non si aggiornano da soli: dopo un cambiamento va rimandata.</p><div class="due"><button class="chip pieno" data-a="manda">${ico('export:b')}Manda la settimana</button><button class="chip" data-a="incolla">${ico('clipboard-text:b')}Incolla</button></div>`)}
-    ${T.daInstallare ? blocco(['house-line', 'cielo'], 'Schermata Home', `<p>Dalla schermata Home si apre a tutto schermo e funziona anche senza rete. Quello che avete scelto qui non passa da solo: prima di spostarvi tocca “Manda la settimana”, poi incollala nell'app.</p><div class="due"><button class="chip" data-a="installa">${ico('plus-square:b')}Come si fa</button></div>`) : ''}
+    ${T.daInstallare ? blocco(['house-line', 'cielo'], 'Schermata Home', `<p>Dalla schermata Home si apre a tutto schermo e funziona anche senza rete. Quello che avete scelto qui non passa da solo: prima di spostarti tocca “Collega i telefoni” e copia l'invito, poi nell'app tocca “Ho un invito”.</p><div class="due"><button class="chip" data-a="installa">${ico('plus-square:b')}Come si fa</button></div>`) : ''}
     <section class="coda"><button class="testuale" data-a="inizio">Rivedi il primo avvio</button><p>Allergeni ricavati dagli ingredienti delle ricette. Arachidi, sesamo, lupini e molluschi non sono in nessuna ricetta. Controllate sempre l'etichetta di quello che comprate.</p>${Object.values(FOTO).some(f => f.a) ? `<details><summary>Autori delle foto</summary><p>${[...new Set(Object.values(FOTO).map(f => f.a))].filter(Boolean).map(esc).join(', ')}.</p></details>` : ''}</section>`;
 
   /* ---------- Ricetta ---------- */
@@ -188,8 +195,11 @@
     if (f.t === 'quando') return `<h2>Quando?</h2><p>${RIC[f.r].nome} prende il posto del piatto previsto.</p><div class="posti">${S.slot.map((s, i) => { const q = L.ricettaDi(S, i); return s.spento ? '' : `<button data-a="usa" data-v="${i}:${f.r}">${q && L.attivo(s) ? foto(q) : tes(['house-line', 'blu'])}<span><b>${maiusc(nomePasto(i))}</b><small>${L.attivo(s) ? q?.nome || 'Vuoto' : 'Fuori casa'}</small></span></button>`; }).join('')}</div>`;
     if (f.t === 'prezzo') return foglioPrezzo(f);
     if (f.t === 'installa') return `<h2>Sulla schermata Home</h2><ol class="passaggi"><li><span>Tocca <b>Condividi</b> ${ico('export:b')} in Safari. Se non lo vedi, è dentro il menu della pagina, accanto all'indirizzo.</span></li><li><span>Scorri e scegli <b>Aggiungi alla schermata Home</b> ${ico('plus-square:b')}</span></li><li><span>Lascia attivo <b>Apri come app web</b> e tocca <b>Aggiungi</b>.</span></li><li><span>D'ora in poi aprila dalla sua icona: le scelte fatte qui in Safari restano qui.</span></li></ol><button class="primo" data-a="chiudi">Ho capito</button>`;
-    if (f.t === 'incolla') return `<h2>Incolla la settimana</h2><p>${f.male ? '<span class="male">Qui non trovo una settimana di Mangiam.</span> ' : ''}Copia tutto il messaggio che hai ricevuto e incollalo qui sotto.</p><textarea id="ricevuta" data-i="ricevuta" rows="3" aria-label="Messaggio ricevuto" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(f.testo || '')}</textarea><button class="testuale" data-a="chiudi">Annulla</button>`;
-    if (f.t === 'arrivata') return `<h2>È arrivata una settimana</h2>${T.daInstallare ? `<p>Se avete già Mangiam sulla schermata Home, copiala, apri l'app e in “Noi due” tocca “Incolla”.</p><button class="primo" data-a="ricopia">Copia la settimana</button><button class="testuale" data-a="accetta">Usala qui nel browser</button>` : `<p>Prende il posto di menù, spesa e preferenze su questo telefono.</p><button class="primo" data-a="accetta">Usa questa</button><button class="testuale" data-a="chiudi">Annulla</button>`}`;
+    if (f.t === 'incolla') return `<h2>Incolla l'invito</h2><p>${f.male ? '<span class="male">Qui non trovo un invito di Mangiam.</span> ' : ''}Copia tutto il messaggio che hai ricevuto e incollalo qui sotto.</p><textarea id="ricevuta" data-i="ricevuta" rows="3" aria-label="Messaggio ricevuto" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(f.testo || '')}</textarea><button class="testuale" data-a="chiudi">Annulla</button>`;
+    if (f.t === 'invito') return `<h2>Invita l'altro telefono</h2><ol class="passaggi"><li><span>Manda l'invito con un messaggio.</span></li><li><span>Sull'altro telefono copia il messaggio, apri Mangiam e in “Noi due” tocca <b>Ho un invito</b>.</span></li></ol><p>Chi ha l'invito vede e cambia la vostra lista: mandalo solo all'altro telefono.</p><button class="primo" data-a="mandainvito">${ico('export:b')}Manda l'invito</button><button class="testuale" data-a="chiudi">Dopo</button>`;
+    if (f.t === 'scollega') return `<h2>Scollegare questo telefono?</h2><p>Menù e spesa restano qui, ma non si aggiornano più con l'altro telefono. Con l'invito si può ricollegare.</p><button class="primo" data-a="scollegato">Scollega</button><button class="testuale" data-a="chiudi">Annulla</button>`;
+    if (f.t === 'arrivata') { const [titolo, cosa, copia] = f.entra ? ['È arrivato un invito', "Menù, spesa e preferenze diventano quelli dell'altro telefono e da qui in poi restano uguali.", "Copia l'invito"] : ['È arrivata una settimana', I.codice ? 'Prende il posto di menù, spesa e preferenze su tutti e due i telefoni.' : 'Prende il posto di menù, spesa e preferenze su questo telefono.', 'Copia la settimana'];
+      return `<h2>${titolo}</h2>${T.daInstallare ? `<p>Se avete già Mangiam sulla schermata Home, copialo, apri l'app e in “Noi due” tocca “Ho un invito”.</p><button class="primo" data-a="ricopia">${copia}</button><button class="testuale" data-a="accetta">Usa Mangiam qui nel browser</button>` : `<p>${cosa}</p><button class="primo" data-a="accetta">${f.entra ? 'Collega' : 'Usa questa'}</button><button class="testuale" data-a="chiudi">Annulla</button>`}`; }
     const i = f.i, s = S.slot[i], ora = L.spesa(S).totale;
     return `<h2>${maiusc(nomePasto(i))}</h2><div class="cuori">${S.persone.map((p, k) => `<button data-a="chi" data-v="${i}:${k}" aria-pressed="${!!s.chi[k]}">${iniz(p, k)}<span>${esc(p.nome)}</span>${ico(s.chi[k] ? 'check-circle:f' : 'plus:b')}</button>`).join('')}</div>
       ${L.attivo(s) ? `${s.r || s.da != null ? inter('fissa', 'Tieni questo piatto', 'Resta al suo posto quando rimescoli', s.fisso) : ''}
@@ -260,12 +270,19 @@
   const correggi = (id, eur) => muta(eur ? 'Prezzo aggiornato' : 'Tornato al prezzo di partenza', () => { const l = S.prezzi[S.negozio] ||= {}; if (eur) l[id] = { eur, conf: L.prezzo(S, id).conf, data: L.oggi() }; else delete l[id]; U.foglio = null; });
 
   /* ---------- Da un telefono all'altro ---------- */
-  // cerca una settimana in un testo (il collegamento, o tutto il messaggio) e chiede conferma
+  // cerca un invito, o una settimana mandata con le versioni di prima, in un testo e chiede conferma
   async function ricevi(testo) {
+    const c = I.possibile && I.codiceIn(testo);
+    if (c) {
+      if (c === I.codice) { U.foglio = null; disegna(); avviso('Questo telefono è già collegato'); return true; }
+      avviso("Cerco l'altro telefono…"); const x = await I.invito(c); mostra($('#avviso'), false);
+      if (x.s) apriFoglio({ t: 'arrivata', s: x.s, entra: x.entra, testo }); else { U.foglio = null; disegna(); avviso(x === 'rete' ? 'Per collegare i telefoni serve la rete. Riprova tra poco.' : 'Questo invito non vale più. Fattene mandare uno nuovo.'); }
+      return true;
+    }
     const s = L.ripulito(await T.leggi(testo)); if (!s || !s.pronto) return false;
     apriFoglio({ t: 'arrivata', s, testo }); return true;
   }
-  const dalLink = async () => { const h = location.hash; if (!h.startsWith('#s=')) return false; history.replaceState(null, '', location.pathname); if (!await ricevi(h)) avviso('Il collegamento è incompleto. Fattelo rimandare.'); return true; };
+  const dalLink = async () => { const h = location.hash; if (!/^#(s|casa)=/.test(h)) return false; history.replaceState(null, '', location.pathname); if (!await ricevi(h)) avviso('Il collegamento è incompleto. Fattelo rimandare.'); return true; };
   const muta = (t, fn) => { const p = JSON.stringify(S); fn(); salva(); prima = p; disegna(); if (t) avviso(t, true); };
   const cambiaPersona = (v, campo) => { const [k, x] = v.split(':'), l = S.persone[k][campo], n = l.indexOf(x); n < 0 ? l.push(x) : l.splice(n, 1); };
   const vai = t => { T.sveglio(false); U.scroll[U.tab] = $('#schermo').scrollTop; U.tab = t; U.rivedi = false; U.ric = U.foglio = null; if (t !== 'ricette') U.scegli = null; disegna(true); $('#schermo').scrollTop = U.scroll[t] || 0; try { history.replaceState(null, '', '#' + t); } catch { } };
@@ -329,10 +346,15 @@
       const t = D.reparti.map((n, k) => [n, da.filter(v => v.rep === k)]).filter(x => x[1].length).map(([n, l]) => `${n}\n${l.map(v => `- ${v.nome}: ${comprare(v)}`).join('\n')}`).concat(S.extra.some(x => !x.ok) ? ['Aggiunte da noi\n' + S.extra.filter(x => !x.ok).map(x => '- ' + x.t).join('\n')] : []).join('\n\n');
       dopoInvio(await T.manda(t), 'Lista copiata: incollala in un messaggio o nelle Note');
     },
-    manda: async () => dopoInvio(await T.manda('La nostra settimana su Mangiam. Copia questo messaggio, apri l\'app e tocca “Incolla” in “Noi due”.\n' + await T.collegamento(S)), 'Settimana copiata: incollala in un messaggio'),
+    collega: async () => { avviso('Preparo il collegamento…'); const ok = await I.crea(); mostra($('#avviso'), false); ok ? apriFoglio({ t: 'invito' }) : avviso('Per collegare i telefoni serve la rete. Riprova tra poco.'); },
+    invito: () => apriFoglio({ t: 'invito' }), scollega: () => apriFoglio({ t: 'scollega' }),
+    mandainvito: async () => { const e = await T.manda('Collega Mangiam al mio telefono. Copia questo messaggio, apri l\'app e tocca “Ho un invito” in “Noi due”.\n' + I.link()); if (e !== 'annullato' && e !== 'no') A.chiudi(); dopoInvio(e, 'Invito copiato: incollalo in un messaggio'); },
+    scollegato: () => { I.scollega(); A.chiudi(); avviso('Telefono scollegato'); },
     incolla: async () => { const t = await T.appunti(); if (!t || !await ricevi(t)) apriFoglio({ t: 'incolla' }); },
     ricopia: async () => dopoInvio(await T.copia(U.foglio.testo), 'Copiata. Ora apri Mangiam dalla schermata Home'),
-    accetta: () => { const s = U.foglio.s; muta('', () => { S = s; U.foglio = U.ric = U.scegli = null; }); vai('settimana'); avviso('Settimana ricevuta', true); },
+    accetta: () => { const { s, entra } = U.foglio;
+      if (entra) { S = s; prima = null; U.foglio = U.ric = U.scegli = U.mazzo = null; scriviStato(); entra(); vai('settimana'); avviso('Telefoni collegati'); return; }
+      muta('', () => { S = s; U.foglio = U.ric = U.scegli = null; }); vai('settimana'); avviso('Settimana ricevuta', true); },
     aggiorna: () => T.aggiorna(),
     annulla: () => { if (prima) { S = JSON.parse(prima); salva(); disegna(); } mostra($('#avviso'), false); }
   };
@@ -358,7 +380,7 @@
   document.addEventListener('pointerdown', e => { const c = e.target.closest('#attuale'); if (c && !tira) { tira = { c, x: e.clientX, d: 0 }; c.setPointerCapture(e.pointerId); c.classList.add('presa'); } });
   document.addEventListener('pointermove', e => { if (!tira) return; const d = tira.d = e.clientX - tira.x, s = tira.c.style; s.setProperty('--x', d + 'px'); s.setProperty('--giro', d / 18 + 'deg'); s.setProperty('--si', Math.max(0, Math.min(1, d / 90))); s.setProperty('--no', Math.max(0, Math.min(1, -d / 90))); });
   for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { if (!tira) return; const { c, d } = tira; tira = null; c.classList.remove('presa', 'torna'); if (t === 'pointerup' && Math.abs(d) > 90) decidi(d > 0); else for (const v of ['--x', '--giro', '--si', '--no']) c.style.removeProperty(v); });
-  document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'correggi') { const eur = euroScritti(U.foglio.testo); if (eur) correggi(U.foglio.id, eur); return; } const t = U.nuova.trim(); if (t) { S.extra.push({ t, ok: false }); salva(); U.nuova = ''; disegna(); $('#nuova').focus({ preventScroll: true }); } });
+  document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'correggi') { const eur = euroScritti(U.foglio.testo); if (eur) correggi(U.foglio.id, eur); return; } const t = U.nuova.trim(); if (t) { S.extra.push({ id: L.sigla(), t, ok: false }); salva(); U.nuova = ''; disegna(); $('#nuova').focus({ preventScroll: true }); } });
   document.addEventListener('toggle', e => { if (e.target.dataset?.k) U['p' + e.target.dataset.k] = e.target.open; }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') U.foglio ? A.chiudi() : U.mazzo ? A.chiudimazzo() : U.ric && A.chiudiric(); if (U.mazzo && e.key === 'ArrowRight') A.si(); if (U.mazzo && e.key === 'ArrowLeft') A.nope(); });
   function segui() { // evidenzia il giorno che si sta guardando
@@ -377,5 +399,18 @@
 
   const h = location.hash.slice(1); if (S.pronto && ['ricette', 'spesa', 'noi'].includes(h)) U.tab = h;
   disegna(true); dalLink();
+  // novità dall'altro telefono: aspettano se qui si sta scrivendo un nome o trascinando qualcosa
+  let tiene = false, daDisegnare = 0;
+  for (const [t, v] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) document.addEventListener(t, () => { tiene = v; }, true);
+  const ridisegna = () => { clearTimeout(daDisegnare); if (tiene || document.activeElement?.matches('[data-i=nome]')) daDisegnare = setTimeout(ridisegna, 300); else disegna(); };
+  I.avvia({
+    leggi: () => S,
+    cambia: (s, nuove, perso) => {
+      if (prima) { const p = I.stato(I.con(I.voci(JSON.parse(prima)), nuove)); if (p) prima = JSON.stringify(p); } // “Annulla” toglie solo quello che si è fatto qui
+      S = s; scriviStato(); ridisegna();
+      if (perso) avviso("Il menù era già cambiato sull'altro telefono: ho tenuto quello.");
+    },
+    segnala: ridisegna
+  });
   T.avvia(() => avviso("C'è una versione nuova", ['aggiorna', 'Aggiorna']));
 }

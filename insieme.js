@@ -1,0 +1,133 @@
+/* Tiene uguali i telefoni collegati, passando da Firebase Realtime Database: solo fetch ed EventSource, nessuna libreria.
+   I dati stanno in case/{codice}. Il codice è casuale (128 bit), nasce sul telefono, viaggia solo nell'invito e non è nel
+   codice pubblico: chi non lo ha non può né leggere né scrivere, e le regole (regole-database.json) non lasciano elencare le case.
+
+   Lo stato diventa un elenco di voci { percorso: testo JSON }, così due persone che toccano cose diverse non si cancellano
+   a vicenda. Le modifiche da mandare non stanno in una coda: sono la differenza tra il telefono e l'ultima copia nota del
+   server, quindi valgono anche dopo ore senza rete o a app chiusa. La settimana è una voce sola: se è cambiata da
+   entrambe le parti resta quella già arrivata al server. */
+window.Insieme = (() => {
+  const L = window.Logica, DB = window.DATABASE ?? 'https://mangiam-4b312-default-rtdb.europe-west1.firebasedatabase.app', CHIAVE = 'mangiam-insieme', CODICE = /#casa=([\w-]{22})(?![\w-])/;
+  const CAMPI = ['nome', 'dieta', 'no', 'odia', 'app', 'pref'], SEMPLICI = ['negozio', 'budget', 'stili'], testo = JSON.stringify;
+
+  /* ---------- Stato <-> voci ---------- */
+  function voci(S) {
+    const v = { settimana: testo({ inizio: S.inizio, slot: S.slot, pranzi: S.pranzi, avanzi: S.avanzi }) };
+    for (const k of SEMPLICI) v[k] = testo(S[k]);
+    S.persone.forEach((p, k) => { for (const c of CAMPI) v[`persone/p${k}/${c}`] = testo(p[c]); });
+    for (const n of ['presi', 'casa']) for (const id in S[n]) if (S[n][id]) v[`${n}/${id}`] = 'true';
+    for (const { id, t, ok } of S.extra) v['extra/' + id] = testo({ t, ok: !!ok });
+    for (const n in S.prezzi) for (const id in S.prezzi[n]) v[`prezzi/${n}/${id}`] = testo(S.prezzi[n][id]);
+    return v;
+  }
+  // null se i dati non sono leggibili, per esempio scritti da una versione più nuova dell'app
+  function stato(v) {
+    try {
+      const S = { ...L.nuovo(), pronto: true, ...JSON.parse(v.settimana) };
+      for (const p of Object.keys(v).sort()) {
+        const [a, b, c] = p.split('/'), x = p === 'settimana' ? null : JSON.parse(v[p]);
+        if (SEMPLICI.includes(a)) S[a] = x;
+        else if (a === 'persone' && CAMPI.includes(c)) S.persone[b.slice(1)][c] = x;
+        else if (a === 'presi' || a === 'casa') S[a][b] = true;
+        else if (a === 'extra') S.extra.push({ ...x, id: b });
+        else if (a === 'prezzi') (S.prezzi[b] ||= {})[c] = x;
+      }
+      return L.ripulito(S);
+    } catch { return null; }
+  }
+  const foglie = (x, p = '', v = {}) => { if (typeof x === 'string') v[p] = x; else for (const k in x || {}) foglie(x[k], p ? p + '/' + k : k, v); return v; };
+  const differenza = (da, a) => { const d = {}; for (const k in a) if (a[k] !== da[k]) d[k] = a[k]; for (const k in da) if (!(k in a)) d[k] = null; return d; };
+  const con = (v, d) => { const n = { ...v }; for (const k in d) if (d[k] == null) delete n[k]; else n[k] = d[k]; return n; };
+
+  /* ---------- Collegamento ---------- */
+  let codice = null, server = {}, volo = null, eco = null; // server: ultima copia nota; volo: modifiche partite e non ancora confermate
+  let app = null, come = 'fuori', flusso = null, pronto = false, sentito = 0, attesa = 0, orologio = 0, partenza = 0;
+  try { const x = JSON.parse(localStorage.getItem(CHIAVE)); if (x?.codice) { codice = x.codice; server = x.server || {}; } } catch { }
+  const ricorda = () => { try { codice ? localStorage.setItem(CHIAVE, testo({ codice, server })) : localStorage.removeItem(CHIAVE); } catch { } };
+  const via = c => `${DB}/case/${c}.json`;
+  // un POST che vale come PATCH: così il browser non manda una richiesta di permesso prima di ogni modifica
+  const scrivi = (c, d) => fetch(via(c) + '?x-http-method-override=PATCH&print=silent', { method: 'POST', body: testo(d), keepalive: true, signal: AbortSignal.timeout(15000) });
+  const dire = s => { if (s !== come) { come = s; app?.segnala(s); } };
+  // quello che il server ha, o avrà appena arriva il volo, letto con le regole di questa versione dell'app
+  const previsto = () => { const s = stato(con(server, volo)); return s && voci(s); };
+
+  /* Cambia la copia del server e porta le novità nell'app, tenendo sopra le modifiche fatte qui e non ancora partite. */
+  function aggiorna(cambia) {
+    const prima = previsto() || {}, mie = differenza(prima, voci(app.leggi()));
+    cambia(); ricorda();
+    const dopo = previsto();
+    if (!dopo) { if (Object.keys(server).length) { pronto = false; dire('vecchia'); } return; } // casa vuota: si rimanda tutto
+    const nuove = differenza(prima, dopo); let perso = false;
+    if ('settimana' in mie && 'settimana' in nuove && mie.settimana !== dopo.settimana) {
+      perso = true; delete mie.settimana;
+      for (const k in mie) if (k.startsWith('presi/') && mie[k] == null) delete mie[k]; // azzerate insieme al menù che non vale più
+    }
+    if (!Object.keys(nuove).length) return;
+    const s = stato(con(dopo, mie)); if (s) app.cambia(s, nuove, perso);
+  }
+
+  async function invia() {
+    clearTimeout(partenza); partenza = 0;
+    if (!codice || !pronto || volo) return;
+    const d = differenza(previsto() || {}, voci(app.leggi())); if (!Object.keys(d).length) return;
+    const c = codice; volo = d; eco = new Set(); let esito = 0;
+    try { esito = (await scrivi(c, d)).status; } catch { }
+    if (c !== codice) return;
+    const bene = esito >= 200 && esito < 300;
+    // se l'eco è già tornata dal flusso, la copia del server è giusta (può contenere anche una modifica successiva dell'altro)
+    if (bene) aggiorna(() => { const v = Object.fromEntries(Object.entries(volo).filter(([k]) => !eco.has(k))); server = con(server, v); volo = null; });
+    else { volo = null; dire('fuori'); }
+    if (bene) invia(); else riprova();
+  }
+  const salvato = () => { if (codice && pronto && !partenza) partenza = setTimeout(invia, 120); };
+
+  function chiudi() { flusso?.close(); flusso = null; pronto = false; clearTimeout(attesa); }
+  let pausa = 2000;
+  const riprova = () => { chiudi(); if (codice && !document.hidden) { attesa = setTimeout(apri, pausa); pausa = Math.min(pausa * 2, 60000); } };
+  function apri() {
+    chiudi(); if (!codice || document.hidden) return;
+    const f = flusso = new EventSource(via(codice)); sentito = Date.now();
+    const arrivo = parti => e => {
+      if (f !== flusso) return; sentito = Date.now();
+      const { path, data } = JSON.parse(e.data), base = path.replace(/^\//, ''), pezzi = parti ? Object.entries(data).map(([k, x]) => [base ? base + '/' + k : k, x]) : [[base, data]];
+      aggiorna(() => {
+        for (const [p, x] of pezzi) {
+          for (const k in server) if (!p || k === p || k.startsWith(p + '/')) delete server[k];
+          const v = foglie(x, p); Object.assign(server, v);
+          for (const k in volo) if (p && (k === p || k.startsWith(p + '/')) && (v[k] ?? null) === volo[k]) eco.add(k);
+        }
+      });
+      if (come === 'vecchia' && !previsto() && Object.keys(server).length) return;
+      pronto = true; pausa = 2000; dire('diretta'); invia();
+    };
+    f.addEventListener('put', arrivo(false)); f.addEventListener('patch', arrivo(true));
+    f.addEventListener('keep-alive', () => { sentito = Date.now(); });
+    for (const t of ['cancel', 'auth_revoked', 'error']) f.addEventListener(t, () => { if (f === flusso) { dire('fuori'); riprova(); } });
+  }
+
+  function avvia(a) {
+    app = a; if (!DB) return;
+    apri();
+    // l'iPhone chiude la connessione senza avvisare quando si esce dall'app: al ritorno si riapre
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { invia(); chiudi(); } else { pausa = 2000; apri(); } });
+    addEventListener('online', () => { pausa = 2000; apri(); }); addEventListener('offline', () => { if (codice) { dire('fuori'); chiudi(); } });
+    orologio = setInterval(() => { if (flusso && Date.now() - sentito > 50000) apri(); }, 15000); // il server si fa sentire ogni 30 secondi
+  }
+
+  /* ---------- Invito ---------- */
+  const entra = (c, v) => { chiudi(); codice = c; server = v; volo = null; come = 'fuori'; ricorda(); pausa = 2000; apri(); };
+  async function crea() {
+    const c = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', ''), v = voci(app.leggi());
+    try { if (!(await scrivi(c, v)).ok) return false; } catch { return false; }
+    entra(c, v); return true;
+  }
+  // { s, entra } se la casa esiste, 'vuota' se non c'è più, 'rete' se non si riesce a leggere
+  async function invito(c) {
+    let x; try { const r = await fetch(via(c), { signal: AbortSignal.timeout(15000) }); if (!r.ok) return 'rete'; x = foglie(await r.json()); } catch { return 'rete'; }
+    const s = stato(x); return s ? { s, entra: () => entra(c, x) } : 'vuota';
+  }
+  return {
+    possibile: !!DB, avvia, salvato, crea, invito, voci, stato, con, scollega: () => { chiudi(); codice = null; server = {}; volo = null; ricorda(); },
+    codiceIn: t => CODICE.exec(t)?.[1], get codice() { return codice; }, get come() { return come; }, link: () => location.origin + location.pathname + '#casa=' + codice
+  };
+})();
