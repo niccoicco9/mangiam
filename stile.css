@@ -20,8 +20,9 @@ small,em{font-size:14px;font-style:normal;color:var(--tenue)}
 i{font-style:normal}
 button,input,select{font:inherit;color:inherit}
 button,nav,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-button{background:none;border:0;padding:0;text-align:inherit;cursor:pointer;transition:scale .15s}
-button:active{scale:.97}
+button{background:none;border:0;padding:0;text-align:inherit;cursor:pointer}
+button,.piattone,.avanzo{transition:scale .18s ease-out}
+.premuto{scale:.97}.piattone.premuto,.avanzo.premuto,.eroe.premuto{scale:.98}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid var(--segno);outline-offset:2px}
 main:focus,section:focus{outline:0}
@@ -170,7 +171,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .niente{grid-column:1/-1;color:var(--tenue);padding:30px 6px}
 
 /* piatti da scorrere */
-#mazzo{position:absolute;inset:0;z-index:5;background:var(--bosco);color:#fff;display:flex;flex-direction:column;gap:18px;padding:12px 16px max(20px,env(safe-area-inset-bottom,0px));overflow:hidden;animation:sale .28s ease-out}
+#mazzo{position:absolute;inset:0;z-index:5;background:var(--bosco);color:#fff;display:flex;flex-direction:column;gap:18px;padding:12px 16px max(20px,env(safe-area-inset-bottom,0px));overflow:hidden}
 #mazzo header{display:flex;align-items:center;gap:10px}#mazzo .tondo,#mazzo .seg{background:#ffffff1f}#mazzo .seg{flex:1}#mazzo .seg [aria-pressed=true]{background:var(--lime);color:var(--su-lime)}
 .quanti{display:flex;align-items:center;gap:5px;font-weight:700;min-width:44px;justify-content:flex-end}.quanti .ico{color:#ff8b6b}
 .pila{flex:1;position:relative;min-height:0}
@@ -211,9 +212,9 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .coda{padding:8px 24px;text-align:center;color:var(--tenue);font-size:14px;display:grid;gap:8px}.coda summary{min-height:44px;line-height:44px;font-weight:600;cursor:pointer}
 
 /* ricetta */
-#ricetta{position:absolute;inset:0;z-index:4;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;animation:sale .28s ease-out;scrollbar-width:none}
-@keyframes sale{from{transform:translateY(48px);opacity:0}}@keyframes scende{to{transform:translateY(48px);opacity:0}}@keyframes appare{from{opacity:0}}@keyframes sparisce{to{opacity:0}}
-#ricetta.esce,#mazzo.esce,#foglio.esce,#avviso.esce{animation:scende .2s ease-in forwards;pointer-events:none}#velo.esce{animation:sparisce .2s forwards;pointer-events:none}
+#ricetta{position:absolute;inset:0;z-index:4;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-shadow:0 0 40px #04140c40}
+@keyframes sale{from{transform:translateY(48px);opacity:0}}@keyframes scende{to{transform:translateY(48px);opacity:0}}
+#avviso.esce{animation:scende .2s ease-in forwards;pointer-events:none}
 .copertina{height:min(50vh,430px);position:relative}.copertina .tondo{position:absolute;top:14px;left:14px;background:#ffffffeb;color:#10231a;box-shadow:0 4px 14px #06180f33}
 .corpo{position:relative;margin-top:-36px;border-radius:36px 36px 0 0;background:var(--bg);padding:26px 16px 0;display:grid;gap:16px}
 .corpo h1{font-size:clamp(31px,9vw,38px);padding:0 4px}
@@ -230,9 +231,10 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .macro .p,.valori i.p{stroke:#2f9e68!important;background:#2f9e68}.macro .c,.valori i.c{stroke:#f0b323!important;background:#f0b323}.macro .f,.valori i.f{stroke:#f4623c!important;background:#f4623c}
 .valori ul{flex:1;display:grid;gap:11px}.valori li{display:flex;align-items:center;gap:9px}.valori li span{flex:1}.valori li i{width:13px;height:13px;border-radius:5px}
 
-#velo{position:absolute;inset:0;background:#04140ca8;z-index:6;animation:appare .2s}
-#foglio{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:36px 36px 0 0;z-index:7;padding:30px 18px max(18px,env(safe-area-inset-bottom,0px));display:grid;gap:14px;animation:sale .26s ease-out;scrollbar-width:none}
-#foglio::before{content:"";position:absolute;top:11px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:light-dark(#c3cec6,#405148)}
+#velo{position:absolute;inset:0;background:#04140ca8;z-index:6;touch-action:none}
+#foglio{position:absolute;left:0;right:0;bottom:0;max-height:90%;background:var(--bg);border-radius:36px 36px 0 0;z-index:7;display:flex;flex-direction:column;box-shadow:0 60px 0 var(--bg)}
+.maniglia{flex:none;height:30px;display:grid;place-items:center;touch-action:none;cursor:grab}.maniglia::before{content:"";width:42px;height:5px;border-radius:3px;background:light-dark(#c3cec6,#405148)}
+#dentro{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 18px max(18px,env(safe-area-inset-bottom,0px));display:grid;align-content:start;gap:14px;scrollbar-width:none}
 #foglio h2{font-size:29px}#foglio h3{font-size:19px;margin-top:2px}#foglio .inter{background:var(--carta);border-radius:24px;padding:14px 16px;box-shadow:var(--ombra)}
 .contes{display:flex;align-items:center;gap:12px}
 .alt,.posti{display:grid;gap:8px}.alt button,.posti button{display:flex;align-items:center;gap:13px;width:100%;padding:8px 14px 8px 8px;background:var(--carta);border-radius:24px;box-shadow:var(--ombra);min-height:72px}.alt .foto,.posti .foto{width:70px;height:70px;border-radius:18px;flex:none}.posti .foto,.posti .tes{width:56px;height:56px}

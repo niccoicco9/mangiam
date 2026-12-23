@@ -273,10 +273,71 @@
     }
   }
   const scrivi = (el, html) => { const t = document.createElement('template'); t.innerHTML = html; allinea(el, t.content); };
-  function mostra(el, si, html) { // pannelli e avviso: entrano ed escono con la loro animazione
+  function mostra(el, si, html) { // l'avviso in basso: entra ed esce con la sua animazione
     if (si) { clearTimeout(el.esce); el.esce = 0; el.classList.remove('esce'); el.hidden = false; if (html != null) scrivi(el, html); }
     else if (!el.hidden && !el.esce) { el.classList.add('esce'); el.esce = setTimeout(() => { el.esce = 0; el.hidden = true; el.classList.remove('esce'); el.textContent = ''; }, 200); }
   }
+
+  /* ---------- Pannelli ---------- */
+  /* Ricetta, piatti da scorrere e fogli dal basso si muovono tutti così: `q` è quanto sono chiusi, da 0 (aperti) a 1.
+     La stessa misura segue il dito, quindi un pannello si può afferrare anche mentre si sta muovendo. */
+  const CURVA = 'cubic-bezier(.32,.72,0,1)', fermi = matchMedia('(prefers-reduced-motion:reduce)');
+  const PANNELLI = { ricetta: { asse: 'X', ms: 440 }, mazzo: { asse: 'Y', ms: 460 }, foglio: { asse: 'Y', ms: 420, dentro: '#dentro' } };
+  let fretta = 0, presa = null; // fretta: durata della prossima chiusura, quando la decide la velocità del dito
+  function posa(n, q, ms = 0) {
+    const sposta = (el, prop, v) => { el.style.transition = ms && !fermi.matches ? `${prop} ${ms}ms ${CURVA}` : 'none'; el.style[prop] = v; };
+    sposta($('#' + n), 'transform', `translate${PANNELLI[n].asse}(${q * 100}%)`);
+    if (n === 'foglio') sposta($('#velo'), 'opacity', Math.min(1, 1 - q));
+    if (n === 'ricetta') sposta($('#app'), 'transform', `translateX(${(q - 1) * 28}%)`); // la pagina sotto si scosta, come in un'app
+  }
+  function pannello(n, si, html) {
+    const el = $('#' + n), p = PANNELLI[n], dove = p.dentro ? $(p.dentro) : el;
+    if (si) {
+      const chiuso = el.hidden, alto = n === 'foglio' && !chiuso && !el.chiude ? el.offsetHeight : 0;
+      if (chiuso || el.chiude) dove.scrollTop = 0;
+      el.hidden = false; if (n === 'foglio') $('#velo').hidden = false;
+      scrivi(dove, html);
+      if (chiuso) { posa(n, 1); el.offsetHeight; }
+      if (chiuso || el.chiude) { clearTimeout(el.chiude); el.chiude = 0; el.style.pointerEvents = ''; posa(n, 0, p.ms); }
+      else if (alto && !presa && el.offsetHeight !== alto) { posa(n, 1 - alto / el.offsetHeight); el.offsetHeight; posa(n, 0, 300); } // cambia altezza senza saltare
+    } else if (!el.hidden && !el.chiude) {
+      const ms = fermi.matches ? 0 : fretta || p.ms * .8; fretta = 0; el.style.pointerEvents = 'none'; posa(n, 1, ms);
+      el.chiude = setTimeout(() => { el.chiude = 0; el.hidden = true; el.style.pointerEvents = ''; dove.textContent = ''; if (n === 'foglio') $('#velo').hidden = true; if (n === 'ricetta') $('#app').style.transform = ''; }, ms);
+    }
+  }
+  // il pannello segue il dito: i fogli verso il basso, la ricetta verso destra
+  function prende(x, y, su) {
+    const n = U.foglio ? 'foglio' : U.ric ? 'ricetta' : null, el = n && $('#' + n); if (presa || !el || !el.contains(su) || su.closest('input,textarea,select')) return;
+    const m = new DOMMatrix(getComputedStyle(el).transform), X = PANNELLI[n].asse === 'X', lungo = X ? el.offsetWidth : el.offsetHeight, da = X ? m.m41 : m.m42;
+    presa = { n, X, lungo, da, d: 0, v: 0, x, y, t: performance.now(), tira: false, cima: X || $('#dentro').scrollTop <= 0 || !!su.closest('.maniglia') };
+    if (Math.abs(da) > 1) { presa.tira = true; posa(n, da / lungo); } // era ancora in movimento: si ferma sotto il dito
+  }
+  function muove(x, y) { // true se il gesto è del pannello e non dello scorrimento
+    const z = presa, d = z.X ? x - z.x : y - z.y, altro = Math.abs(z.X ? y - z.y : x - z.x);
+    if (!z.tira) {
+      if (d <= 0 || altro > d || !z.cima) { if (altro > 6 || d < 0 || !z.cima) presa = null; return false; }
+      if (d < 7) return true;
+      z.tira = true; z.x = x; z.y = y; z.t = performance.now(); return true;
+    }
+    const t = performance.now(), v = (d - z.d) / Math.max(1, t - z.t); z.v = z.v * .4 + v * .6; z.t = t; z.d = d;
+    const p = z.da + d; posa(z.n, (p >= 0 ? p : z.X ? 0 : -Math.sqrt(-p) * 1.5) / z.lungo); return true;
+  }
+  function lascia(annullato) { // true se si stava trascinando
+    const z = presa; presa = null; if (!z?.tira) return false;
+    const p = Math.max(0, z.da + z.d), v = performance.now() - z.t > 90 ? 0 : z.v; // dito fermo prima di staccarsi: non è un lancio
+    if (!annullato && (v > .4 || (p > z.lungo * .4 && v > -.2))) { fretta = Math.max(160, Math.min(360, (z.lungo - p) / Math.max(v, 1) * 1.4)); z.n === 'foglio' ? A.chiudi() : A.chiudiric(); }
+    else posa(z.n, 0, 360);
+    return true;
+  }
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1) lascia(true); else prende(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { passive: true });
+  document.addEventListener('touchmove', e => { if (presa && muove(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchend', e => { if (lascia() && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchcancel', () => lascia(true));
+  // al computer, col mouse
+  document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) prende(e.clientX, e.clientY, e.target); });
+  document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && presa) muove(e.clientX, e.clientY); });
+  document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse' && lascia()) { const no = c => { c.stopPropagation(); c.preventDefault(); }; addEventListener('click', no, { capture: true, once: true }); setTimeout(() => removeEventListener('click', no, true)); } });
+
   function fuoco(fn) { // ridisegna senza perdere il fuoco della tastiera
     const e = document.activeElement, k = e && (e.id ? '#' + e.id : e.dataset?.a ? `[data-a="${e.dataset.a}"]${e.dataset.v != null ? `[data-v="${CSS.escape(e.dataset.v)}"]` : ''}` : null), box = e?.closest?.('#foglio,#ricetta,#app');
     fn(); if (k && box && !document.contains(e)) box.querySelector(k)?.focus({ preventScroll: true });
@@ -284,15 +345,14 @@
   function disegna(su) {
     L.registra(S.ricette);
     fuoco(() => {
-      const m = $('#schermo'), fg = $('#foglio'), rc = $('#ricetta');
+      const m = $('#schermo');
       const inizio = !S.pronto || U.rivedi, c = inizio ? 'avvio' : U.tab, html = inizio ? avvio() : { settimana, ricette, spesa, noi }[U.tab]();
       if (m.className === c) scrivi(m, html); else { m.className = c; m.innerHTML = html; }
       if (su) m.scrollTop = 0;
       $('#barra').hidden = inizio;
       scrivi($('#barra'), [['settimana', 'Settimana'], ['ricette', 'Ricette'], ['spesa', 'Spesa'], ['noi', 'Noi due']].map(([k, n]) => `<button data-a="tab" data-v="${k}" ${U.tab === k ? 'aria-current="page"' : ''}>${ico(TAB[k] + (U.tab === k ? ':f' : ''))}<span>${n}</span></button>`).join(''));
-      mostra(rc, U.ric, ricetta()); mostra($('#mazzo'), U.mazzo, mazzo());
-      mostra(fg, U.foglio, foglio()); mostra($('#velo'), U.foglio);
-      $('#app').inert = !!(U.ric || U.foglio || U.mazzo); rc.inert = !!U.foglio;
+      pannello('ricetta', U.ric, ricetta()); pannello('mazzo', U.mazzo, mazzo()); pannello('foglio', U.foglio, foglio());
+      $('#app').inert = !!(U.ric || U.foglio || U.mazzo); $('#ricetta').inert = !!U.foglio;
     });
     if (!su) segui();
   }
@@ -300,7 +360,7 @@
     const a = $('#avviso'), [az, nome, val] = bottone === true ? ['annulla', 'Annulla'] : bottone || []; mostra(a, true, `<span>${esc(t)}</span>${az ? `<button data-a="${az}"${val ? ` data-v="${esc(val)}"` : ''}>${nome}</button>` : ''}`);
     clearTimeout(timer); if (!Array.isArray(bottone) || val) timer = setTimeout(() => mostra(a, false), 6000);
   }
-  const apriFoglio = f => { U.foglio = f; $('#foglio').scrollTop = 0; disegna(); $('#foglio').focus({ preventScroll: true }); };
+  const apriFoglio = f => { U.foglio = f; disegna(); $('#foglio').focus({ preventScroll: true }); };
   const correggi = (id, eur) => muta(eur ? 'Prezzo aggiornato' : 'Tornato al prezzo di partenza', () => { const l = S.prezzi[S.negozio] ||= {}; if (eur) l[id] = { eur, conf: L.prezzo(S, id).conf, data: L.oggi() }; else delete l[id]; U.foglio = null; });
 
   /* ---------- Da un telefono all'altro ---------- */
@@ -397,7 +457,7 @@
     nuovasett: () => muta('Nuova settimana pronta', () => { daOggi(); S.casa = {}; S.extra = S.extra.filter(x => !x.ok); }),
     sostituisci: () => muta('Piatti sostituiti', () => { for (const i of daSostituire(V())) { const s = W().slot[i]; if (!L.problemi(V(), i).length) continue; const id = idee(s.da != null ? s.da : i)[0]; if (id) metti(s.da != null ? s.da : i, id); else { s.r = null; s.da = null; } } }),
     giorno: v => { const g = $('#g' + v), m = $('#schermo'); m.scrollTo({ top: g.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 84, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
-    ricetta: v => { const [id, i] = v.split(':'); U.ric = id; U.slot = i ? +i : null; U.fatti = []; $('#ricetta').scrollTop = 0; disegna(); $('#ricetta').focus({ preventScroll: true }); T.sveglio(true); },
+    ricetta: v => { const [id, i] = v.split(':'); U.ric = id; U.slot = i ? +i : null; U.fatti = []; disegna(); $('#ricetta').focus({ preventScroll: true }); T.sveglio(true); },
     chiudiric: () => { U.ric = null; T.sveglio(false); disegna(); $('#schermo').focus({ preventScroll: true }); },
     fatto: v => { const n = U.fatti.indexOf(+v); n < 0 ? U.fatti.push(+v) : U.fatti.splice(n, 1); disegna(); },
     porz: v => { U.porz = Math.min(8, Math.max(1, U.porz + +v)); disegna(); },
@@ -464,11 +524,16 @@
     if (i === 'odia' && e.target.value) A.odia(v + ':' + e.target.value);
     if (i === 'scorta' && e.target.value) A.scorta(e.target.value);
   });
+  // un pulsante si abbassa solo se il dito resta fermo: chi scorre la pagina non deve vedere le card muoversi
+  let preme = 0, premuto = null;
+  const alza = () => { clearTimeout(preme); premuto?.classList.remove('premuto'); premuto = null; };
+  document.addEventListener('pointerdown', e => { alza(); const b = e.target.closest('button,summary'); if (b && !b.disabled) preme = setTimeout(() => { premuto = b.matches('.apri') ? b.parentElement : b; premuto.classList.add('premuto'); }, 70); });
+  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, alza);
   // trascinare la carta del mazzo
   let tira = null;
-  document.addEventListener('pointerdown', e => { const c = e.target.closest('#attuale'); if (c && !tira) { tira = { c, x: e.clientX, d: 0 }; c.setPointerCapture(e.pointerId); c.classList.add('presa'); } });
-  document.addEventListener('pointermove', e => { if (!tira) return; const d = tira.d = e.clientX - tira.x, s = tira.c.style; s.setProperty('--x', d + 'px'); s.setProperty('--giro', d / 18 + 'deg'); s.setProperty('--si', Math.max(0, Math.min(1, d / 90))); s.setProperty('--no', Math.max(0, Math.min(1, -d / 90))); });
-  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { if (!tira) return; const { c, d } = tira; tira = null; c.classList.remove('presa', 'torna'); if (t === 'pointerup' && Math.abs(d) > 90) decidi(d > 0); else for (const v of ['--x', '--giro', '--si', '--no']) c.style.removeProperty(v); });
+  document.addEventListener('pointerdown', e => { const c = e.target.closest('#attuale'); if (c && !tira) { tira = { c, x: e.clientX, d: 0, v: 0, t: e.timeStamp }; c.setPointerCapture(e.pointerId); c.classList.add('presa'); } });
+  document.addEventListener('pointermove', e => { if (!tira) return; const d = e.clientX - tira.x, s = tira.c.style; tira.v = tira.v * .4 + (d - tira.d) / Math.max(1, e.timeStamp - tira.t) * .6; tira.t = e.timeStamp; tira.d = d; s.setProperty('--x', d + 'px'); s.setProperty('--giro', d / 18 + 'deg'); s.setProperty('--si', Math.max(0, Math.min(1, d / 90))); s.setProperty('--no', Math.max(0, Math.min(1, -d / 90))); });
+  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { if (!tira) return; const { c, d, v } = tira, lancio = Math.abs(v) > .5 && Math.abs(d) > 24 && v * d > 0; tira = null; c.classList.remove('presa', 'torna'); if (t === 'pointerup' && (Math.abs(d) > 90 || lancio)) decidi(d > 0); else for (const v of ['--x', '--giro', '--si', '--no']) c.style.removeProperty(v); });
   document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'correggi') { const eur = euroScritti(U.foglio.testo); if (eur) correggi(U.foglio.id, eur); return; } const t = U.nuova.trim(); if (t) { S.extra.push({ id: L.sigla(), t, ok: false }); salva(); U.nuova = ''; disegna(); $('#nuova').focus({ preventScroll: true }); } });
   document.addEventListener('toggle', e => { if (e.target.dataset?.k) U['p' + e.target.dataset.k] = e.target.open; }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ncerca') { e.preventDefault(); const x = N.trova(N.bozza)[0]; if (x) A.nmetti(x); return; } if (e.key === 'Escape') U.foglio ? A.chiudi() : U.mazzo ? A.chiudimazzo() : U.ric && A.chiudiric(); if (U.mazzo && e.key === 'ArrowRight') A.si(); if (U.mazzo && e.key === 'ArrowLeft') A.nope(); });
