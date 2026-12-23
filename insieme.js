@@ -28,6 +28,7 @@ window.Insieme = (() => {
     }
     for (const { id, t, ok } of S.extra) v['extra/' + id] = testo({ t, ok: !!ok });
     for (const n in S.prezzi) for (const id in S.prezzi[n]) v[`prezzi/${n}/${id}`] = testo(S.prezzi[n][id]);
+    for (const id in S.ricette) v['ricette/' + id] = testo(S.ricette[id]);
     return v;
   }
   // null se i dati non sono leggibili, per esempio scritti da una versione più nuova dell'app
@@ -43,6 +44,7 @@ window.Insieme = (() => {
         else if (a in DOPO) { if (S.prossima) S.prossima[DOPO[a]][b] = x; }
         else if (a === 'extra') S.extra.push({ ...x, id: b });
         else if (a === 'prezzi') (S.prezzi[b] ||= {})[c] = x;
+        else if (a === 'ricette') S.ricette[b] = x;
       }
       return L.ripulito(S);
     } catch { return null; }
@@ -128,6 +130,15 @@ window.Insieme = (() => {
     orologio = setInterval(() => { if (flusso && Date.now() - sentito > 50000) apri(); }, 15000); // il server si fa sentire ogni 30 secondi
   }
 
+  /* ---------- Foto delle vostre ricette ---------- */
+  // stanno fuori dalla casa: il flusso la rimanda intera a ogni apertura. Ogni foto ha un nome suo e non cambia mai
+  const viaFoto = n => `${DB}/foto/${codice}/${n}.json`, limite = () => AbortSignal.timeout(30000);
+  const foto = {
+    manda: async (n, t) => { try { return (await fetch(viaFoto(n) + '?x-http-method-override=PUT&print=silent', { method: 'POST', body: testo(t), signal: limite() })).ok; } catch { return false; } },
+    prendi: async n => { try { const r = await fetch(viaFoto(n), { signal: limite() }), t = r.ok && await r.json(); return typeof t === 'string' ? t : null; } catch { return null; } },
+    togli: async n => { try { return (await fetch(viaFoto(n) + '?x-http-method-override=DELETE', { method: 'POST', signal: limite() })).ok; } catch { return false; } }
+  };
+
   /* ---------- Invito ---------- */
   const entra = (c, v) => { chiudi(); codice = c; server = v; volo = null; come = 'fuori'; ricorda(); pausa = 2000; apri(); };
   async function crea() {
@@ -141,7 +152,7 @@ window.Insieme = (() => {
     const s = stato(x); return s ? { s, entra: () => entra(c, x) } : 'vuota';
   }
   return {
-    possibile: !!DB, avvia, salvato, crea, invito, voci, stato, con, scollega: () => { chiudi(); codice = null; server = {}; volo = null; ricorda(); },
+    possibile: !!DB, foto, avvia, salvato, crea, invito, voci, stato, con, scollega: () => { chiudi(); codice = null; server = {}; volo = null; ricorda(); },
     codiceIn: t => CODICE.exec(t)?.[1], get codice() { return codice; }, get come() { return come; }, link: () => location.origin + location.pathname + '#casa=' + codice
   };
 })();

@@ -7,7 +7,7 @@ window.Logica = (() => {
   const STILI = { veloci: 'Veloci', proteici: 'Proteici', leggeri: 'Leggeri', classici: 'Classici italiani', economici: 'Economici', asporto: "Voglia d'asporto" };
 
   // valori derivati dagli ingredienti, mai scritti a mano
-  for (const r of D.ricette) {
+  function completa(r) {
     const n = { kcal: 0, p: 0, c: 0, f: 0 }, all = new Set();
     let eur = 0, rango = 0, gruppo = 'Vegetariani';
     for (const [id, g] of Object.entries(r.ing)) {
@@ -19,7 +19,54 @@ window.Logica = (() => {
       if (x.tipo === 'm') gruppo = 'Carne'; else if (x.tipo === 'f' && gruppo !== 'Carne') gruppo = 'Pesce';
     }
     Object.assign(r, { n, all: [...all], eur, rango, gruppo });
-    r.stili = [...r.stile, r.min <= 25 && 'veloci', n.p >= 30 && 'proteici', n.kcal <= 530 && 'leggeri', eur <= 1.35 && 'economici'].filter(Boolean);
+    const parziale = r.parziale = Object.keys(r.ing).some(i => ING[i].mio); // calorie o prezzo non si conoscono per intero
+    r.stili = [...r.stile, r.min <= 25 && 'veloci', n.p >= 30 && 'proteici', !parziale && n.kcal <= 530 && 'leggeri', !parziale && eur <= 1.35 && 'economici'].filter(Boolean);
+    return r;
+  }
+  D.ricette.forEach(completa);
+
+  /* ---------- Ricette scritte da voi ----------
+     Nello stato: ricette[id] = { nome, min, per (persone delle dosi scritte), tipo, box, ing: { ingrediente: grammi a persona }, passi, foto?,
+     altri?: { id: ingrediente che Mangiam non conosce } }. Arrivano anche dall'altro telefono, quindi si controllano sempre. */
+  const TIPI = ['corta', 'riso', 'zuppa', 'fetta', 'insalata', 'tondo'];
+  const pulito = t => t.replace(/[<>"]/g, c => ({ '<': '‹', '>': '›', '"': '”' })[c]).trim(); // finiscono nell'HTML
+  const scritto = (t, n) => typeof t === 'string' && pulito(t).length > 0 && t.length <= n;
+  const tra2 = (n, a, b) => typeof n === 'number' && n >= a && n <= b;
+  const oggetto = x => x && typeof x === 'object' && !Array.isArray(x);
+  function ingredienteValido(id, x) {
+    if (!/^i[a-z0-9]{5,30}$/.test(id) || !oggetto(x) || !scritto(x.nome, 40) || !(x.tipo in RANGO) || !Array.isArray(x.all) || !D.reparti[x.rep]) return null;
+    const y = { nome: pulito(x.nome), tipo: x.tipo, all: x.all.filter(a => a in D.allergeni), rep: x.rep };
+    if (tra2(x.eur, .01, 1000)) { y.eur = x.eur; y.conf = tra2(x.conf, 1, 20000) ? x.conf : null; y.data = /^\d{4}-\d\d-\d\d$/.test(x.data) ? x.data : oggi(); }
+    return y;
+  }
+  function valida(x) {
+    if (!oggetto(x) || !scritto(x.nome, 60) || !tra2(x.min, 1, 999) || !tra2(x.per, 1, 12) || !TIPI.includes(x.tipo) || !oggetto(x.ing) || !Array.isArray(x.passi)) return null;
+    const r = { nome: pulito(x.nome), min: Math.round(x.min), per: Math.round(x.per), tipo: x.tipo, box: !!x.box, ing: {}, passi: x.passi.filter(t => scritto(t, 2000)).slice(0, 60).map(pulito) }, altri = {};
+    for (const [i, g] of Object.entries(x.ing).slice(0, 40)) {
+      if (!tra2(g, 0.01, 5000)) return null;
+      if (Object.hasOwn(ING, i) && !ING[i].mio) r.ing[i] = g;
+      else { const y = ingredienteValido(i, oggetto(x.altri) && x.altri[i]); if (y) { r.ing[i] = g; altri[i] = y; } }
+    }
+    if (!Object.keys(r.ing).length) return null;
+    if (Object.keys(altri).length) r.altri = altri;
+    if (/^f[a-z0-9]{5,30}$/.test(x.foto)) r.foto = x.foto;
+    return JSON.stringify(r).length < 7800 ? r : null;
+  }
+  const valide = x => Object.fromEntries(Object.entries(oggetto(x) ? x : {}).filter(([id]) => /^m[a-z0-9]{5,30}$/.test(id)).map(([id, r]) => [id, valida(r)]).filter(e => e[1]));
+  const COLORI = ['#5c8a3e', '#a8553a', '#ef8a63', '#fff1cf', '#ecd2a0', '#d9643a', '#8fbf6a', '#c99a6a'];
+  const TINTE = { pomodori: '#e0452e', pomodorini: '#e0452e', passata: '#d2492e', pelati: '#d2492e', carote: '#ef7f2d', zucca: '#ef8b2c', patate: '#f0cf6a', uova: '#f8c63a', cipolla: '#e6c9a0', peperoni: '#e33d2b', melanzane: '#4a2b45', radicchio: '#7c1f3d', olive: '#3b2f3f', funghi: '#b98a62', ceci: '#f3dca0', cannellini: '#f6ebcb', borlotti: '#8c3f35', lenticchie: '#5f3a22', limone: '#f7e04b', arancia: '#f59a23', mais: '#f2c02c' };
+  // il piatto illustrato, per chi non mette una foto
+  const disegno = (tipo, ids) => [tipo, { corta: '#efd59a', riso: '#fbf0d6', zuppa: '#d99a4e', fetta: '#dba56b', insalata: '#dfe9bd', tondo: '#eccb86' }[tipo], (l => l.length ? l : ['#5c8a3e', '#e0452e', '#fff1cf'])(ids.filter(i => ING[i] && !ING[i].base).slice(0, 5).map(i => TINTE[i] || COLORI[ING[i].rep] || COLORI[7]))];
+  const piatto = r => ({ nome: r.nome, min: r.min, stile: [], box: r.box ? 1 : 0, img: disegno(r.tipo, Object.keys(r.ing)), ing: r.ing, passi: r.passi, foto: r.foto, mia: true });
+  const aggiungiIngredienti = altri => { for (const [i, x] of Object.entries(altri || {})) { const y = ingredienteValido(i, x); if (y) ING[i] = { kcal: 0, p: 0, c: 0, f: 0, conf: null, ...y, mio: true, come: y, nutr: { fonte: 'manca' }, prezzo: { fonte: y.eur ? 'vostro' : 'manca', data: y.data } }; } };
+  // mette le vostre ricette tra le altre, al posto di quelle di prima
+  let nostre = {};
+  function registra(ricette = {}) {
+    if (ricette === nostre) return;
+    for (const id in nostre) delete RIC[id];
+    for (let k = D.ricette.length; k--;) if (D.ricette[k].mia) D.ricette.splice(k, 1);
+    nostre = ricette;
+    for (const [id, r] of Object.entries(ricette)) { aggiungiIngredienti(r.altri); D.ricette.push(RIC[id] = completa({ id, ...piatto(r) })); }
   }
 
   const data = (s, d = 0) => { const [y, m, g] = s.split('-').map(Number); return new Date(y, m - 1, g + d); };
@@ -36,7 +83,8 @@ window.Logica = (() => {
     salsasoia: [120], tamari: [120], noci: [60], mandorle: [60], piselli: [90], spinaci: [90], merluzzo: [90], gamberi: [90],
     uova: [14], parmigiano: [21], pecorino: [21], patate: [14], cipolla: [14], carote: [10], limone: [10],
     gnocchi: [14, 500], piadina: [14, 360], scamorza: [14, 250], feta: [14, 200], guanciale: [14, 150], tofu: [14, 250], ravioli: [14, 250], bresaola: [14, 60], salmoneaff: [14, 100],
-    spaghettiriso: [180], mais: [365, 140]
+    spaghettiriso: [180], mais: [365, 140],
+    tagliatelle: [180], farina: [120], pangrattato: [90], pinoli: [60], pistacchi: [60], miele: [365], mele: [14], provolone: [14, 200], fontina: [14, 250], pancetta: [14, 150], speck: [14, 100], cotto: [14, 100], wurstel: [14, 250]
   };
 
   /* Una settimana è { inizio, slot, presi, casa }. Quella in corso sta direttamente nello stato, quella preparata in anticipo in `prossima`
@@ -51,14 +99,17 @@ window.Logica = (() => {
       { nome: 'Persona 2', dieta: 'tutto', no: [], odia: [], app: 1, pref: [] }],
     negozio: 'conad', budget: 70, pranzi: true, avanzi: true, stili: ['classici', 'veloci'],
     inizio: oggi(), slot: [], casa: {}, presi: {}, extra: [], prossima: null, dispensa: {}, storico: {},
-    prezzi: {} // corretti a mano: { negozio: { ingrediente: { eur, conf, data } } }
+    prezzi: {}, // corretti a mano: { negozio: { ingrediente: { eur, conf, data } } }
+    ricette: {} // scritte da voi, vedi valida()
   });
 
   // uno stato salvato o ricevuto da un altro telefono, reso compatibile con le ricette di oggi; null se non è leggibile
   function ripulito(x) {
+    const prima = nostre;
     try {
       if (x?.v !== 1) return null;
       const S = { ...nuovo(), ...structuredClone(x) };
+      registra(S.ricette = valide(S.ricette)); // solo per i controlli qui sotto: potrebbe non diventare lo stato in uso
       const persona = p => typeof p.nome === 'string' && p.dieta in LIMITE && p.app > 0 && [p.no, p.odia, p.pref].every(Array.isArray);
       const posto = (s, i, slot) => s.d === i >> 1 && s.m === (i % 2 ? 'cena' : 'pranzo') && Array.isArray(s.chi) && s.chi.length === 2 && (s.da == null || (slot[s.da] && slot[s.da].da == null)), GIORNO = /^\d{4}-\d\d-\d\d$/;
       if (S.persone.length !== 2 || !S.persone.every(persona) || ![0, 14].includes(S.slot.length) || !S.slot.every(posto) || (S.pronto && !S.slot.length)
@@ -76,7 +127,7 @@ window.Logica = (() => {
       S.persone.forEach(p => { p.no = p.no.filter(a => a in D.allergeni); p.odia = p.odia.filter(i => i in ING); p.pref = p.pref.filter(r => r in RIC); });
       for (const n in S.prezzi) for (const i in S.prezzi[n]) if (!(i in ING) || !(S.prezzi[n][i].eur > 0)) delete S.prezzi[n][i];
       return S;
-    } catch { return null; }
+    } catch { return null; } finally { registra(prima); }
   }
 
   /* Tutti i prezzi passano da qui: prima quello scritto da voi per quel supermercato, poi quello degli scontrini
@@ -88,6 +139,7 @@ window.Logica = (() => {
     const taglia = y => y.conf > 0 && y.conf !== x.conf ? { conf: y.conf, formato: y.formato } : { conf: x.conf, formato: x.formato };
     if (mio && !(sc && sc.data > mio.data)) return { ...taglia(mio), eur: mio.eur, origine: 'vostro', data: mio.data };
     if (sc) return { ...taglia(sc), eur: sc.eur, origine: 'scontrino', data: sc.data };
+    if (x.mio) return { ...taglia({}), eur: x.eur || 0, origine: x.prezzo.fonte, data: x.prezzo.data };
     return { ...taglia({}), eur: x.eur * negozio(S).indice, origine: x.prezzo.fonte === 'stima' ? 'stima' : 'letto', circa: x.prezzo.fonte === 'stima' || S.negozio !== 'conad', data: x.prezzo.data, prodotto: x.prezzo.prodotto, url: x.prezzo.url };
   }
   // costo di una porzione normale, senza contare gli avanzi di confezione
@@ -154,15 +206,16 @@ window.Logica = (() => {
       let n = quanto(id, p, g - c, disp > 0 || c > 0); const manca = n.compra;
       if (c && !manca) n = { conf: p.conf ? Math.max(1, Math.round(c / p.conf)) : 0, pezzi: !p.conf && x.pz ? Math.round(c * (x.ed || 1) / x.pz) : 0, compra: c };
       voci.push({
-        id, nome: x.nome, nota: x.nota, rep: x.rep, g, ...n, taglia: p.conf, formato: p.formato, eur: costa(p, n.compra), stima: !!p.circa, casa: !!S.casa[id], per: [...(q[id]?.per || [])],
+        id, nome: x.nome, nota: x.nota, rep: x.rep, g, ...n, taglia: p.conf, formato: p.formato, eur: costa(p, n.compra), stima: !!p.circa, manca: p.origine === 'manca', casa: !!S.casa[id], per: [...(q[id]?.per || [])],
         disp, preso: preso === true || (c > 0 && !manca), gia: c && manca ? c : 0, coperta: !manca && !c, inutile: !tutto, avanza: Math.max(0, inDispensa(S, id) + c + manca - tutto), speso: costa(p, c + manca)
       });
     }
     voci.sort((a, b) => a.rep - b.rep || a.nome.localeCompare(b.nome, 'it'));
     return { voci, base, totale: voci.reduce((t, v) => t + (v.casa ? 0 : v.speso), 0) };
   }
-  // le spunte messe da una versione di prima non dicono quanto: vale quello che chiede la lista adesso
+  // prepara uno stato appena letto o ricevuto. Le spunte messe da una versione di prima non dicono quanto: vale quello che chiede la lista adesso
   function conta(S) {
+    registra(S.ricette);
     for (const w of [S, S.prossima]) if (w && Object.values(w.presi).includes(true)) {
       const l = spesa(w === S ? S : dopo(S)).voci;
       for (const id in w.presi) if (w.presi[id] === true) { const v = l.find(v => v.id === id); if (v?.compra) w.presi[id] = Math.round(v.compra); else delete w.presi[id]; }
@@ -198,7 +251,7 @@ window.Logica = (() => {
     const p = S.prossima; if (!p) return false;
     if (S.inizio >= p.inizio) { S.prossima = null; return true; } // l'altro telefono, con una versione di prima, ne ha già cominciata un'altra
     if (giorno < p.inizio) return false;
-    chiudi(S, p.inizio);
+    const prima = nostre; registra(S.ricette); chiudi(S, p.inizio); registra(prima); // può essere lo stato dell'altro telefono, con ricette non ancora arrivate qui
     Object.assign(S, { inizio: p.inizio, slot: p.slot, presi: p.presi, casa: p.casa, extra: S.extra.filter(x => !x.ok), prossima: null });
     return true;
   }
@@ -243,7 +296,7 @@ window.Logica = (() => {
     // quanto ogni ricetta è adatta a ogni pasto: non cambia da un tentativo all'altro
     const voglia = Object.fromEntries(liberi.map(i => {
       const feriale = data(S.inizio, slot[i].d).getDay() % 6 > 0, m = mese(P, i);
-      return [i, pool[i].map(r => (RARO[visti[r.id] || 0] ?? 1) * (1 + 1.5 * r.stili.filter(x => S.stili.includes(x)).length) * (1 + 0.8 * pref(r)) * (stagione(r, m) ? 1 : 0.05)
+      return [i, pool[i].map(r => (RARO[visti[r.id] || 0] ?? 1) * (1 + 1.5 * r.stili.filter(x => S.stili.includes(x)).length) * (1 + 0.8 * pref(r)) * (r.mia ? 2 : 1) * (stagione(r, m) ? 1 : 0.05)
         * (1 + 2.5 * freschi.filter(x => x in r.ing).length) * (1 + 0.3 * scorte.filter(x => x in r.ing).length) * (feriale && r.min > 35 ? 0.4 : 1) * (slot[i].m === 'pranzo' && feriale && r.min > 25 ? 0.4 : 1))];
     }));
     let meglio = null, best = Infinity;
@@ -272,5 +325,5 @@ window.Logica = (() => {
   // totale della spesa se nello slot i ci fosse la ricetta id
   const seCambio = (S, i, id) => spesa({ ...S, slot: S.slot.map((s, j) => j === i ? { ...s, r: id, da: null } : s) }).totale;
 
-  return { D, ING, RIC, STILI, DURA, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio };
+  return { D, ING, RIC, STILI, DURA, registra, valida, completa, piatto, disegno, aggiungiIngredienti, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio };
 })();

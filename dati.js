@@ -2096,6 +2096,655 @@ window.DATI = {
    "nutr": {
     "fonte": "trascurabile"
    }
+  },
+  "latte": {
+   "nome": "Latte parzialmente scremato",
+   "rep": 3,
+   "kcal": 46,
+   "p": 3.5,
+   "c": 5,
+   "f": 1.5,
+   "conf": 1000,
+   "eur": 1.39,
+   "all": [
+    "latte"
+   ],
+   "tipo": "l",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/135020"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "panna": {
+   "nome": "Panna da cucina",
+   "rep": 3,
+   "kcal": 233,
+   "p": 2.7,
+   "c": 4,
+   "f": 23,
+   "conf": 200,
+   "eur": 1.09,
+   "all": [
+    "latte"
+   ],
+   "tipo": "l",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/140400"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "robiola": {
+   "nome": "Robiola",
+   "rep": 3,
+   "kcal": 338,
+   "p": 20,
+   "c": 2.3,
+   "f": 27.7,
+   "conf": 100,
+   "eur": 1.49,
+   "all": [
+    "latte"
+   ],
+   "tipo": "c",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/166850"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "gorgonzola": {
+   "nome": "Gorgonzola",
+   "rep": 3,
+   "kcal": 324,
+   "p": 19.1,
+   "c": 1,
+   "f": 27.1,
+   "conf": 200,
+   "eur": 2.79,
+   "all": [
+    "latte"
+   ],
+   "tipo": "c",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/162400"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "provolone": {
+   "nome": "Provolone",
+   "rep": 3,
+   "kcal": 374,
+   "p": 28.1,
+   "c": 2,
+   "f": 28.2,
+   "conf": 200,
+   "eur": 2.69,
+   "all": [
+    "latte"
+   ],
+   "tipo": "c",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/166100"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "fontina": {
+   "nome": "Fontina",
+   "rep": 3,
+   "kcal": 361,
+   "p": 24.5,
+   "c": 0.8,
+   "f": 28.9,
+   "conf": 250,
+   "eur": 4.49,
+   "all": [
+    "latte"
+   ],
+   "tipo": "c",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/162020"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "farina": {
+   "nome": "Farina 00",
+   "rep": 4,
+   "kcal": 323,
+   "p": 11,
+   "c": 71.6,
+   "f": 0.7,
+   "conf": 1000,
+   "eur": 0.89,
+   "all": [
+    "glutine"
+   ],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/000220"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "pangrattato": {
+   "nome": "Pangrattato",
+   "rep": 4,
+   "kcal": 357,
+   "p": 10.1,
+   "c": 77.8,
+   "f": 2.1,
+   "conf": 400,
+   "eur": 1.09,
+   "all": [
+    "glutine"
+   ],
+   "tipo": "v",
+   "verifica": "latte, soia e sesamo",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/000570"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "tagliatelle": {
+   "nome": "Tagliatelle all'uovo",
+   "rep": 4,
+   "kcal": 346,
+   "p": 13,
+   "c": 71,
+   "f": 2.4,
+   "conf": 250,
+   "eur": 1.79,
+   "all": [
+    "glutine",
+    "uova"
+   ],
+   "tipo": "l",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/000870"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "tacchino": {
+   "nome": "Fesa di tacchino a fette",
+   "rep": 1,
+   "kcal": 107,
+   "p": 24,
+   "c": 0,
+   "f": 1.2,
+   "conf": 400,
+   "eur": 4.9,
+   "all": [],
+   "tipo": "m",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/106850"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "manzo": {
+   "nome": "Fettine di manzo",
+   "rep": 1,
+   "kcal": 103,
+   "p": 21.8,
+   "c": 0,
+   "f": 1.8,
+   "conf": 300,
+   "eur": 5.9,
+   "all": [],
+   "tipo": "m",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/101160"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "cotto": {
+   "nome": "Prosciutto cotto",
+   "rep": 1,
+   "kcal": 138,
+   "p": 15.7,
+   "c": 1.7,
+   "f": 7.6,
+   "conf": 100,
+   "eur": 1.99,
+   "all": [],
+   "tipo": "m",
+   "verifica": "latte, glutine e soia",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/110400"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "speck": {
+   "nome": "Speck",
+   "rep": 1,
+   "kcal": 299,
+   "p": 30.7,
+   "c": 1.2,
+   "f": 19.1,
+   "conf": 100,
+   "eur": 2.49,
+   "all": [],
+   "tipo": "m",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/110800"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "pancetta": {
+   "nome": "Pancetta tesa",
+   "rep": 1,
+   "kcal": 337,
+   "p": 20.9,
+   "c": 0,
+   "f": 28.1,
+   "conf": 150,
+   "eur": 1.99,
+   "all": [],
+   "tipo": "m",
+   "verifica": "latte e glutine",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/110310"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "wurstel": {
+   "nome": "Würstel di suino",
+   "rep": 1,
+   "kcal": 250,
+   "p": 13.2,
+   "c": 1.9,
+   "f": 21.1,
+   "conf": 250,
+   "eur": 1.69,
+   "all": [],
+   "tipo": "m",
+   "verifica": "latte, soia e sedano",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/110900"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "orata": {
+   "nome": "Filetti di orata",
+   "rep": 2,
+   "kcal": 121,
+   "p": 20.7,
+   "c": 1,
+   "f": 3.8,
+   "conf": 250,
+   "eur": 5.9,
+   "all": [
+    "pesce"
+   ],
+   "tipo": "f",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/121720"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "lattuga": {
+   "nome": "Lattuga",
+   "rep": 0,
+   "kcal": 22,
+   "p": 1.8,
+   "c": 2.2,
+   "f": 0.4,
+   "conf": null,
+   "eur": 2.2,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.8,
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/005410"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "bietole": {
+   "nome": "Bietole",
+   "rep": 0,
+   "kcal": 15,
+   "p": 1.3,
+   "c": 1.8,
+   "f": 0.1,
+   "conf": null,
+   "eur": 2.5,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.82,
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/005080"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "asparagi": {
+   "nome": "Asparagi",
+   "rep": 0,
+   "kcal": 33,
+   "p": 3.6,
+   "c": 3.3,
+   "f": 0.2,
+   "conf": null,
+   "eur": 5.5,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.87,
+   "mesi": [
+    3,
+    6
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/005040"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "carciofi": {
+   "nome": "Carciofi",
+   "rep": 0,
+   "kcal": 33,
+   "p": 2.7,
+   "c": 2.5,
+   "f": 0.2,
+   "conf": null,
+   "eur": 3.5,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.34,
+   "mesi": [
+    10,
+    5
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/005120"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "mele": {
+   "nome": "Mele",
+   "rep": 0,
+   "kcal": 44,
+   "p": 0.2,
+   "c": 10,
+   "f": 0,
+   "conf": null,
+   "eur": 1.9,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.85,
+   "pz": 170,
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007120"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "pere": {
+   "nome": "Pere",
+   "rep": 0,
+   "kcal": 43,
+   "p": 0.3,
+   "c": 8.8,
+   "f": 0.1,
+   "conf": null,
+   "eur": 2.3,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.84,
+   "pz": 150,
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007260"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "pinoli": {
+   "nome": "Pinoli",
+   "rep": 7,
+   "kcal": 604,
+   "p": 31.9,
+   "c": 4,
+   "f": 50.3,
+   "conf": 50,
+   "eur": 2.99,
+   "all": [],
+   "tipo": "v",
+   "verifica": "frutta a guscio",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/008590"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "pistacchi": {
+   "nome": "Pistacchi sgusciati",
+   "rep": 7,
+   "kcal": 629,
+   "p": 18.1,
+   "c": 8.1,
+   "f": 56.1,
+   "conf": 100,
+   "eur": 3.49,
+   "all": [
+    "guscio"
+   ],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/008600"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "miele": {
+   "nome": "Miele",
+   "rep": 7,
+   "kcal": 304,
+   "p": 0.6,
+   "c": 80.3,
+   "f": 0,
+   "conf": 500,
+   "eur": 4.49,
+   "all": [],
+   "tipo": "l",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/210010"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "zucchero": {
+   "nome": "Zucchero",
+   "kcal": 392,
+   "p": 0,
+   "c": 104.5,
+   "f": 0,
+   "base": true,
+   "all": [],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/201500"
+   }
+  },
+  "prezzemolo": {
+   "nome": "Prezzemolo",
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "base": true,
+   "q": "q.b.",
+   "all": [],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
+   }
+  },
+  "zenzero": {
+   "nome": "Zenzero",
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "base": true,
+   "q": "q.b.",
+   "all": [],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
+   }
+  },
+  "timo": {
+   "nome": "Timo",
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "base": true,
+   "q": "q.b.",
+   "all": [],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
+   }
+  },
+  "cannella": {
+   "nome": "Cannella",
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "base": true,
+   "q": "q.b.",
+   "all": [],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
+   }
+  },
+  "nocemoscata": {
+   "nome": "Noce moscata",
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "base": true,
+   "q": "q.b.",
+   "all": [],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
+   }
+  },
+  "lievito": {
+   "nome": "Lievito",
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "base": true,
+   "q": "q.b.",
+   "all": [],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
+   }
+  },
+  "vinobianco": {
+   "nome": "Vino bianco per cucinare",
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "base": true,
+   "q": "q.b.",
+   "all": [
+    "solfiti"
+   ],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
+   }
+  },
+  "senape": {
+   "nome": "Senape",
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "base": true,
+   "q": "q.b.",
+   "all": [
+    "senape"
+   ],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
+   }
   }
  },
  "ricette": [

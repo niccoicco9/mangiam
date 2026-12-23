@@ -103,4 +103,21 @@ for (const [id, f] of Object.entries(window.FOTO)) { assert.ok(L.RIC[id], id); a
   assert.ok(w.settimana.length < 6000); assert.ok(JSON.stringify(L.D.ricette.map(r => r.id)).length < 4000); // anche con tutte le ricette tra i preferiti
   assert.equal(I.codiceIn('Ciao https://x.it/#casa=abcdefghijklmnopqrstuv grazie'), 'abcdefghijklmnopqrstuv');
 }
+
+// ricette scritte da loro: passano da un telefono all'altro, entrano in menù e spesa, e quello che non torna si scarta
+{
+  const I = window.Insieme, T = copia(S), id = 'mprova12345', ing = 'iprova12345', quante = L.D.ricette.length;
+  const r = { nome: 'Pasta della nonna', min: 20, per: 4, tipo: 'corta', box: true, ing: { tagliatelle: 100, [ing]: 80 }, passi: ['Cuoci.'], foto: 'fprova12345', altri: { [ing]: { nome: 'Bottarga', tipo: 'f', all: ['pesce'], rep: 2 } } };
+  assert.deepEqual(L.valida(r), r); assert.equal(L.valida({ ...r, ing: {} }), null); assert.equal(L.valida({ ...r, min: 'x' }), null); assert.equal(L.valida({ ...r, nome: ' ' }), null);
+  const brutta = L.valida({ ...r, nome: '<b onclick="x">Pasta', altri: { [ing]: { ...r.altri[ing], nome: '"><img>' } } }); assert.ok(!/[<>"]/.test(brutta.nome + brutta.altri[ing].nome));
+  assert.ok(!('foto' in L.valida({ ...r, foto: '../x' }))); assert.equal(L.valida({ ...r, passi: Array(9).fill('a'.repeat(1900)) }), null); // oltre il limite del database
+  T.ricette = { [id]: r }; T.slot[1] = { ...T.slot[1], r: id, da: null, chi: [1, 1] }; T.slot.forEach(s => { if (s.da === 1) Object.assign(s, { da: null, r: L.D.ricette[0].id }); }); T.persone[0].pref = [id];
+  const w = I.voci(T), via = I.stato(w); assert.deepEqual(via.ricette, T.ricette); assert.equal(via.slot[1].r, id); assert.deepEqual(via.persone[0].pref, [id]);
+  assert.equal(L.D.ricette.length, quante); assert.ok(!L.RIC[id]); // controllare uno stato ricevuto non cambia quello in uso
+  L.conta(T); const mia = L.RIC[id]; assert.deepEqual([mia.gruppo, mia.all.sort()], ['Pesce', ['glutine', 'pesce', 'uova']]); assert.ok(mia.parziale && !mia.stili.includes('economici'));
+  assert.ok(L.motivo(mia, { ...T.persone[0], no: ['pesce'] })); assert.equal(L.spesa(T).voci.find(x => x.id === ing).manca, true);
+  T.prezzi = { conad: { [ing]: { eur: 9, conf: 100, data: '2026-12-23' } } }; assert.equal(L.spesa(T).voci.find(x => x.id === ing).manca, false);
+  const Z = I.stato({ ...w, ['ricette/' + id]: 'null' }); assert.equal(Z.slot[1].r, null); assert.deepEqual(Z.persone[0].pref, []); // eliminata dall'altro telefono
+  L.registra({}); assert.equal(L.D.ricette.length, quante);
+}
 console.log('tutto bene');

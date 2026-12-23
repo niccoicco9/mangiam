@@ -5,6 +5,8 @@ Il menù della settimana per due, con ricette, valori nutrizionali e lista della
 - `logica.js`: regole di menù, prezzi e spesa, senza interfaccia. Tutti i prezzi passano da `prezzo()`.
   Una settimana è `{ inizio, slot, presi, casa }`: quella in corso sta nello stato, quella preparata in anticipo in `prossima`, e `dopo()` la fa vedere al resto del codice come se fosse già cominciata. `avanza()` fa il passaggio quando arriva il giorno.
   La dispensa conta da sola: c'era + comprato (le spunte tengono i grammi) - usato dal menù. Un ingrediente nuovo che si conserva va aggiunto a `DURA`, altrimenti a fine settimana si considera finito.
+- `nostre.js`: le ricette scritte da chi usa l'app: la scheda, la bozza che resta anche chiudendo, le foto. Le regole (`valida()`, `registra()`) stanno in `logica.js`. Nello stato sono `ricette`, e gli ingredienti che Mangiam non conosce stanno dentro la ricetta, in `altri`.
+  Le foto non stanno nello stato: ogni telefono le tiene in una copia sua ('nostre-foto') e passano dal ramo `foto` del database. Una foto non cambia mai: se la si sostituisce prende un altro nome.
 - `dati.js`: ricette, ingredienti, listino. È generato, non si modifica a mano.
 - `app.js` e `stile.css`: le schermate. `icone.js`: le icone.
   Dopo ogni tocco `disegna()` riscrive l'HTML e `allinea()` cambia solo le parti diverse, così foto e animazioni non ripartono: agli elenchi che cambiano ordine serve un `data-c`.
