@@ -277,3 +277,4 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #listino b,#listino small,.altrove b,.altrove small{display:block;line-height:1.25}
 .altrove{display:grid}.altrove li{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 0;border-bottom:1px solid var(--linea)}.altrove li:last-child{border:0}.altrove span{flex:1}.altrove .qui{color:var(--segno)}
 #listino em,.altrove em{white-space:nowrap;font-weight:700}
+#foglio:has(#listino){height:100%} /* alto quanto può (max-height): così non salta quando cambia il numero dei risultati */

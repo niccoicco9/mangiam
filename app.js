@@ -167,6 +167,7 @@
       <section class="carrello">${anello(tot ? presi / tot : 0, `<b>${presi}</b><small>di ${tot}</small>`)}<div><small>${S.negozio === 'altro' ? 'Totale stimato' : 'Al ' + esc(L.negozio(S).nome) + ', circa'}</small><b>${euro(sp.totale)}</b><span>${sp.totale > S.budget ? euro(sp.totale - S.budget) + ' oltre il budget' : 'Dentro i ' + S.budget + ' €'}</span></div></section>
       ${insieme()}
       <p class="guida">${certi ? `${certi === da.length ? 'Tutti i prezzi sono' : certi === 1 ? 'Un prezzo su ' + da.length + ' è' : certi + ' prezzi su ' + da.length + ' sono'} quelli del supermercato${certi < da.length ? ', ~ vuol dire stimato' : ''}. Tocca un prezzo per correggerlo.` : 'Tocca un prezzo per correggerlo: ~ vuol dire stimato.'} Tocca ${ico('house-line:b')} se ce l'avete già.</p>
+      <button class="chip cercaprezzo" data-a="listino">${ico('magnifying-glass:b')}Cerca un prezzo</button>
       ${D.reparti.map((n, k) => { const l = da.filter(v => v.rep === k); return l.length ? `<section class="reparto" data-c="${k}">${capo(REPARTI[k], n, l.filter(v => v.preso).length, l.length)}<ul>${l.map(riga).join('')}</ul></section>` : ''; }).join('')}
       <section class="reparto" data-c="extra">${capo(['plus-square', 'verde'], 'Aggiunte da voi')}<ul>${S.extra.map((x, i) => `<li data-c="x${x.id}" class="${x.ok ? 'preso' : ''}"><button class="spunta" role="checkbox" aria-checked="${!!x.ok}" data-a="extraok" data-v="${i}"><i>${ico('check:b')}</i><span><b>${esc(x.t)}</b></span></button><button class="incasa" data-a="extravia" data-v="${i}" aria-label="Togli ${esc(x.t)}">${ico('x:b')}</button></li>`).join('')}
       <li data-c="aggiungi"><form id="aggiungi"><input id="nuova" data-i="nuova" value="${esc(U.nuova)}" enterkeyhint="done" placeholder="Caffè, detersivo…" aria-label="Aggiungi alla lista" maxlength="60" autocomplete="off"><button class="tondo pieno" aria-label="Aggiungi">${ico('plus:b')}</button></form></li></ul></section>
@@ -244,7 +245,9 @@
   function listino(testo) {
     const t = semplice(testo || '');
     if (t) {
-      const l = Object.keys(ING).filter(i => !ING[i].base && semplice(ING[i].nome).includes(t)).sort((a, b) => semplice(ING[b].nome).startsWith(t) - semplice(ING[a].nome).startsWith(t) || ING[a].nome.localeCompare(ING[b].nome, 'it')).slice(0, 12);
+      // prima i nomi che cominciano così, poi quelli con una parola che comincia così; in mezzo a una parola solo da tre lettere in su
+      const posto = i => { const n = semplice(ING[i].nome); return n.startsWith(t) ? 0 : n.includes(' ' + t) ? 1 : t.length > 2 && n.includes(t) ? 2 : 9; };
+      const l = Object.keys(ING).filter(i => !ING[i].base && posto(i) < 9).sort((a, b) => posto(a) - posto(b) || ING[a].nome.localeCompare(ING[b].nome, 'it')).slice(0, 12);
       return l.map(i => { const p = L.prezzo(S, i); return `<button class="riga" data-c="${i}" data-a="prezzo" data-v="${i}">${tes(REPARTI[ING[i].rep] || REPARTI[7])}<span><b>${ING[i].nome}</b><small>${p.conf ? p.formato || peso(p.conf) : 'al chilo'}</small></span><em>${p.origine === 'manca' ? 'prezzo?' : (p.circa ? '~ ' : '') + euro(p.eur)}</em></button>`; }).join('') || '<p>Non c\'è tra gli ingredienti di Mangiam.</p>';
     }
     const l = L.confronto(V()), qui = l.find(n => n.id === S.negozio); if (!qui.su) return '';
@@ -366,7 +369,7 @@
     e.preventDefault(); c.style.transform = 'translateY(-2000px)'; c.focus({ preventScroll: true }); requestAnimationFrame(() => { c.style.transform = ''; if (tastiera) mostraCampo(); });
   }, { passive: false });
   function mostraCampo() {
-    const c = scrivibile(document.activeElement), s = c?.closest('#dentro,#schermo'); if (!s) return;
+    const c = scrivibile(document.activeElement), s = c?.closest('#dentro,#schermo'); if (!s || c.id === 'cercaprezzo') return; // la ricerca sta già in cima: i risultati scorrono e non vanno riportati su
     // se il campo ha il suo pulsante, si devono vedere tutti e due
     const b = c.getBoundingClientRect(), fine = (c.form?.querySelector('.primo') || c).getBoundingClientRect().bottom, a = s.getBoundingClientRect(), sotto = Math.min(a.bottom, innerHeight - tastiera) - 16, su = a.top + 60;
     const d = fine > sotto ? Math.min(fine - sotto, b.top - su) : b.top < su - 40 ? b.top - su : 0;
@@ -412,7 +415,7 @@
     const a = $('#avviso'), [az, nome, val] = bottone === true ? ['annulla', 'Annulla'] : bottone || []; mostra(a, true, `<span>${esc(t)}</span>${az ? `<button data-a="${az}"${val ? ` data-v="${esc(val)}"` : ''}>${nome}</button>` : ''}`);
     clearTimeout(timer); if (!Array.isArray(bottone) || val) timer = setTimeout(() => mostra(a, false), 6000);
   }
-  const apriFoglio = f => { U.foglio = f; disegna(); $('#foglio').focus({ preventScroll: true }); };
+  const apriFoglio = f => { U.foglio = f; $('#dentro').scrollTop = 0; disegna(); $('#foglio').focus({ preventScroll: true }); };
   const correggi = (id, eur) => muta(eur ? 'Prezzo aggiornato' : 'Tornato al prezzo di partenza', () => { const l = S.prezzi[S.negozio] ||= {}; if (eur) l[id] = { eur, conf: L.prezzo(S, id).conf, data: L.oggi() }; else delete l[id]; U.foglio = null; });
 
   /* ---------- Da un telefono all'altro ---------- */
