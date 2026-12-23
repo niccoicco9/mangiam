@@ -285,9 +285,12 @@
   const PANNELLI = { ricetta: { asse: 'X', ms: 440 }, mazzo: { asse: 'Y', ms: 460 }, foglio: { asse: 'Y', ms: 420, dentro: '#dentro' } };
   let fretta = 0, presa = null; // fretta: durata della prossima chiusura, quando la decide la velocità del dito
   function posa(n, q, ms = 0) {
-    const sposta = (el, prop, v) => { el.style.transition = ms && !fermi.matches ? `${prop} ${ms}ms ${CURVA}` : 'none'; el.style[prop] = v; };
+    const sposta = (el, prop, v) => { el.style.transition = ms && !fermi.matches ? `${prop === 'backgroundColor' ? 'background-color' : prop} ${ms}ms ${CURVA}` : 'none'; el.style[prop] = v; };
     sposta($('#' + n), 'transform', `translate${PANNELLI[n].asse}(${q * 100}%)`);
-    if (n === 'foglio') sposta($('#velo'), 'opacity', Math.min(1, 1 - q));
+    if (n === 'foglio') { // si scurisce anche la fascia dell'ora, che è lo sfondo della pagina
+      const buio = Math.max(0, Math.min(1, 1 - q)); sposta($('#velo'), 'opacity', buio);
+      if (innerWidth < 600) sposta(document.body, 'backgroundColor', buio ? `color-mix(in srgb,#04140c ${buio * 66}%,var(--bg))` : 'var(--bg)');
+    }
     if (n === 'ricetta') sposta($('#app'), 'transform', `translateX(${(q - 1) * 28}%)`); // la pagina sotto si scosta, come in un'app
   }
   function pannello(n, si, html) {
@@ -302,7 +305,7 @@
       else if (alto && !presa && el.offsetHeight !== alto) { posa(n, 1 - alto / el.offsetHeight); el.offsetHeight; posa(n, 0, 300); } // cambia altezza senza saltare
     } else if (!el.hidden && !el.chiude) {
       const ms = fermi.matches ? 0 : fretta || p.ms * .8; fretta = 0; el.style.pointerEvents = 'none'; posa(n, 1, ms);
-      el.chiude = setTimeout(() => { el.chiude = 0; el.hidden = true; el.style.pointerEvents = ''; dove.textContent = ''; if (n === 'foglio') $('#velo').hidden = true; if (n === 'ricetta') $('#app').style.transform = ''; }, ms);
+      el.chiude = setTimeout(() => { el.chiude = 0; el.hidden = true; el.style.pointerEvents = ''; dove.textContent = ''; if (n === 'foglio') { $('#velo').hidden = true; document.body.style.backgroundColor = ''; } if (n === 'ricetta') $('#app').style.transform = ''; }, ms);
     }
   }
   // il pannello segue il dito: i fogli verso il basso, la ricetta verso destra
