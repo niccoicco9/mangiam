@@ -55,7 +55,7 @@
 
   /* ---------- Primo avvio ---------- */
   const persona = (p, k) => `<fieldset class="persona"><legend class="sr">${esc(p.nome)}</legend>
-      <label class="campo" for="nome${k}">Nome<input id="nome${k}" data-i="nome" data-v="${k}" value="${/^Persona \d$/.test(p.nome) ? '' : esc(p.nome)}" placeholder="${k ? 'E il secondo?' : 'Come ti chiami?'}" maxlength="18" autocomplete="off"></label>
+      <label class="campo" for="nome${k}">Nome<input id="nome${k}" data-i="nome" enterkeyhint="done" data-v="${k}" value="${/^Persona \d$/.test(p.nome) ? '' : esc(p.nome)}" placeholder="${k ? 'E il secondo?' : 'Come ti chiami?'}" maxlength="18" autocomplete="off"></label>
       <h4>Mangia</h4><div class="chips">${['tutto', 'pescetariano', 'vegetariano', 'vegano'].map(d => chip('dieta', k + ':' + d, { tutto: 'Di tutto', pescetariano: 'Pesce, no carne', vegetariano: 'Vegetariano', vegano: 'Vegano' }[d], p.dieta === d)).join('')}</div>
       <h4>Allergie e intolleranze</h4><div class="chips">${Object.entries(D.allergeni).map(([a, n]) => chip('no', k + ':' + a, n, p.no.includes(a))).join('')}</div>
       <h4>Non vuole nel piatto</h4><div class="chips">${p.odia.map(o => chip('odia', k + ':' + o, esc(ING[o].nome) + ico('x:b'), true, `aria-label="Togli ${esc(ING[o].nome)}"`)).join('')}
@@ -68,7 +68,7 @@
   const stili = () => `<div class="stili">${Object.entries(STILI).map(([k, n]) => `<button data-a="stile" data-v="${k}" aria-pressed="${S.stili.includes(k)}">${tes(GUSTI[k])}<b>${n}</b></button>`).join('')}</div>`;
 
   function avvio() {
-    if (!U.passo) return `<div class="benvenuto"><div class="piatti" aria-hidden="true">${['pennepomodorini', 'salmonefinocchi', 'risozucca'].map(x => foto(RIC[x])).join('')}</div><div class="testo"><p class="logo">${marchio}mangiam</p><h1>Stasera si mangia <mark>bene</mark></h1><p>Dite dove fate la spesa e quanto volete spendere. Al resto della settimana penso io.</p>${T.daInstallare ? '<button class="primo lime" data-a="installa">Mettila sulla schermata Home</button><button class="testuale" data-a="passo" data-v="1">Usala qui nel browser</button>' : `<button class="primo lime" data-a="passo" data-v="1">Cominciamo${ico('arrow-right:b')}</button>${U.rivedi ? '<button class="testuale" data-a="tab" data-v="settimana">Torna alla settimana</button>' : '<button class="testuale" data-a="incolla">Ho ricevuto un invito</button>'}`}</div></div>`;
+    if (!U.passo) return `<div class="benvenuto"><div class="piatti" aria-hidden="true">${['pennepomodorini', 'salmonefinocchi', 'risozucca'].map(x => foto(RIC[x])).join('')}</div><div class="testo"><p class="logo">${marchio}mangiam</p><h1>Stasera si mangia <mark>bene</mark></h1><p>Dite dove fate la spesa e quanto volete spendere. Al resto della settimana penso io.</p>${T.daInstallare && !U.rivedi ? '<button class="primo lime" data-a="installa">Mettila sulla schermata Home</button><button class="testuale" data-a="passo" data-v="1">Usala qui nel browser</button>' : `<button class="primo lime" data-a="passo" data-v="1">Cominciamo${ico('arrow-right:b')}</button>${U.rivedi ? '<button class="testuale" data-a="tab" data-v="settimana">Torna alla settimana</button>' : '<button class="testuale" data-a="incolla">Ho ricevuto un invito</button>'}`}</div></div>`;
     const c = [null,
       ['Dove fate la spesa?', 'Serve a stimare il conto finale.', negozi(), ['storefront', 'arancio']],
       ['Quanto volete spendere?', 'Il menù cerca di stare sotto questa cifra.', '<div class="scatola">' + budget() + '</div><h3>Quali pasti?</h3><div class="scatola">' + pasti() + '</div>', ['wallet', 'verde']],
@@ -147,7 +147,7 @@
     return l.length ? l.map(r => { const no = S.persone.map(p => [p, L.motivo(r, p)]).filter(x => x[1]); return `<button class="ric" data-c="${r.id}" data-a="ricetta" data-v="${r.id}"><span class="cornice">${foto(r, '', 'loading="lazy" decoding="async"')}<i class="min">${r.min} min</i>${cuori(r) ? `<i class="cuore" title="Piace a ${cuori(r)}">${ico('heart:f')}</i>` : ''}</span><b>${r.nome}</b><small>${no.length ? `<span class="male">${no.map(([p, m]) => `${esc(p.nome)}: ${m}`).join(', ')}</span>` : `${costa(r)} a testa`}</small></button>`; }).join('') : `<p class="niente">${U.filtro === 'Preferite' && !t ? 'Ancora nessuna. Apri una ricetta e tocca il cuore.' : U.filtro === 'Vostre' && !t ? 'Ancora nessuna ricetta vostra. Tocca “Aggiungi” qui sopra.' : 'Nessuna ricetta trovata. Prova con un ingrediente, per esempio “zucca”.'}</p>`;
   }
   const ricette = () => `<header class="titolo"><h1>${U.scegli != null ? 'Scegli per ' + nomePasto(U.scegli) : 'Ricette'}</h1>${U.scegli != null ? '<button class="chip" data-a="annullascelta">Annulla</button>' : `<button class="chip" data-a="scrivi">${ico('plus:b')}Aggiungi</button>`}</header>
-    <label class="cerca" for="cerca">${ico('magnifying-glass:b')}<input id="cerca" data-i="cerca" type="search" placeholder="Piatto o ingrediente" value="${esc(U.cerca)}" aria-label="Cerca un piatto o un ingrediente" autocomplete="off"></label>
+    <label class="cerca" for="cerca">${ico('magnifying-glass:b')}<input id="cerca" data-i="cerca" type="search" enterkeyhint="search" placeholder="Piatto o ingrediente" value="${esc(U.cerca)}" aria-label="Cerca un piatto o un ingrediente" autocomplete="off"></label>
     ${U.scegli != null ? '' : `<button class="invito" data-a="mazzo" data-v="0"><span class="ventaglio" aria-hidden="true">${['gnocchisorr', 'shakshuka', 'pestopatate'].map(x => foto(RIC[x])).join('')}</span><span><b>Scegliete i piatti che amate</b><small>Scorri a destra se ti piace: finirà più spesso nel menù.</small></span></button>`}
     <div class="gusti scorri">${FILTRI.map(f => `<button data-a="filtro" data-v="${esc(f)}" aria-pressed="${U.filtro === f}">${tes(GUSTI[f] || GUSTI[chiaveStile(f)])}<small>${f}</small></button>`).join('')}</div><div class="griglia" id="elenco">${elenco()}</div>`;
 
@@ -222,8 +222,8 @@
     return l;
   }
   // “350 ml d'acqua a persona” dice anche quanta in tutto, per le porzioni che si stanno cucinando
-  const inTutto = (p, q) => q === 1 ? p : p.replace(/(\d+) ml(?: d[^.,:;]*?)? a persona/g, (x, ml) => { const n = Math.round(ml * q / 50) * 50; return `${x} (${n < 1000 ? n + ' ml' : String(n / 1000).replace('.', ',') + ' l'} in tutto)`; });
-  const orologi = (r, p, k) => { const l = C.minuti(p); return l.length ? `<div class="orologi">${l.map(m => { const t = C.di(r.id, k, m); return `<button class="chip${t ? ' va' : ''}" data-c="o${m}" data-a="${t ? 'timervia' : 'timer'}" data-v="${t ? t.id : `${r.id}:${k}:${m}`}" aria-label="${t ? 'Ferma il timer' : `Avvia un timer di ${m} minuti`}">${ico('clock:b')}${t ? `<b data-timer="${t.id}">${C.scritto(t)}</b>${ico('x:b')}` : m + ' min'}</button>`; }).join('')}</div>` : ''; };
+  const inTutto = (p, q) => (q === 1 ? p : p.replace(/(\d+) ml(?: d[^.,:;]*?)? a persona/g, (x, ml) => { const n = Math.round(ml * q / 50) * 50; return `${x} (${n < 1000 ? n + ' ml' : String(n / 1000).replace('.', ',') + ' l'} in tutto)`; })).replace(/\d+[-–]\d+ \w+/g, '<span class="unito">$&</span>');
+  const orologi = (r, p, k) => { const l = C.minuti(p); return l.length ? `<div class="orologi">${l.map(m => { const t = C.di(r.id, k, m); return `<button class="chip${t ? ' va' : ''}" data-c="o${m}" data-a="${t ? 'timervia' : 'timer'}" data-v="${t ? t.id : `${r.id}:${k}:${m}`}" aria-label="${t ? 'Ferma il timer' : `Avvia un timer di ${m} minuti`}">${ico('clock:b')}${t ? `<b>${t.scaduto ? '+' : ''}<i data-timer="${t.id}">${C.scritto(t)}</i></b>${ico('x:b')}` : m + ' min'}</button>`; }).join('')}</div>` : ''; };
   // i timer accesi, sopra la barra in basso, da qualunque schermata
   const accesi = () => C.attivi.map(t => `<button data-c="${t.id}" class="${t.scaduto ? 'suona' : t.ric === U.ric ? 'qui' : ''}" data-a="${t.scaduto ? 'timervia' : 'timerapri'}" data-v="${t.id}">${ico('clock:f')}<span><b>${esc(t.nome)}</b><small>${t.scaduto ? 'Pronto! Tocca per fermare' : 'Passaggio ' + (t.passo + 1)}</small></span><em>${t.scaduto ? '+' : ''}<i data-timer="${t.id}">${C.scritto(t)}</i></em></button>`).join('');
   function ricetta() {
@@ -234,7 +234,7 @@
     const tot = r.n.p * 4 + r.n.c * 4 + r.n.f * 9, macro = [['Proteine', r.n.p, 4, 'p'], ['Carboidrati', r.n.c, 4, 'c'], ['Grassi', r.n.f, 9, 'f']];
     const senza = Object.keys(r.ing).filter(x => ING[x].mio).map(x => ING[x].nome.toLowerCase());
     const dosi = dosiNeiPassi(r); let giro = 0; const archi = macro.map(([, g, k, c]) => { const q = g * k / tot * 100, a = `<circle class="${c}" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${Math.max(1, q - 3.5)} 100" stroke-dashoffset="${-giro - 1.75}"/>`; giro += q; return a; }).join('');
-    return `<div class="comandi"><button class="tondo" data-a="chiudiric" aria-label="Indietro">${ico('caret-left:b')}</button>${r.mia ? `<button class="tondo destra" data-a="modifica" data-v="${r.id}" aria-label="Modifica la ricetta">${ico('pencil-simple:b')}</button>` : ''}</div><div class="copertina" data-c="${r.id}">${foto(r, '', 'decoding="sync"')}</div><div class="corpo" data-c="corpo-${r.id}">
+    return `<div class="comandi"><b aria-hidden="true">${r.nome}</b><button class="tondo" data-a="chiudiric" aria-label="Indietro">${ico('caret-left:b')}</button>${r.mia ? `<button class="tondo destra" data-a="modifica" data-v="${r.id}" aria-label="Modifica la ricetta">${ico('pencil-simple:b')}</button>` : ''}</div><div class="copertina" data-c="${r.id}">${foto(r, '', 'decoding="sync"')}</div><div class="corpo" data-c="corpo-${r.id}">
       <h1>${r.nome}</h1>
       <div class="numeri"><p>${tes(['clock', 'blu'])}<b>${r.min}</b><small>minuti</small></p><p>${tes(['fire', 'arancio'])}<b>${kcal(r)}</b><small>kcal</small></p><p>${tes(['coins', 'giallo'])}<b>${costa(r).replace(/\s*€/, '')}</b><small>€ a testa</small></p>${r.box ? `<p>${tes(['bowl-food', 'verde'])}<b>Sì</b><small>anche domani</small></p>` : ''}</div>
       <div class="cuori">${S.persone.map((p, k) => `<button data-a="pref" data-v="${k}:${r.id}" aria-pressed="${p.pref.includes(r.id)}">${iniz(p, k)}<span>Piace a ${esc(p.nome)}</span>${ico(p.pref.includes(r.id) ? 'heart:f' : 'heart:b')}</button>`).join('')}</div>
@@ -346,7 +346,7 @@
   /* ---------- Pannelli ---------- */
   /* Ricetta, piatti da scorrere e fogli dal basso si muovono tutti così: `q` è quanto sono chiusi, da 0 (aperti) a 1.
      La stessa misura segue il dito, quindi un pannello si può afferrare anche mentre si sta muovendo. */
-  const CURVA = 'cubic-bezier(.32,.72,0,1)', fermi = matchMedia('(prefers-reduced-motion:reduce)');
+  const CURVA = 'cubic-bezier(.32,.72,0,1)', fermi = matchMedia('(prefers-reduced-motion:reduce)'), cornice = matchMedia('(min-width:600px) and (min-height:600px)'); // cornice: al computer l'app sta in un riquadro
   const PANNELLI = { ricetta: { asse: 'X', ms: 440 }, mazzo: { asse: 'Y', ms: 460 }, foglio: { asse: 'Y', ms: 420, dentro: '#dentro' } };
   let fretta = 0, presa = null, inCima = 0; // fretta: durata della prossima chiusura, quando la decide la velocità del dito
   // velocità del dito in punti al ms, sugli ultimi 100 ms: un colpo corto conta anche se il telefono manda pochi campioni
@@ -362,15 +362,20 @@
       clearTimeout(inCima); if (q === 1 || presa?.tira) $('#cima').hidden = true; else if (!q) inCima = setTimeout(() => { $('#cima').hidden = $('#foglio').hidden; }, ms);
     }
     // la fascia dell'ora è lo sfondo della pagina: prende il colore di quello che copre lo schermo
-    if (n !== 'ricetta' && innerWidth < 600) sposta(document.body, 'backgroundColor', c ? `color-mix(in srgb,${n === 'mazzo' ? `var(--bosco) ${c * 100}%` : `#04140c ${c * 66}%`},var(--bg))` : 'var(--bg)');
+    if (n !== 'ricetta' && !cornice.matches) sposta(document.body, 'backgroundColor', c ? `color-mix(in srgb,${n === 'mazzo' ? `var(--bosco) ${c * 100}%` : `#04140c ${c * 66}%`},var(--bg))` : 'var(--bg)');
     if (n === 'ricetta') sposta($('#app'), 'transform', `translateX(${(q - 1) * 28}%)`); // la pagina sotto si scosta, come in un'app
+  }
+  // scorrendo la ricetta, uscita la foto compare una barra dietro i pulsanti, e il nome del piatto quando il titolo è passato sotto
+  function oltre() {
+    const r = $('#ricetta'), corpo = r.querySelector('.corpo'); if (!corpo) return; const cima = r.getBoundingClientRect().top + 64;
+    r.classList.toggle('oltre', corpo.getBoundingClientRect().top < cima); r.classList.toggle('passato', corpo.querySelector('h1').getBoundingClientRect().bottom < cima);
   }
   function pannello(n, si, html) {
     const el = $('#' + n), p = PANNELLI[n], dove = p.dentro ? $(p.dentro) : el;
     if (si) {
       const chiuso = el.hidden, alto = n === 'foglio' && !chiuso && !el.chiude ? el.offsetHeight : 0;
       el.hidden = false; if (n === 'foglio') $('#velo').hidden = false;
-      scrivi(dove, html); if (chiuso || el.chiude) dove.scrollTop = 0; // da nascosto non avrebbe effetto
+      scrivi(dove, html); if (chiuso || el.chiude) { dove.scrollTop = 0; if (n === 'ricetta') oltre(); } // da nascosto non avrebbe effetto
       if (chiuso || el.chiude) { clearTimeout(el.chiude); el.chiude = 0; el.style.pointerEvents = ''; if (chiuso) { posa(n, 1); el.offsetHeight; el.entra = requestAnimationFrame(() => { el.entra = requestAnimationFrame(() => { el.entra = 0; posa(n, 0, p.ms); }); }); } else posa(n, 0, p.ms); } // due fotogrammi per dipingere il contenuto prima di muoverlo
       else if (alto && !presa && !el.entra && el.offsetHeight !== alto) { posa(n, 1 - alto / el.offsetHeight); el.offsetHeight; posa(n, 0, 300); } // cambia altezza senza saltare
     } else if (!el.hidden && !el.chiude) {
@@ -539,7 +544,12 @@
   }
 
   // con “Da prendere” una cosa spuntata resta un attimo barrata, poi esce dalla lista
-  let andra = 0; let disfa = null; const sparisce = (id, nome, fn) => { if (U.vista !== 'da') return; const sett = U.sett; disfa = () => { if (U.sett === sett) fn(); }; clearTimeout(andra); U.appena = id; andra = setTimeout(() => { U.appena = null; ridisegna(); }, 500); avviso(nome + ': preso', ['rimetti', 'Rimetti', id]); };
+  const richiudi = async id => {
+    const li = $(`#schermo li[data-c="${id}"],#schermo li[data-c="x${id}"]`);
+    if (li && !fermi.matches) { li.style.overflow = 'hidden'; await li.animate([{ height: li.offsetHeight + 'px', minHeight: 0, opacity: 1 }, { height: 0, minHeight: 0, opacity: 0 }], { duration: 220, easing: CURVA }).finished.catch(() => { }); li.style.overflow = ''; }
+    if (U.appena === id) { U.appena = null; ridisegna(); }
+  };
+  let andra = 0; let disfa = null; const sparisce = (id, nome, fn) => { if (U.vista !== 'da') return; const sett = U.sett; disfa = () => { if (U.sett === sett) fn(); }; clearTimeout(andra); U.appena = id; andra = setTimeout(() => richiudi(id), 450); avviso(nome + ': preso', ['rimetti', 'Rimetti', id]); };
   let fermato = null;
   // lo schermo resta acceso con una ricetta aperta o un timer che va
   const veglia = () => T.sveglio(!!U.ric || C.attivi.some(t => !t.scaduto));
@@ -558,7 +568,7 @@
     nelimina: () => { const { id } = N.bozza; N.ricorda(null); muta('Ricetta eliminata', () => { U.foglio = U.ric = null; togliRicetta(id); }); veglia(); portaFoto(); },
     nsalva: () => {
       const b = N.bozza, { r, errore, campo } = N.daBozza(b), id = b.id || 'm' + L.sigla();
-      if (errore) { b.manca = errore; disegna(); return campo ? vaiA('#' + (/^q/.test(campo) ? campo : 'n' + campo)) : undefined; }
+      if (errore) { b.manca = errore; b.dove = campo; disegna(); return campo ? vaiA('#' + (/^q/.test(campo) ? campo : 'n' + campo)) : undefined; }
       N.ricorda(null);
       muta(b.id ? 'Ricetta aggiornata' : 'Ricetta aggiunta', () => {
         S.ricette = { ...S.ricette, [id]: r }; L.registra(S.ricette);
@@ -622,7 +632,9 @@
     rimetti: () => { if (disfa) { disfa(); disfa = null; salva(); disegna(); } },
     gelo: v => { U.gelo = v; try { localStorage.setItem('mangiam-gelo', v); } catch { } disegna(); },
     vista: v => { U.vista = v; try { localStorage.setItem('mangiam-vista', v); } catch { } disegna(); },
-    casa: v => { const w = W(), si = w.casa[v] = !w.casa[v]; salva(); disegna(); if (si && v in L.DURA) avviso(`${ING[v].nome}: ce l'avete`, ['scorta', 'Quanto?', v]); },
+    casa: v => {
+      if (!W().casa[v] && !(v in L.DURA)) return muta(`${ING[v].nome}: ce l'avete`, () => { W().casa[v] = true; });
+      const w = W(), si = w.casa[v] = !w.casa[v]; salva(); disegna(); if (si && v in L.DURA) avviso(`${ING[v].nome}: ce l'avete`, ['scorta', 'Quanto?', v]); },
     scorta: v => { const c = L.inDispensa(V(), v); apriFoglio({ t: 'scorta', id: v, g: c || ING[v].conf || 500, cera: !!c }); },
     scortapiu: v => { const f = U.foglio, p = passo(f.id); f.g = Math.max(1, Math.round(f.g / p + +v)) * p; disegna(); },
     scortasalva: v => muta('Dispensa aggiornata', () => { const { id, g } = U.foglio, w = W(), n = v === '0' ? 0 : Math.round(g); if (w !== S) w.resti[id] = n; else if (n) S.dispensa[id] = { g: n, data: S.inizio }; else delete S.dispensa[id]; delete w.casa[id]; U.foglio = null; }),
@@ -688,7 +700,7 @@
   for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { if (!tira) return; const { c, d } = tira, v = lancio(tira), colpo = Math.abs(v) > .35 && Math.abs(d) > 24 && v * d > 0; tira = null; c.classList.remove('presa', 'torna'); if (t === 'pointerup' && (Math.abs(d) > 90 || colpo)) decidi(d > 0); else for (const v of ['--x', '--giro', '--si', '--no']) c.style.removeProperty(v); });
   document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'correggi') { const eur = euroScritti(U.foglio.testo); if (eur) correggi(U.foglio.id, eur); return; } const t = U.nuova.trim(); if (t) { S.extra.push({ id: L.sigla(), t, ok: false }); salva(); U.nuova = ''; disegna(); $('#nuova').focus({ preventScroll: true }); } });
   document.addEventListener('toggle', e => { if (e.target.dataset?.k) U['p' + e.target.dataset.k] = e.target.open; }, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ncerca') { e.preventDefault(); const x = N.trova(N.bozza)[0]; if (x) A.nmetti(x); return; } if (e.key === 'Escape') U.foglio ? A.chiudi() : U.mazzo ? A.chiudimazzo() : U.ric && A.chiudiric(); if (U.mazzo && e.key === 'ArrowRight') A.si(); if (U.mazzo && e.key === 'ArrowLeft') A.nope(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input') && !e.target.form && e.target.id !== 'ncerca') e.target.blur(); if (e.key === 'Enter' && e.target.id === 'ncerca') { e.preventDefault(); const x = N.trova(N.bozza)[0]; if (x) A.nmetti(x); return; } if (e.key === 'Escape') U.foglio ? A.chiudi() : U.mazzo ? A.chiudimazzo() : U.ric && A.chiudiric(); if (U.mazzo && e.key === 'ArrowRight') A.si(); if (U.mazzo && e.key === 'ArrowLeft') A.nope(); });
   function segui() { // evidenzia il giorno che si sta guardando
     if (U.tab !== 'settimana' || !S.pronto || U.rivedi) return;
     const m = $('#schermo'), y = m.getBoundingClientRect().top + 130; let g = 0;
@@ -696,7 +708,7 @@
     if (m.scrollTop + m.clientHeight >= m.scrollHeight - 4) g = 6;
     if (g !== U.g) { U.g = g; m.querySelectorAll('.giorni button').forEach((b, d) => b.setAttribute('aria-current', d === g)); }
   }
-  $('#schermo').addEventListener('scroll', segui, { passive: true });
+  $('#schermo').addEventListener('scroll', segui, { passive: true }); $('#ricetta').addEventListener('scroll', oltre, { passive: true });
   addEventListener('hashchange', async () => { if (await dalLink()) return; const h = location.hash.slice(1); if (S.pronto && h !== U.tab && ['settimana', 'ricette', 'spesa', 'noi'].includes(h)) vai(h); });
 
   // tornando nell'app dopo ore: “oggi” e “stasera” vanno ricalcolati

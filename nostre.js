@@ -49,13 +49,15 @@ window.Nostre = (() => {
   }
   function scheda(b, k) {
     const { esc, ico, tes, chip, inter, REPARTI } = k, f = url(b.foto), n = b.nuovo;
+    // quello che manca si dice accanto al suo campo
+    const avviso = dove => b.manca && b.dove === dove ? `<p class="male" role="alert">${ico('warning:f')}${esc(b.manca)}</p>` : '';
     const riga = ({ i, q }) => { const u = unita(i), x = ING[i]; return `<li data-c="r${i}">${tes(REPARTI[x.rep] || REPARTI[7])}<label for="q${i}">${x.nome}</label>${u ? `<input id="q${i}" data-i="ndose" data-v="${i}" inputmode="decimal" enterkeyhint="done" value="${esc(q)}" placeholder="0" autocomplete="off"><small>${u[1]}</small>` : '<small class="qb">q.b.</small>'}<button class="tondo" data-a="nvia" data-v="${i}" aria-label="Togli ${x.nome}">${ico('x:b')}</button></li>`; };
     return `<h2>${b.id ? 'Modifica ricetta' : 'Una vostra ricetta'}</h2>
       <label class="fotina" for="nfoto">${f ? `<img class="foto" src="${f}" alt="">` : `<span class="foto disegno">${P.svg({ id: b.id || 'bozza', img: L.disegno(b.tipo, b.righe.map(r => r.i)) })}</span>`}<span>${ico('camera:b')}${f ? 'Cambia foto' : 'Aggiungi una foto'}</span><input id="nfoto" data-i="nfoto" type="file" accept="image/*" class="sr"></label>
-      <div class="modulo"><label class="campo" for="nnome">Nome<input id="nnome" data-i="nnome" value="${esc(b.nome)}" maxlength="60" placeholder="Per esempio: lasagne della nonna" autocomplete="off"></label>
+      <div class="modulo"><label class="campo" for="nnome">Nome<input id="nnome" data-i="nnome" enterkeyhint="done" value="${esc(b.nome)}" maxlength="60" placeholder="Per esempio: lasagne della nonna" autocomplete="off"></label>${avviso('nome')}
       <h4>Che piatto è?</h4><div class="chips">${Object.entries(TIPI).map(([t, nome]) => chip('ntipo', t, nome, b.tipo === t)).join('')}</div>
       <div class="coppia"><label class="campo" for="nmin">Minuti<input id="nmin" data-i="nmin" inputmode="numeric" maxlength="3" value="${esc(b.min)}" placeholder="30" autocomplete="off"></label>
-        <div class="campo"><span id="nperche">Dosi per</span><div class="conta" role="group" aria-labelledby="nperche"><button class="tondo" data-a="nper" data-v="-1" aria-label="Meno persone" ${b.per < 2 ? 'disabled' : ''}>${ico('minus:b')}</button><b>${b.per}</b><button class="tondo" data-a="nper" data-v="1" aria-label="Più persone" ${b.per > 11 ? 'disabled' : ''}>${ico('plus:b')}</button></div></div></div></div>
+        <div class="campo"><span id="nperche">Dosi per</span><div class="conta" role="group" aria-labelledby="nperche"><button class="tondo" data-a="nper" data-v="-1" aria-label="Meno persone" ${b.per < 2 ? 'disabled' : ''}>${ico('minus:b')}</button><b>${b.per}</b><button class="tondo" data-a="nper" data-v="1" aria-label="Più persone" ${b.per > 11 ? 'disabled' : ''}>${ico('plus:b')}</button></div></div></div>${avviso('min')}</div>
       <div class="modulo"><h3>Ingredienti</h3><p>Quantità per ${b.per === 1 ? 'una persona' : b.per + ' persone'}, frutta e verdura già pulite.</p>${b.righe.length ? `<ul class="dosi">${b.righe.map(riga).join('')}</ul>` : ''}
       ${n ? `<div class="nuovoing" data-c="nuovo"><label class="campo" for="ninome">Ingrediente nuovo<input id="ninome" data-i="ninome" value="${esc(n.nome)}" maxlength="40" autocomplete="off"></label>
         <h4>Che cos'è?</h4><div class="chips">${Object.entries(GENERI).map(([g, nome]) => chip('ngenere', g, nome, n.tipo === g)).join('')}</div>
@@ -63,12 +65,12 @@ window.Nostre = (() => {
         <label class="campo" for="nrep">Reparto<select id="nrep" data-i="nrep">${D.reparti.map((nome, r) => `<option value="${r}" ${n.rep === r ? 'selected' : ''}>${nome}</option>`).join('')}</select></label>
         <div class="coppia"><label class="campo" for="neur">Prezzo in €<input id="neur" data-i="neur" inputmode="decimal" value="${esc(n.eur)}" placeholder="se lo sai" autocomplete="off"></label><label class="campo" for="nconf">Per quanti grammi<input id="nconf" data-i="nconf" inputmode="numeric" value="${esc(n.conf)}" placeholder="1000" autocomplete="off"></label></div>
         <div class="due"><button class="chip" data-a="nannulla">Annulla</button><button class="chip pieno" data-a="ncrea" ${n.nome.trim() && n.tipo ? '' : 'disabled'}>Aggiungi</button></div></div>`
-      : `<label class="cerca" for="ncerca">${ico('magnifying-glass:b')}<input id="ncerca" data-i="ncerca" type="search" enterkeyhint="done" value="${esc(b.cerca)}" placeholder="Aggiungi un ingrediente" autocomplete="off" aria-label="Cerca un ingrediente da aggiungere"></label><div id="trovati">${elencoTrovati(b, k)}</div>`}
+      : `<label class="cerca" for="ncerca">${ico('magnifying-glass:b')}<input id="ncerca" data-i="ncerca" type="search" enterkeyhint="done" value="${esc(b.cerca)}" placeholder="Aggiungi un ingrediente" autocomplete="off" aria-label="Cerca un ingrediente da aggiungere"></label>${avviso('cerca')}<div id="trovati">${elencoTrovati(b, k)}</div>`}
       </div>
       <div class="modulo"><label class="campo" for="npassi">Come si fa<textarea id="npassi" data-i="npassi" rows="5" maxlength="5000" placeholder="Un passaggio per riga">${esc(b.passi)}</textarea></label></div>
       ${inter('nbox', 'Buona anche il giorno dopo', 'Può diventare il pranzo con gli avanzi', b.box)}
       <div class="riepilogo" id="riepilogo">${riepilogo(b, k)}</div>
-      ${b.manca ? `<p class="male" role="alert">${ico('warning:f')}${esc(b.manca)}</p>` : ''}
+      ${/^(nome|min|cerca)$/.test(b.dove) ? '' : avviso(b.dove)}
       <button class="primo" data-a="nsalva">Salva la ricetta</button>
       ${b.id ? '<button class="testuale rosso" data-a="nelimina">Elimina la ricetta</button>' : b.nome || b.righe.length || b.foto || b.passi ? '<button class="testuale" data-a="nbutta">Butta la bozza</button>' : ''}`;
   }

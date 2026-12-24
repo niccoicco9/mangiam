@@ -102,7 +102,7 @@ input[type=range]::-moz-range-thumb{width:27px;height:27px;border-radius:50%;bac
 .persona h4{font:600 15px/1.3 Figtree,sans-serif;color:var(--tenue);margin-top:8px}
 .campo{display:grid;gap:6px;font-weight:600;font-size:15px;color:var(--tenue)}
 input:not([type=range]),select{min-height:50px;border-radius:16px;border:0;background:var(--campo);padding:0 16px;font-size:16px;color:var(--ink);width:100%}
-select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:600}
+select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:600;-webkit-appearance:none;appearance:none;padding-right:42px;background:var(--campo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' fill='none' stroke='%237a8a80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6l4-4 4 4M2 12l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 16px center}
 .stili{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stili button{display:grid;gap:12px;padding:14px;border-radius:22px;background:var(--carta);box-shadow:inset 0 0 0 1.5px var(--linea)}
 .stili b{font-size:16px;line-height:1.2}
@@ -215,7 +215,10 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #ricetta{position:absolute;inset:0;z-index:4;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-shadow:0 0 40px #04140c40}
 @keyframes sale{from{transform:translateY(48px);opacity:0}}@keyframes scende{to{transform:translateY(48px);opacity:0}}
 #avviso.esce{animation:scende .2s ease-in forwards;pointer-events:none}
-.copertina{height:min(50vh,430px);position:relative}.comandi{position:sticky;top:0;height:0;z-index:3}.comandi .tondo{position:absolute;top:14px;left:14px;background:#ffffffeb;color:#10231a;box-shadow:0 4px 14px #06180f33}
+.copertina{height:min(50vh,430px);position:relative}.comandi{position:sticky;top:0;height:0;z-index:3}.comandi .tondo{position:absolute;top:10px;left:14px;background:light-dark(#ffffffeb,#14201aeb);color:light-dark(#10231a,#fff);box-shadow:0 4px 14px #06180f33;transition:background-color .2s,box-shadow .2s}
+.comandi::before{content:"";position:absolute;top:0;left:0;right:0;height:64px;background:var(--bg);box-shadow:0 1px 0 var(--linea)}.comandi b{position:absolute;top:0;left:70px;right:70px;text-align:center;font:800 18px/64px var(--tit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comandi::before,.comandi b{opacity:0;pointer-events:none;transition:opacity .2s}.oltre .comandi::before,.passato .comandi b{opacity:1}.oltre .comandi .tondo{background:var(--campo);color:var(--ink);box-shadow:none}
+.unito{white-space:nowrap}
 .corpo{position:relative;margin-top:-36px;border-radius:36px 36px 0 0;background:var(--bg);padding:26px 16px 0;display:grid;gap:16px}
 .corpo h1{font-size:clamp(31px,9vw,38px);padding:0 4px}
 .numeri{display:flex;gap:8px}.numeri p{flex:1;background:var(--carta);border-radius:22px;padding:11px 4px 12px;display:grid;justify-items:center;box-shadow:var(--ombra);text-align:center}.numeri b{font:800 21px/1.1 var(--tit);margin-top:8px}.numeri small{font-size:13px;line-height:1.2}
@@ -236,7 +239,8 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #foglio::after{content:"";position:absolute;top:calc(100% - 1px);left:0;right:0;height:80px;background:var(--bg)}
 /* Safari colora la zona dietro la sua barra come l'elemento fisso che tocca il fondo; senza, prende quello che le passa sotto scorrendo, o lo sfondo scuro dietro un foglio */
 #cima{position:fixed;left:0;right:0;top:0;height:6px;background:color-mix(in srgb,#04140c 66%,var(--bg));z-index:8;pointer-events:none}@media (min-width:600px){#cima,#fondo{display:none}}
-#fondo{position:fixed;left:0;right:0;bottom:0;height:6px;background:var(--bg);z-index:8;pointer-events:none}@media (display-mode:standalone){#fondo{display:none}}
+#fondo{position:fixed;left:0;right:0;bottom:0;height:6px;background:var(--bg);z-index:8;pointer-events:none}@media (display-mode:standalone){#fondo{display:none}.titolo{padding-top:28px}} /* dalla schermata Home iOS sfuma i primi punti sotto l'ora */
+#schermo:has(#cerca:focus) .invito,#schermo:has(#cerca:not(:placeholder-shown)) .invito{display:none}
 #tel:has(.benvenuto,#mazzo:not([hidden])) #fondo{display:none}body:has(.benvenuto){background:var(--bosco)}
 .scrive #dentro{padding-bottom:calc(var(--tastiera) + 18px)}.scrive #schermo{padding-bottom:calc(var(--tastiera) + 24px)}
 .maniglia{flex:none;height:30px;display:grid;place-items:center;touch-action:none;cursor:grab}.maniglia::before{content:"";width:42px;height:5px;border-radius:3px;background:light-dark(#c3cec6,#405148)}
@@ -256,7 +260,8 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #avviso button{min-height:44px;padding:0 14px;color:var(--lime);font-weight:700}
 
 /* sul computer: a misura di telefono */
-@media(min-width:600px){body{background:light-dark(#dfe8da,#060b08);display:grid;place-items:center}#tel{width:402px;height:min(860px,calc(100% - 32px));margin:0;border-radius:48px;box-shadow:0 0 0 10px #10231a,0 40px 80px #06180f40}.eroe{height:390px}.copertina{height:380px}.benvenuto h1{font-size:52px}}
+@media (max-height:599px) and (min-width:600px){#tel{max-width:600px;margin-inline:auto}} /* telefono in orizzontale */
+@media (min-width:600px) and (min-height:600px){body{background:light-dark(#dfe8da,#060b08);display:grid;place-items:center}#tel{width:402px;height:min(860px,calc(100% - 32px));margin:0;border-radius:48px;box-shadow:0 0 0 10px #10231a,0 40px 80px #06180f40}.eroe{height:390px}.copertina{height:380px}.benvenuto h1{font-size:52px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Le vostre ricette */
