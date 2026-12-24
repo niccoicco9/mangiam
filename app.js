@@ -57,9 +57,9 @@
   const NEGLI_ALTRI = new Set([...Object.keys(D.frutta), ...[...D.contorni, ...Object.values(L.CIBO)].flatMap(x => Object.keys(x.ing))]);
   // le fette senza glutine si propongono solo a chi ne ha bisogno, o se le ha già scelte
   const proponibile = (c, p, scelta) => !L.motivo(c, p) && (c.id !== 'fettesg' || scelta || p.no.includes('glutine'));
-  const frutti = l => l.map(f => ING[f].nome.toLowerCase()).join(' e ');
-  // le scelte in corso, salvate solo alla fine: in U.oltre = { p: [{ b, m, frutta }, …], contorni }
-  const bozzaOltre = () => ({ contorni: S.contorni, p: S.persone.map(p => {
+  const frutti = l => l.map(f => ING[f].nome.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1');
+  // le scelte in corso, salvate solo alla fine: in U.oltre = { p: [{ b, m, frutta }, …], contorni, budget }
+  const bozzaOltre = () => ({ contorni: S.contorni, budget: S.budget, p: S.persone.map(p => {
     const va = (tutti, id) => !L.motivo(tutti[id], p);
     return p.col ? { b: L.beve(p)?.id || '', m: L.cibi(p), frutta: p.frutta ?? 2 } : { b: va(L.BERE, 'caffellatte') ? 'caffellatte' : 'caffe', m: ['biscotti', 'fette', 'fettesg'].filter(x => va(L.CIBO, x)).slice(0, 1), frutta: 2 };
   }) });
@@ -86,7 +86,7 @@
   // come cambia il conto con le scelte in corso
   function contoOltre() {
     const Z = structuredClone(S), w = U.sett && Z.prossima ? () => L.dopo(Z) : () => Z, prima = L.spesa(w()).totale; conOltre(Z, U.oltre); const poi = L.spesa(w()).totale;
-    return `<p class="meta" aria-live="polite">${Math.abs(poi - prima) < .05 ? `La spesa di questa settimana resta ${euro(poi)}.` : `La spesa di ${U.sett && Z.prossima ? 'quella settimana' : 'questa settimana'} passa da ${euro(prima)} a <b>${euro(poi)}</b>.`} ${poi > S.budget ? `Sono ${euro(poi - S.budget)} oltre il budget: poi tocca “Rimescola” e cerco piatti che ci stiano.` : 'Dentro il budget.'}</p>`;
+    return `<p class="meta" aria-live="polite">${Math.abs(poi - prima) < .05 ? `La spesa di questa settimana resta ${euro(poi)}.` : `La spesa di ${U.sett && Z.prossima ? 'quella settimana' : 'questa settimana'} passa da ${euro(prima)} a <b>${euro(poi)}</b>.`} ${poi > U.oltre.budget ? `Sono ${euro(poi - U.oltre.budget)} oltre il budget: poi tocca “Rimescola” e cerco piatti che ci stiano.` : 'Dentro il budget.'}</p>`;
   }
   const abitudini = p => { const cibo = L.cibi(p).map(x => L.CIBO[x].nome.toLowerCase()).join(' o '), beve = L.beve(p)?.nome.toLowerCase();
     return maiusc([beve, cibo].filter(Boolean).join(' con ') || 'niente colazione a casa') + ', ' + (p.frutta ? p.frutta > 1 ? p.frutta + ' frutti al giorno' : 'un frutto al giorno' : 'niente frutta'); };
@@ -108,8 +108,8 @@
         <select id="odia${k}" data-i="odia" data-v="${k}" aria-label="Aggiungi un ingrediente che ${esc(p.nome)} non vuole"><option value="">Aggiungi ingrediente</option>${Object.entries(ING).filter(([i, x]) => (!x.base || i === 'capperi') && (NEGLI_ALTRI.has(i) || D.ricette.some(r => i in r.ing)) && !p.odia.includes(i)).sort((a, b) => a[1].nome.localeCompare(b[1].nome, 'it')).map(([i, x]) => `<option value="${i}">${x.nome}</option>`).join('')}</select></div>
       <h4>Porzione</h4><div class="seg">${[[.8, 'Leggera'], [1, 'Normale'], [1.25, 'Abbondante']].map(([v, n]) => `<button data-a="app" data-v="${k}:${v}" aria-pressed="${p.app === v}">${n}</button>`).join('')}</div></fieldset>`;
   const negozi = () => `<div class="negozi">${D.negozi.map(n => `<button data-a="negozio" data-v="${n.id}" aria-pressed="${S.negozio === n.id}"><span><b>${n.nome}</b><small>${n.discount ? 'prezzi bassi' : 'prezzi medi'}</small></span><i>${ico('check:b')}</i></button>`).join('')}</div>`;
-  const pieno = () => `--q:${(S.budget - 30) / 120 * 100}%`;
-  const budget = () => `<div class="budget"><output id="valbudget" for="budget">${S.budget} €</output><small>a settimana, per tutti e due</small><input type="range" id="budget" data-i="budget" min="30" max="150" step="5" value="${S.budget}" style="${pieno()}" aria-label="Budget settimanale in euro"></div>`;
+  const pieno = b => `--q:${(b - 30) / 120 * 100}%`;
+  const budget = (b = S.budget) => `<div class="budget"><output id="valbudget" for="budget">${b} €</output><small>a settimana, per tutti e due</small><input type="range" id="budget" data-i="budget" min="30" max="150" step="5" value="${b}" style="${pieno(b)}" aria-label="Budget settimanale in euro"></div>`;
   const pasti = () => `<div class="seg">${[[1, 'Pranzi e cene'], [0, 'Solo cene']].map(([v, n]) => `<button data-a="pranzi" data-v="${v}" aria-pressed="${S.pranzi === !!v}">${n}</button>`).join('')}</div>${S.pranzi ? inter('avanzi', 'Pranzo con gli avanzi', 'Nei giorni feriali: cucinate la sera e il pranzo del giorno dopo è pronto', S.avanzi) : ''}`;
   const stili = () => `<div class="stili">${Object.entries(STILI).map(([k, n]) => `<button data-a="stile" data-v="${k}" aria-pressed="${S.stili.includes(k)}">${tes(GUSTI[k])}<b>${n}</b></button>`).join('')}</div>`;
 
@@ -303,9 +303,9 @@
     if (f.t === 'quando') return `<h2>Quando?</h2><p>${RIC[f.r].nome} prende il posto del piatto previsto.</p><div class="posti">${W().slot.map((s, i) => { const q = L.ricettaDi(W(), i); return s.spento || L.ceduto(W(), i) ? '' : `<button data-a="usa" data-v="${i}:${f.r}">${q && L.attivo(s) ? foto(q) : tes(['house-line', 'blu'])}<span><b>${maiusc(nomePasto(i))}</b><small>${L.attivo(s) ? q?.nome || 'Vuoto' : 'Fuori casa'}</small></span></button>`; }).join('')}</div>`;
     if (f.t === 'scambia') { const w = W(), r = L.ricettaDi(w, f.i); return `<h2>Scambia con</h2><p>${r.nome} va nel giorno che scegli, e quel piatto viene ${nomePasto(f.i)}.</p><div class="posti">${scambi(f.i).map(k => { const q = L.ricettaDi(w, k); return `<button data-a="scambia" data-v="${f.i}:${k}">${foto(q)}<span><b>${maiusc(nomePasto(k))}</b><small>${q.nome}</small></span></button>`; }).join('')}</div><button class="testuale" data-a="opz" data-v="${f.i}">Indietro</button>`; }
     if (f.t === 'prezzo') return foglioPrezzo(f);
-    if (f.t === 'oltre') return `<h2>Oltre ai piatti</h2><p>Quello che scegliete entra nella lista della spesa. I giorni già passati restano fuori.</p>${sceltaOltre()}<h3>Budget</h3><div class="scatola">${budget()}</div>${contoOltre()}<button class="primo" data-a="osalva">Salva</button><button class="testuale" data-a="chiudi">Annulla</button>`;
-    if (f.t === 'giornata') { const w = W(), s = w.slot[f.i], ora = L.mese(w, f.i), l = Object.keys(D.frutta).filter(x => s.fr?.includes(x) || (L.stagione({ ing: { [x]: 1 } }, ora) && S.persone.some(p => p.frutta && L.buonaPer(x, p))));
-      return `<h2>${maiusc(giorno(s.d, { weekday: 'long' }))}</h2>${S.persone.map((p, k) => { if (!L.haColazione(p)) return ''; const c = s.col?.[k] || 0, va = Object.values(L.CIBO).filter(x => proponibile(x, p, p.col.m.includes(x.id) || x.id === c)), sue = va.filter(x => p.col.m.includes(x.id)), mostra = f.tutte ? va : va.filter(x => sue.includes(x) || x.id === c);
+    if (f.t === 'oltre') return `<h2>Oltre ai piatti</h2><p>Quello che scegliete entra nella lista della spesa. I giorni già passati restano fuori.</p>${sceltaOltre()}<h3>Budget</h3><div class="scatola">${budget(U.oltre.budget)}</div>${contoOltre()}<button class="primo" data-a="osalva">Salva</button><button class="testuale" data-a="chiudi">Annulla</button>`;
+    if (f.t === 'giornata') { const w = W(), s = w.slot[f.i], visti = f.visti ||= [...(s.col || [])], ora = L.mese(w, f.i), l = Object.keys(D.frutta).filter(x => s.fr?.includes(x) || (L.stagione({ ing: { [x]: 1 } }, ora) && S.persone.some(p => p.frutta && L.buonaPer(x, p))));
+      return `<h2>${maiusc(giorno(s.d, { weekday: 'long' }))}</h2>${S.persone.map((p, k) => { if (!L.haColazione(p)) return ''; const c = s.col?.[k] || 0, va = Object.values(L.CIBO).filter(x => proponibile(x, p, p.col.m.includes(x.id) || x.id === c || x.id === visti[k])), sue = va.filter(x => p.col.m.includes(x.id)), mostra = f.tutte ? va : va.filter(x => sue.includes(x) || x.id === c || x.id === visti[k]);
         return `<h3>${iniz(p, k)}Colazione di ${esc(p.nome)}</h3><div class="chips">${mostra.map(x => chip('gcol', `${k}:${x.id}`, x.nome, c === x.id)).join('')}${p.col.b ? chip('gcol', k + ':niente', 'Solo ' + L.beve(p).nome.toLowerCase(), c === 'niente') : ''}${chip('gcol', k + ':', 'Fuori casa', !c)}</div>`; }).join('')}
         ${f.tutte || !S.persone.some(L.haColazione) ? '' : `<button class="chip" data-a="gtutte">${ico('plus:b')}Altre colazioni</button>`}
         ${S.persone.some(p => p.frutta) ? `<h3>${tes(['orange', 'arancio'])}Frutta</h3><div class="chips">${l.map(x => chip('gfrutta', x, ING[x].nome, s.fr?.includes(x))).join('')}</div>` : ''}
@@ -533,8 +533,11 @@
         const via = document.createDocumentFragment(); via.append(...m.childNodes); tenute[m.className] = via;
         m.className = c; if (tenute[c]) m.append(tenute[c]);
       }
+      // quello che si sta guardando resta fermo anche se sopra compare o sparisce qualcosa: Safari da solo lo fa solo a metà
+      const tetto = m.getBoundingClientRect().top, fermo = !su && c === 'settimana' && m.scrollTop > 0 && [...m.querySelectorAll('.di')].find(x => x.getBoundingClientRect().bottom > tetto), prima = fermo && fermo.getBoundingClientRect().top;
       scrivi(m, html);
       if (su) m.scrollTop = 0;
+      else if (fermo?.isConnected) { const d = fermo.getBoundingClientRect().top - prima; if (d) m.scrollTop += d; }
       $('#barra').hidden = inizio;
       scrivi($('#barra'), [['settimana', 'Settimana'], ['ricette', 'Ricette'], ['spesa', 'Spesa'], ['noi', 'Noi due']].map(([k, n]) => `<button data-a="tab" data-v="${k}" ${U.tab === k ? 'aria-current="page"' : ''}>${ico(TAB[k] + (U.tab === k ? ':f' : ''))}<span>${n}</span></button>`).join(''));
       pannello('ricetta', U.ric, ricetta()); pannello('mazzo', U.mazzo, mazzo()); pannello('foglio', U.foglio, foglio());
@@ -652,7 +655,7 @@
       vai(v); },
     inizio: () => { U.rivedi = true; U.passo = 0; U.oltre = null; U.ric = U.foglio = null; disegna(true); },
     passo: v => { U.passo = +v; if (U.passo === 5) U.oltre ||= bozzaOltre(); disegna(true); },
-    crea: () => { const c = S.pronto; muta('', () => { if (U.oltre) { conOltre({ ...S, slot: [], prossima: null }, U.oltre); S.contorni = U.oltre.contorni; } daOggi(); S.pronto = true; }); U.scroll = {}; vai('settimana'); U.oltre = null; if (c) avviso('Nuova settimana pronta', true); },
+    crea: () => { const c = S.pronto; muta('', () => { if (U.oltre) { conOltre({ ...S, slot: [], prossima: null }, U.oltre); S.contorni = U.oltre.contorni; } daOggi(); S.pronto = true; }); vai('settimana'); U.scroll = {}; $('#schermo').scrollTop = 0; U.oltre = null; if (c) avviso('Nuova settimana pronta', true); },
     negozio: v => { S.negozio = v; salva(); disegna(); },
     dieta: v => { const [k, d] = v.split(':'); S.persone[k].dieta = d; sistema(); salva(); disegna(); },
     no: v => { cambiaPersona(v, 'no'); sistema(); salva(); disegna(); }, odia: v => { cambiaPersona(v, 'odia'); sistema(); salva(); disegna(); },
@@ -702,7 +705,7 @@
     omangia: v => { const [k, x] = v.split(':'), l = U.oltre.p[k].m, n = l.indexOf(x); n < 0 ? l.push(x) : l.splice(n, 1); disegna(); },
     ofrutta: v => { const [k, n] = v.split(':'); U.oltre.p[k].frutta = +n; disegna(); },
     ocontorni: () => { U.oltre.contorni = !U.oltre.contorni; disegna(); },
-    osalva: () => { const b = U.oltre; muta('Fatto: è già tutto nella spesa', () => { conOltre(S, b); U.foglio = null; }); },
+    osalva: () => { const b = U.oltre; muta('Fatto: è già tutto nella spesa', () => { conOltre(S, b); S.budget = b.budget; U.foglio = null; }); },
     fissa: () => { const s = W().slot[U.foglio.i]; s.fisso = !s.fisso; salva(); disegna(); },
     tutte: v => { U.foglio = null; vai('ricette'); U.scegli = +v; U.filtro = 'Tutte'; U.cerca = ''; disegna(true); },
     annullascelta: () => vai('settimana'),
@@ -751,7 +754,7 @@
   document.addEventListener('input', e => {
     const { i, v } = e.target.dataset || {};
     if (i === 'nome') { S.persone[v].nome = e.target.value.trim() || 'Persona ' + (+v + 1); salva(); }
-    if (i === 'budget') { S.budget = +e.target.value; e.target.closest('.budget').querySelector('output').textContent = S.budget + ' €'; e.target.style = pieno(); salva(); }
+    if (i === 'budget') { const b = +e.target.value, bozza = U.foglio?.t === 'oltre'; (bozza ? U.oltre : S).budget = b; e.target.closest('.budget').querySelector('output').textContent = b + ' €'; e.target.style = pieno(b); if (!bozza) salva(); }
     if (i === 'nuova') U.nuova = e.target.value;
     if (i === 'pagato') { U.foglio.testo = e.target.value; $('#correggi .primo').disabled = !euroScritti(U.foglio.testo); }
     if (i === 'ricevuta') { const f = U.foglio; f.testo = e.target.value; if (f.testo.trim()) ricevi(f.testo).then(ok => { if (!ok && U.foglio === f && !f.male) { f.male = true; disegna(); } }); }
