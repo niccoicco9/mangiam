@@ -38,13 +38,13 @@ window.Timer = (() => {
     if (l.some(t => t.scaduto && -resta(t) < SUONA) && ora - ultimo > 1600 && !document.hidden) { ultimo = ora; suona(); }
     if (cambiato) app(); else for (const e of document.querySelectorAll('[data-timer]')) { const t = l.find(t => t.id === e.dataset.timer), s = t && scritto(t); if (s && e.textContent !== s) e.textContent = s; }
   }
-  function gira() { clearInterval(orologio); orologio = l.length ? setInterval(batti, 250) : 0; if (!l.some(t => t.scaduto)) zitto(); }
+  function gira() { clearInterval(orologio); orologio = l.length ? setInterval(batti, 250) : 0; if (!l.some(t => t.scaduto)) zitto(); if (!l.length) audio?.suspend?.(); }
 
   // `dove`: settimana e pasto da cui si cucina, oppure le porzioni scelte, per ritrovare le stesse dosi
   const di = (ric, passo, min) => l.find(t => t.ric === ric && t.passo === passo && t.min === min);
   function avvia(ric, passo, min, nome, dove) { prepara(); l.push({ id: 't' + Date.now().toString(36), ric, passo, min, nome, ...dove, fine: Date.now() + min * 60000 }); ricorda(); gira(); }
   function togli(id) { const t = l.find(t => t.id === id); l = l.filter(x => x !== t); ricorda(); gira(); return t; }
-  function rimetti(t) { l.push(t); ricorda(); gira(); }
+  function rimetti(t) { prepara(); l.push(t); ricorda(); gira(); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && l.length) { app(); batti(); } });
   return { minuti, di, avvia, togli, rimetti, scritto, get attivi() { return l; }, comincia: f => { app = f; gira(); } };
 })();

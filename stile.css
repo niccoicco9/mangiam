@@ -132,7 +132,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .risp{margin:12px 14px 0;width:calc(100% - 28px)}
 .nota{margin:14px 14px 0;padding:14px 14px 14px 18px;border-radius:24px;background:var(--lime);color:var(--su-lime);display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}.nota .chip{flex:none;background:var(--bosco);color:#fff}
 .tit{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:28px 20px 4px;font-size:27px}.tit small{font:600 15px Figtree,sans-serif;letter-spacing:0}
-.giorni{position:sticky;top:0;z-index:2;padding:10px 14px;background:linear-gradient(var(--bg) 80%,transparent)}
+.giorni{position:sticky;top:0;z-index:2;padding:10px 14px;background:linear-gradient(var(--bg) 92%,transparent)}
 .giorni div{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--carta);border-radius:24px;padding:5px;box-shadow:var(--ombra)}
 .giorni button{display:grid;justify-items:center;align-content:center;min-height:54px;border-radius:19px}.giorni b{font:800 19px/1.1 var(--tit)}.giorni small{font-size:13px}
 .giorni [aria-current=true]{background:var(--lime);color:var(--su-lime)}.giorni [aria-current=true] small{color:inherit}
@@ -215,11 +215,11 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #ricetta{position:absolute;inset:0;z-index:4;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-shadow:0 0 40px #04140c40}
 @keyframes sale{from{transform:translateY(48px);opacity:0}}@keyframes scende{to{transform:translateY(48px);opacity:0}}
 #avviso.esce{animation:scende .2s ease-in forwards;pointer-events:none}
-.copertina{height:min(50vh,430px);position:relative}.copertina .tondo{position:absolute;top:14px;left:14px;background:#ffffffeb;color:#10231a;box-shadow:0 4px 14px #06180f33}
+.copertina{height:min(50vh,430px);position:relative}.comandi{position:sticky;top:0;height:0;z-index:3}.comandi .tondo{position:absolute;top:14px;left:14px;background:#ffffffeb;color:#10231a;box-shadow:0 4px 14px #06180f33}
 .corpo{position:relative;margin-top:-36px;border-radius:36px 36px 0 0;background:var(--bg);padding:26px 16px 0;display:grid;gap:16px}
 .corpo h1{font-size:clamp(31px,9vw,38px);padding:0 4px}
 .numeri{display:flex;gap:8px}.numeri p{flex:1;background:var(--carta);border-radius:22px;padding:11px 4px 12px;display:grid;justify-items:center;box-shadow:var(--ombra);text-align:center}.numeri b{font:800 21px/1.1 var(--tit);margin-top:8px}.numeri small{font-size:13px;line-height:1.2}
-.cuori{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cuori button{display:flex;align-items:center;gap:9px;padding:8px 12px 8px 8px;border-radius:28px;background:var(--carta);box-shadow:var(--ombra);min-height:54px;font-weight:600;font-size:15px;line-height:1.15}.cuori span:nth-child(2){flex:1;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.cuori{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cuori button{display:flex;align-items:center;gap:9px;padding:8px 12px 8px 8px;border-radius:28px;background:var(--carta);box-shadow:var(--ombra);min-height:54px;font-weight:600;font-size:15px;line-height:1.15}.cuori span:nth-child(2){flex:1;overflow-wrap:anywhere}
 .cuori .iniz{width:38px;height:38px;font-size:18px}.cuori .ico{width:22px;height:22px;color:var(--tenue)}.corpo .cuori [aria-pressed=true] .ico{color:var(--pom)}
 .corpo section{background:var(--carta);border-radius:30px;padding:20px 18px;box-shadow:var(--ombra);display:grid;gap:12px}
 .meta{color:var(--tenue);font-size:15px}.fila{display:flex;justify-content:space-between;align-items:center;gap:10px}.fila+.meta{margin-top:-8px}
@@ -234,9 +234,10 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #velo{position:absolute;inset:0;background:#04140ca8;z-index:6;touch-action:none}
 #foglio{position:absolute;left:0;right:0;bottom:0;max-height:calc(90% + var(--tastiera,0px)*.1);background:var(--bg);border-radius:36px 36px 0 0;z-index:7;display:flex;flex-direction:column}
 #foglio::after{content:"";position:absolute;top:calc(100% - 1px);left:0;right:0;height:80px;background:var(--bg)}
-/* Safari colora la zona dietro la sua barra come l'elemento fisso che tocca il fondo, se no come lo sfondo della pagina, che qui è scuro */
+/* Safari colora la zona dietro la sua barra come l'elemento fisso che tocca il fondo; senza, prende quello che le passa sotto scorrendo, o lo sfondo scuro dietro un foglio */
 #cima{position:fixed;left:0;right:0;top:0;height:6px;background:color-mix(in srgb,#04140c 66%,var(--bg));z-index:8;pointer-events:none}@media (min-width:600px){#cima,#fondo{display:none}}
 #fondo{position:fixed;left:0;right:0;bottom:0;height:6px;background:var(--bg);z-index:8;pointer-events:none}@media (display-mode:standalone){#fondo{display:none}}
+#tel:has(.benvenuto,#mazzo:not([hidden])) #fondo{display:none}body:has(.benvenuto){background:var(--bosco)}
 .scrive #dentro{padding-bottom:calc(var(--tastiera) + 18px)}.scrive #schermo{padding-bottom:calc(var(--tastiera) + 24px)}
 .maniglia{flex:none;height:30px;display:grid;place-items:center;touch-action:none;cursor:grab}.maniglia::before{content:"";width:42px;height:5px;border-radius:3px;background:light-dark(#c3cec6,#405148)}
 #dentro{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 18px max(18px,env(safe-area-inset-bottom,0px));display:grid;align-content:start;gap:14px;scrollbar-width:none;transition:padding-bottom .3s cubic-bezier(.32,.72,0,1)}
@@ -259,7 +260,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Le vostre ricette */
-.copertina .destra{left:auto;right:14px}
+.comandi .destra{left:auto;right:14px}
 .fotina{display:block;position:relative;height:210px;border-radius:28px;overflow:hidden;box-shadow:var(--ombra);cursor:pointer}
 .fotina .foto{border-radius:0}.fotina>span:not(.foto){position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:22px;background:var(--lime);color:var(--su-lime);font-weight:700;font-size:15px;white-space:nowrap}
 .fotina:focus-within{outline:3px solid var(--segno);outline-offset:2px}
@@ -289,6 +290,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #timer button{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:100%;min-height:52px;padding:6px 18px 6px 14px;border-radius:26px;background:var(--bosco);color:#fff;box-shadow:0 0 0 1px #ffffff26,0 10px 26px #06180f4d;animation:sale .2s ease-out}
 #timer .ico{color:var(--lime)}#timer span{flex:1}#timer b,#timer small{display:block;line-height:1.2}#timer b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#timer small{font-size:13px;color:#c9dfd2}
 #timer em{font:800 21px/1 var(--tit);color:var(--lime)}
+#timer:has(.suona){z-index:8}#timer .qui span{display:none}
 #timer .suona{background:var(--pom)}#timer .suona :is(.ico,em,small){color:#fff}
 .contimer #schermo{padding-bottom:calc(172px + env(safe-area-inset-bottom,0px))}.contimer #avviso{bottom:calc(156px + env(safe-area-inset-bottom,0px))}.contimer .corpo{padding-bottom:64px}
 /* opzioni di un pasto */

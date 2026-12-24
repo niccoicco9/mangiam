@@ -110,7 +110,7 @@
     const p = w.slot.map((_, i) => L.vale(w, i) && L.ricettaDi(w, i)).filter(Boolean); if (p.length < 3) return '';
     const con = (...ids) => p.filter(r => ids.some(i => i in r.ing)).length, note = p.filter(r => !r.parziale), l = [['fish-simple', 'blu', 'Pesce', p.filter(r => r.gruppo === 'Pesce').length], ['plant', 'verde', 'Legumi', con(...L.LEGUMI)], ['cow', 'mattone', 'Carne', p.filter(r => r.gruppo === 'Carne').length], ['egg', 'giallo', 'Uova', con('uova')]];
     const media = k => Math.round(note.reduce((t, r) => t + r.n[k], 0) / note.length);
-    return `<section class="blocco com_e"><h2>Che cosa si mangia</h2><ul>${l.map(([i, t, n, q]) => `<li>${tes([i, t])}<b>${q}</b><small>${n}</small></li>`).join('')}</ul><p>Volte su ${p.length} pasti.${note.length ? ` In media ${media('kcal')} kcal e ${media('p')} g di proteine a porzione.` : ''}</p></section>`;
+    return `<section class="blocco com_e"><h2>Che cosa si mangia</h2><ul>${l.map(([i, t, n, q]) => `<li>${tes([i, t])}<b>${q}</b><small>${n}</small></li>`).join('')}</ul><p>Volte su ${p.length} pasti.${note.length ? ` In media ${media('kcal')} kcal e ${media('p')}&nbsp;g di proteine a porzione.` : ''}</p></section>`;
   }
   function settimana() {
     if (U.sett && !S.prossima) return preparare();
@@ -225,7 +225,7 @@
   const inTutto = (p, q) => q === 1 ? p : p.replace(/(\d+) ml(?: d[^.,:;]*?)? a persona/g, (x, ml) => { const n = Math.round(ml * q / 50) * 50; return `${x} (${n < 1000 ? n + ' ml' : String(n / 1000).replace('.', ',') + ' l'} in tutto)`; });
   const orologi = (r, p, k) => { const l = C.minuti(p); return l.length ? `<div class="orologi">${l.map(m => { const t = C.di(r.id, k, m); return `<button class="chip${t ? ' va' : ''}" data-c="o${m}" data-a="${t ? 'timervia' : 'timer'}" data-v="${t ? t.id : `${r.id}:${k}:${m}`}" aria-label="${t ? 'Ferma il timer' : `Avvia un timer di ${m} minuti`}">${ico('clock:b')}${t ? `<b data-timer="${t.id}">${C.scritto(t)}</b>${ico('x:b')}` : m + ' min'}</button>`; }).join('')}</div>` : ''; };
   // i timer accesi, sopra la barra in basso, da qualunque schermata
-  const accesi = () => C.attivi.map(t => `<button data-c="${t.id}" class="${t.scaduto ? 'suona' : ''}" data-a="${t.scaduto ? 'timervia' : 'timerapri'}" data-v="${t.id}">${ico('clock:f')}<span><b>${esc(t.nome)}</b><small>${t.scaduto ? 'Pronto! Tocca per fermare' : 'Passaggio ' + (t.passo + 1)}</small></span><em>${t.scaduto ? '+' : ''}<i data-timer="${t.id}">${C.scritto(t)}</i></em></button>`).join('');
+  const accesi = () => C.attivi.map(t => `<button data-c="${t.id}" class="${t.scaduto ? 'suona' : t.ric === U.ric ? 'qui' : ''}" data-a="${t.scaduto ? 'timervia' : 'timerapri'}" data-v="${t.id}">${ico('clock:f')}<span><b>${esc(t.nome)}</b><small>${t.scaduto ? 'Pronto! Tocca per fermare' : 'Passaggio ' + (t.passo + 1)}</small></span><em>${t.scaduto ? '+' : ''}<i data-timer="${t.id}">${C.scritto(t)}</i></em></button>`).join('');
   function ricetta() {
     const r = RIC[U.ric]; if (!r) return '';
     const i = U.slot, w = V(), s = i != null ? w.slot[i] : null, src = s && s.da != null ? s.da : i;
@@ -234,7 +234,7 @@
     const tot = r.n.p * 4 + r.n.c * 4 + r.n.f * 9, macro = [['Proteine', r.n.p, 4, 'p'], ['Carboidrati', r.n.c, 4, 'c'], ['Grassi', r.n.f, 9, 'f']];
     const senza = Object.keys(r.ing).filter(x => ING[x].mio).map(x => ING[x].nome.toLowerCase());
     const dosi = dosiNeiPassi(r); let giro = 0; const archi = macro.map(([, g, k, c]) => { const q = g * k / tot * 100, a = `<circle class="${c}" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${Math.max(1, q - 3.5)} 100" stroke-dashoffset="${-giro - 1.75}"/>`; giro += q; return a; }).join('');
-    return `<div class="copertina" data-c="${r.id}">${foto(r, '', 'decoding="sync"')}<button class="tondo" data-a="chiudiric" aria-label="Indietro">${ico('caret-left:b')}</button>${r.mia ? `<button class="tondo destra" data-a="modifica" data-v="${r.id}" aria-label="Modifica la ricetta">${ico('pencil-simple:b')}</button>` : ''}</div><div class="corpo" data-c="corpo-${r.id}">
+    return `<div class="comandi"><button class="tondo" data-a="chiudiric" aria-label="Indietro">${ico('caret-left:b')}</button>${r.mia ? `<button class="tondo destra" data-a="modifica" data-v="${r.id}" aria-label="Modifica la ricetta">${ico('pencil-simple:b')}</button>` : ''}</div><div class="copertina" data-c="${r.id}">${foto(r, '', 'decoding="sync"')}</div><div class="corpo" data-c="corpo-${r.id}">
       <h1>${r.nome}</h1>
       <div class="numeri"><p>${tes(['clock', 'blu'])}<b>${r.min}</b><small>minuti</small></p><p>${tes(['fire', 'arancio'])}<b>${kcal(r)}</b><small>kcal</small></p><p>${tes(['coins', 'giallo'])}<b>${costa(r).replace(/\s*€/, '')}</b><small>€ a testa</small></p>${r.box ? `<p>${tes(['bowl-food', 'verde'])}<b>Sì</b><small>anche domani</small></p>` : ''}</div>
       <div class="cuori">${S.persone.map((p, k) => `<button data-a="pref" data-v="${k}:${r.id}" aria-pressed="${p.pref.includes(r.id)}">${iniz(p, k)}<span>Piace a ${esc(p.nome)}</span>${ico(p.pref.includes(r.id) ? 'heart:f' : 'heart:b')}</button>`).join('')}</div>
@@ -300,9 +300,10 @@
       ${S.prezzi[S.negozio]?.[f.id] && p.origine === 'vostro' ? '<button class="testuale" data-a="prezzoiniziale">Torna al prezzo di partenza</button>' : ''}`;
   }
   // quattro piatti per il pasto i: a caso tra quelli adatti, ma prima di stagione, non mangiati da poco, dello stile scelto e che non fanno salire il conto
-  const idee = i => {
+  // quattro idee per cambiare un piatto; `mostrati`: quelle appena viste, che tornano solo se non ce n'è altre
+  const idee = (i, mostrati = []) => {
     const w = V(), visti = L.recenti(w), attuale = L.ricettaDi(w, i), usate = new Set(w.slot.map((_, j) => L.ricettaDi(w, j)?.id)), ora = L.spesa(w).totale;
-    const l = L.adatte(w, i).filter(r => r !== attuale).map(r => [Math.random() + (usate.has(r.id) ? 2 : 0) + ([0, 1, .4][visti[r.id]] || 0) + (L.stagione(r, L.mese(w, i)) ? 0 : 1) - .25 * r.stili.filter(x => S.stili.includes(x)).length, r.id]).sort((a, b) => a[0] - b[0]);
+    const l = L.adatte(w, i).filter(r => r !== attuale).map(r => [Math.random() + (usate.has(r.id) ? 2 : 0) + (mostrati.includes(r.id) ? 4 : 0) + ([0, 1, .4][visti[r.id]] || 0) + (L.stagione(r, L.mese(w, i)) ? 0 : 1) - .25 * r.stili.filter(x => S.stili.includes(x)).length, r.id]).sort((a, b) => a[0] - b[0]);
     return l.slice(0, 16).map(([v, id]) => [v + Math.max(-.5, Math.min(.8, (L.seCambio(w, i, id) - ora) / 8)), id]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]);
   };
 
@@ -368,13 +369,13 @@
     const el = $('#' + n), p = PANNELLI[n], dove = p.dentro ? $(p.dentro) : el;
     if (si) {
       const chiuso = el.hidden, alto = n === 'foglio' && !chiuso && !el.chiude ? el.offsetHeight : 0;
-      el.hidden = false; if (n === 'foglio') $('#velo').hidden = $('#fondo').hidden = false;
+      el.hidden = false; if (n === 'foglio') $('#velo').hidden = false;
       scrivi(dove, html); if (chiuso || el.chiude) dove.scrollTop = 0; // da nascosto non avrebbe effetto
       if (chiuso || el.chiude) { clearTimeout(el.chiude); el.chiude = 0; el.style.pointerEvents = ''; if (chiuso) { posa(n, 1); el.offsetHeight; el.entra = requestAnimationFrame(() => { el.entra = requestAnimationFrame(() => { el.entra = 0; posa(n, 0, p.ms); }); }); } else posa(n, 0, p.ms); } // due fotogrammi per dipingere il contenuto prima di muoverlo
       else if (alto && !presa && !el.entra && el.offsetHeight !== alto) { posa(n, 1 - alto / el.offsetHeight); el.offsetHeight; posa(n, 0, 300); } // cambia altezza senza saltare
     } else if (!el.hidden && !el.chiude) {
       const ms = fermi.matches ? 0 : fretta || p.ms * .8; fretta = 0; cancelAnimationFrame(el.entra); el.entra = 0; el.style.pointerEvents = 'none'; posa(n, 1, ms);
-      el.chiude = setTimeout(() => { el.chiude = 0; el.hidden = true; el.style.pointerEvents = ''; dove.textContent = ''; if (n === 'foglio') $('#velo').hidden = $('#fondo').hidden = true; if (n !== 'ricetta') document.body.style.backgroundColor = ''; if (n === 'ricetta') $('#app').style.transform = ''; }, ms);
+      el.chiude = setTimeout(() => { el.chiude = 0; el.hidden = true; el.style.pointerEvents = ''; dove.textContent = ''; if (n === 'foglio') $('#velo').hidden = true; if (n !== 'ricetta') document.body.style.backgroundColor = ''; if (n === 'ricetta') $('#app').style.transform = ''; }, ms);
     }
   }
   // il pannello segue il dito: i fogli verso il basso, la ricetta verso destra
@@ -496,6 +497,14 @@
   const dalLink = async () => { const h = location.hash; if (!/^#(s|casa)=/.test(h)) return false; history.replaceState(null, '', location.pathname); if (!await ricevi(h)) avviso('Il collegamento è incompleto. Fattelo rimandare.'); return true; };
   const muta = (t, fn) => { const p = JSON.stringify(S); fn(); salva(); prima = p; disegna(); if (t) avviso(t, true); };
   const cambiaPersona = (v, campo) => { const [k, x] = v.split(':'), l = S.persone[k][campo], n = l.indexOf(x); n < 0 ? l.push(x) : l.splice(n, 1); };
+  // il pasto appena cambiato si deve vedere, non coperto dai giorni in alto o dall'avviso in basso
+  const inVista = i => {
+    const m = $('#schermo'), e = $(`#schermo [data-a=opz][data-v="${i}"]`)?.closest('article'); if (!e) return;
+    const r = e.getBoundingClientRect(), a = m.getBoundingClientRect(); if (r.top < a.top + 84 || r.bottom > a.bottom - 170) m.scrollTop += r.top - a.top - 100;
+  };
+  // passaggi già fatti: restano uscendo dalla ricetta e riaprendo l'app, fino a fine giornata
+  let spuntati = {}; try { const x = JSON.parse(localStorage.getItem('mangiam-passi')); if (x?.giorno === L.oggi()) spuntati = x.fatti; } catch { }
+  const ricordaPassi = () => { try { localStorage.setItem('mangiam-passi', JSON.stringify({ giorno: L.oggi(), fatti: spuntati })); } catch { } };
   const vai = t => { U.scroll[U.tab] = $('#schermo').scrollTop; U.tab = t; U.rivedi = false; U.ric = U.foglio = null; veglia(); if (t !== 'ricette') U.scegli = null; disegna(true); $('#schermo').scrollTop = U.scroll[t] || 0; try { history.replaceState(null, '', '#' + t); } catch { } };
 
   function metti(i, id) {
@@ -503,7 +512,7 @@
     // se il nuovo piatto non si conserva, il pranzo del giorno dopo va cucinato a parte
     const soli = L.avanziDi(w, i).filter(() => !RIC[id].box);
     Object.assign(s, { r: id, da: null, chi: L.attivo(s) ? s.chi : [1, 1] });
-    for (const j of soli) { w.slot[j].da = null; const l = L.adatte(w, j).filter(r => r.min <= 25 && r.id !== id && L.stagione(r, L.mese(w, j))), x = l[Math.random() * l.length | 0] || L.adatte(w, j)[0]; w.slot[j].r = x ? x.id : null; }
+    for (const j of soli) { w.slot[j].da = null; const l = L.adatte(w, j).filter(r => r.min <= 25 && r.id !== id && L.stagione(r, L.mese(w, j))), gia = new Set(w.slot.map((_, k) => k === j ? '' : L.ricettaDi(w, k)?.id)), n = l.filter(r => !gia.has(r.id)), x = (n.length ? n : l)[Math.random() * (n.length || l.length) | 0] || L.adatte(w, j)[0]; w.slot[j].r = x ? x.id : null; }
     return soli.length > 0;
   }
   const rifai = () => { W().slot = L.genera(V()); };
@@ -579,12 +588,12 @@
     nuovasett: () => muta('Nuova settimana pronta', () => { daOggi(); S.casa = {}; S.extra = S.extra.filter(x => !x.ok); }),
     sostituisci: () => muta('Piatti sostituiti', () => { for (const i of daSostituire(V())) { const s = W().slot[i]; if (!L.problemi(V(), i).length) continue; const id = idee(s.da != null ? s.da : i)[0]; if (id) metti(s.da != null ? s.da : i, id); else { s.r = null; s.da = null; } } }),
     giorno: v => { const g = $('#g' + v), m = $('#schermo'); m.scrollTo({ top: g.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 84, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
-    ricetta: v => { const [id, i] = v.split(':'); U.ric = id; U.slot = i ? +i : null; U.fatti = []; disegna(); $('#ricetta').focus({ preventScroll: true }); veglia(); },
+    ricetta: v => { const [id, i] = v.split(':'); U.ric = id; U.slot = i ? +i : null; U.fatti = spuntati[V().inizio + ':' + v] ||= []; disegna(); $('#ricetta').focus({ preventScroll: true }); veglia(); },
     chiudiric: () => { U.ric = null; veglia(); disegna(); $('#schermo').focus({ preventScroll: true }); },
-    fatto: v => { const n = U.fatti.indexOf(+v); n < 0 ? U.fatti.push(+v) : U.fatti.splice(n, 1); disegna(); },
+    fatto: v => { const n = U.fatti.indexOf(+v); n < 0 ? U.fatti.push(+v) : U.fatti.splice(n, 1); ricordaPassi(); disegna(); },
     porz: v => { U.porz = Math.min(8, Math.max(1, U.porz + +v)); disegna(); },
     opz: v => apriFoglio({ t: 'opz', i: +v, alt: idee(+v) }),
-    altre: () => { U.foglio.alt = idee(U.foglio.i); disegna(); },
+    altre: () => { U.foglio.visti = [...(U.foglio.visti || []), ...U.foglio.alt].slice(-12); U.foglio.alt = idee(U.foglio.i, U.foglio.visti); disegna(); },
     quando: v => apriFoglio({ t: 'quando', r: v }),
     listino: () => apriFoglio({ t: 'listino', testo: '' }), prezzo: v => apriFoglio({ t: 'prezzo', id: v }), prezzoiniziale: () => correggi(U.foglio.id, null),
     installa: () => apriFoglio({ t: 'installa' }),
@@ -597,13 +606,14 @@
     timer: v => { const [id, k, m] = v.split(':'); C.avvia(id, +k, +m, RIC[id].nome, U.slot != null ? { sett: V().inizio, slot: U.slot } : { porz: U.porz }); veglia(); disegna(); },
     timervia: v => { const t = C.togli(v); veglia(); disegna(); if (t && !t.scaduto) { fermato = t; avviso('Timer fermato', ['timerdinuovo', 'Riprendi', t.id]); } },
     timerdinuovo: () => { if (fermato) C.rimetti(fermato); fermato = null; veglia(); disegna(); },
-    timerapri: v => { const t = C.attivi.find(t => t.id === v); if (!t || !RIC[t.ric] || U.ric === t.ric) return;
+    timerapri: v => { const t = C.attivi.find(t => t.id === v); if (!t || !RIC[t.ric]) return;
+      if (U.ric === t.ric) { $(`#ricetta [data-timer="${v}"]`)?.closest('li').scrollIntoView({ block: 'center', behavior: fermi.matches ? 'auto' : 'smooth' }); return; }
       const k = [S, S.prossima].findIndex(w => w && w.inizio === t.sett && L.ricettaDi(w, t.slot)?.id === t.ric); // il pasto può essere cambiato nel frattempo
       if (k >= 0) U.sett = k; if (t.porz) U.porz = t.porz; U.foglio = U.mazzo = null; U.scegli = null; A.ricetta(k < 0 ? t.ric : t.ric + ':' + t.slot); },
     fissa: () => { const s = W().slot[U.foglio.i]; s.fisso = !s.fisso; salva(); disegna(); },
     tutte: v => { U.foglio = null; vai('ricette'); U.scegli = +v; U.filtro = 'Tutte'; U.cerca = ''; disegna(true); },
     annullascelta: () => vai('settimana'),
-    usa: v => { const [i, id] = v.split(':'); let solo; muta('', () => { solo = metti(+i, id); U.foglio = U.ric = U.scegli = null; }); vai('settimana'); avviso(solo ? 'Fatto. Non si conserva: per il pranzo dopo ho messo un altro piatto.' : `${RIC[id].nome}: ${nomePasto(+i)}`, true); },
+    usa: v => { const [i, id] = v.split(':'); let solo; muta('', () => { solo = metti(+i, id); U.foglio = U.ric = U.scegli = null; }); vai('settimana'); inVista(+i); avviso(solo ? 'Fatto. Non si conserva: per il pranzo dopo ho messo un altro piatto.' : `${RIC[id].nome}: ${nomePasto(+i)}`, true); },
     filtro: v => { U.filtro = v; disegna(); },
     mazzo: v => apriMazzo(+v), chiudimazzo: () => { U.mazzo = null; disegna(); $('#schermo').focus({ preventScroll: true }); },
     si: () => decidi(true), nope: () => decidi(false),
