@@ -122,7 +122,7 @@
     const mancano = daPrendere(sp).length + S.extra.filter(x => !x.ok).length;
     const g0 = giorno(0, { month: 'long' }), g6 = giorno(6, { month: 'long' });
     return `<header class="cima"><h1 class="logo">${marchio}mangiam</h1><button class="chip" data-a="rimescola" aria-label="Rimescola">${ico('shuffle:b')}Rimescola</button></header>${quali()}
-      ${re ? `<button class="eroe" data-a="ricetta" data-v="${re.id}:${e}">${foto(re)}<span class="etich lime">${quando}</span><span class="sotto"><strong>${re.nome}</strong>${pillole(re, w.slot[e].da != null && 'già pronto')}</span></button>` : '<h1 class="vuoto">Nessun pasto in casa</h1>'}
+      ${re ? `<button class="eroe" data-a="ricetta" data-v="${re.id}:${e}">${foto(re, '', 'decoding="sync"')}<span class="etich lime">${quando}</span><span class="sotto"><strong>${re.nome}</strong>${pillole(re, w.slot[e].da != null && 'già pronto')}</span></button>` : '<h1 class="vuoto">Nessun pasto in casa</h1>'}
       ${scaduta ? '<section class="nota"><p>Questa settimana è finita.' + (S.prossima ? ' La prossima comincia ' + delGiorno(S.prossima.inizio) + '.' : '') + '</p><button class="chip" data-a="nuovasett">Preparane una da oggi</button></section>' : ''}
       ${dopo ? '' : daScongelare()}
       ${rotti ? '<section class="nota"><p>Qualche piatto non va più bene per voi.</p><button class="chip" data-a="sostituisci">Sostituisci</button></section>' : ''}
@@ -358,8 +358,8 @@
     const c = Math.max(0, Math.min(1, 1 - q)); // quanto copre
     if (n === 'foglio') {
       sposta($('#velo'), 'opacity', c);
-      // con i giorni agganciati in alto Safari prende da lì il colore della fascia dell'ora: a foglio fermo glielo dà questa striscia
-      clearTimeout(inCima); if (q === 1 || presa?.tira) $('#cima').hidden = true; else if (!q) inCima = setTimeout(() => { $('#cima').hidden = $('#foglio').hidden; }, ms);
+      // con i giorni agganciati in alto Safari prende da lì il colore della fascia dell'ora: con un foglio aperto glielo dà questa striscia
+      if (q === 1) { clearTimeout(inCima); $('#cima').hidden = true; } else if (!q) { clearTimeout(inCima); inCima = setTimeout(() => { $('#cima').hidden = $('#foglio').hidden; }, Math.min(ms, 100)); }
     }
     // la fascia dell'ora è lo sfondo della pagina: prende il colore di quello che copre lo schermo
     if (n !== 'ricetta' && !cornice.matches) sposta(document.body, 'backgroundColor', c ? `color-mix(in srgb,${n === 'mazzo' ? `var(--bosco) ${c * 100}%` : `#04140c ${c * 66}%`},var(--bg))` : 'var(--bg)');
@@ -376,11 +376,13 @@
       const chiuso = el.hidden, alto = n === 'foglio' && !chiuso && !el.chiude ? el.offsetHeight : 0;
       el.hidden = false; if (n === 'foglio') $('#velo').hidden = false;
       scrivi(dove, html); if (chiuso || el.chiude) { dove.scrollTop = 0; if (n === 'ricetta') oltre(); } // da nascosto non avrebbe effetto
-      if (chiuso || el.chiude) { clearTimeout(el.chiude); el.chiude = 0; el.style.pointerEvents = ''; if (chiuso) { posa(n, 1); el.offsetHeight; el.entra = requestAnimationFrame(() => { el.entra = requestAnimationFrame(() => { el.entra = 0; posa(n, 0, p.ms); }); }); } else posa(n, 0, p.ms); } // due fotogrammi per dipingere il contenuto prima di muoverlo
+      if (chiuso || el.chiude) { cancelAnimationFrame(el.entra); el.entra = 0; clearTimeout(el.chiude); el.chiude = 0; el.style.pointerEvents = ''; if (chiuso) { posa(n, 1); el.offsetHeight; el.entra = requestAnimationFrame(() => { el.entra = requestAnimationFrame(() => { el.entra = 0; posa(n, 0, p.ms); }); }); } else posa(n, 0, p.ms); } // due fotogrammi per dipingere il contenuto prima di muoverlo
       else if (alto && !presa && !el.entra && el.offsetHeight !== alto) { posa(n, 1 - alto / el.offsetHeight); el.offsetHeight; posa(n, 0, 300); } // cambia altezza senza saltare
     } else if (!el.hidden && !el.chiude) {
-      const ms = fermi.matches ? 0 : fretta || p.ms * .8; fretta = 0; cancelAnimationFrame(el.entra); el.entra = 0; el.style.pointerEvents = 'none'; posa(n, 1, ms);
-      el.chiude = setTimeout(() => { el.chiude = 0; el.hidden = true; el.style.pointerEvents = ''; dove.textContent = ''; if (n === 'foglio') $('#velo').hidden = true; if (n !== 'ricetta') document.body.style.backgroundColor = ''; if (n === 'ricetta') $('#app').style.transform = ''; }, ms);
+      const lanciato = !!fretta, ms = fermi.matches ? 0 : fretta || p.ms * .8; fretta = 0; cancelAnimationFrame(el.entra); el.entra = 0; el.style.pointerEvents = 'none'; el.chiude = -1;
+      const via = () => { el.entra = 0; posa(n, 1, ms); el.chiude = setTimeout(() => { el.chiude = 0; el.hidden = true; el.style.pointerEvents = ''; dove.textContent = ''; if (n === 'foglio') $('#velo').hidden = true; if (n !== 'ricetta') document.body.style.backgroundColor = ''; if (n === 'ricetta') $('#app').style.transform = ''; }, ms); };
+      // anche in uscita si aspettano due fotogrammi: partendo mentre la pagina si ridisegna, l'inizio del movimento non si vedrebbe. Un lancio col dito prosegue subito
+      if (lanciato || !ms) via(); else el.entra = requestAnimationFrame(() => { el.entra = requestAnimationFrame(via); });
     }
   }
   // il pannello segue il dito: i fogli verso il basso, la ricetta verso destra
