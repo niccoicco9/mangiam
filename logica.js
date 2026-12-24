@@ -373,17 +373,18 @@ window.Logica = (() => {
     const pool = Object.fromEntries(liberi.map(i => [i, adatte(P, i)]));
     const pref = r => S.persone.filter(p => p.pref.includes(r.id)).length;
     const visti = recenti(S), RARO = [1, 0.04, 0.3, 0.65], freschi = Object.keys(S.presi).filter(id => !(id in DURA)), scorte = Object.keys(S.dispensa);
+    /* Ogni volta un po' di piatti a caso partono avvantaggiati: senza, vincerebbero sempre gli stessi. A uno su venti, se è di stagione, tocca un aiuto
+       grande, così prima o poi arrivano anche quelli che costano un po' di più o non sono degli stili scelti. */
+    const estro = Object.fromEntries(D.ricette.map(r => [r.id, Math.random() < 1 / 20 && stagione(r, mese(P)) ? -3 : Math.random() * ESTRO]));
     // quanto ogni ricetta è adatta a ogni pasto: non cambia da un tentativo all'altro
     const voglia = Object.fromEntries(liberi.map(i => {
       const feriale = data(S.inizio, slot[i].d).getDay() % 6 > 0, m = mese(P, i);
       return [i, pool[i].map(r => (RARO[visti[r.id] || 0] ?? 1) * (1 + 1.5 * r.stili.filter(x => S.stili.includes(x)).length) * (1 + 0.8 * pref(r)) * (r.mia ? 2 : 1) * (stagione(r, m) ? 1 : 0.05)
-        * (1 + 2.5 * freschi.filter(x => x in r.ing).length) * (1 + 0.3 * scorte.filter(x => x in r.ing).length) * (feriale && r.min > 35 ? 0.4 : 1) * (slot[i].m === 'pranzo' && feriale && r.min > 25 ? 0.4 : 1))];
+        * (1 + 2.5 * freschi.filter(x => x in r.ing).length) * (1 + 0.3 * scorte.filter(x => x in r.ing).length) * (feriale && r.min > 35 ? 0.4 : 1) * (slot[i].m === 'pranzo' && feriale && r.min > 25 ? 0.4 : 1) * (estro[r.id] < 0 ? 4 : 1))];
     }));
     // quanto è lontana dall'ideale la settimana scritta adesso in `slot`: più è basso, meglio è
     const ce = g => liberi.some(i => pool[i].some(r => r.gruppo === g)), pesceSi = ce('Pesce'), carneSi = ce('Carne'), pasti = slot.filter((s, i) => vale(P, i)).length;
     const oltreMisura = (n, min, max) => Math.max(0, min - n, n - max);
-    // ogni volta un po' di piatti a caso partono avvantaggiati: senza, vincerebbero sempre gli stessi
-    const estro = Object.fromEntries(D.ricette.map(r => [r.id, Math.random() * ESTRO]));
     function voto(usate) {
       const conto = spesa(P), tot = conto.totale; let v = (tot > S.budget ? 8 + (tot - S.budget) * 4 : 0);
       for (const id in usate) v += (usate[id] - 1) * 8;
