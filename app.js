@@ -94,7 +94,7 @@
     const giorni = [1, 2, 3, 4, 5, 6, 7].map(d => L.iso(L.data(L.oggi(), d))), appena = L.iso(L.data(S.inizio, 7));
     if (!giorni.includes(U.parte)) U.parte = giorni.includes(appena) ? appena : giorni.find(d => L.data(d).getDay() === 1);
     const buco = L.giorni(appena, U.parte), nota = U.parte < appena ? `Da ${delGiorno(U.parte)} vale il menù nuovo: i pasti di questa settimana da quel giorno escono anche dalla spesa.` : buco > 0 && L.oggi() < appena ? `Questa settimana finisce prima: ${buco > 1 ? `per ${buco} giorni` : 'per un giorno'} restate senza menù.` : L.oggi() < appena ? 'Comincia appena finisce questa.' : '';
-    return `<header class="cima"><p class="logo">${marchio}mangiam</p></header>${quali()}
+    return `<header class="cima"><h1 class="logo">${marchio}mangiam</h1></header>${quali()}
       <section class="blocco prepara"><h2>${tes(['calendar-dots', 'verde'])}Preparate la prossima</h2><p>Così fate la spesa con calma, prima che cominci. Quello che avanza da questa settimana non lo ricomprate, e i piatti cambiano.</p>
       <h3>Da che giorno?</h3><div class="chips">${giorni.map(d => chip('parte', d, L.data(d).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric' }), U.parte === d)).join('')}</div>${nota ? `<p>${nota}</p>` : ''}
       <button class="primo" data-a="prepara">Prepara il menù${ico('arrow-right:b')}</button></section>`;
@@ -121,7 +121,7 @@
     const quando = e == null ? '' : w.slot[e].d === passati ? (w.slot[e].m === 'cena' ? 'Stasera' : 'Oggi a pranzo') : maiusc(nomePasto(e));
     const mancano = daPrendere(sp).length + S.extra.filter(x => !x.ok).length;
     const g0 = giorno(0, { month: 'long' }), g6 = giorno(6, { month: 'long' });
-    return `<header class="cima"><p class="logo">${marchio}mangiam</p><button class="chip" data-a="rimescola">${ico('shuffle:b')}Rimescola</button></header>${quali()}
+    return `<header class="cima"><h1 class="logo">${marchio}mangiam</h1><button class="chip" data-a="rimescola">${ico('shuffle:b')}Rimescola</button></header>${quali()}
       ${re ? `<button class="eroe" data-a="ricetta" data-v="${re.id}:${e}">${foto(re)}<span class="etich lime">${quando}</span><span class="sotto"><strong>${re.nome}</strong>${pillole(re, w.slot[e].da != null && 'già pronto')}</span></button>` : '<h1 class="vuoto">Nessun pasto in casa</h1>'}
       ${scaduta ? '<section class="nota"><p>Questa settimana è finita.' + (S.prossima ? ' La prossima comincia ' + delGiorno(S.prossima.inizio) + '.' : '') + '</p><button class="chip" data-a="nuovasett">Preparane una da oggi</button></section>' : ''}
       ${dopo ? '' : daScongelare()}
