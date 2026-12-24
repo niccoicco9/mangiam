@@ -262,7 +262,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #avviso button{min-height:44px;padding:0 14px;color:var(--lime);font-weight:700}
 
 /* sul computer: a misura di telefono */
-@media (max-height:599px) and (min-width:600px){#tel{max-width:600px;margin-inline:auto}} /* telefono in orizzontale */
+@media (max-height:599px) and (min-width:600px){#tel{max-width:600px;margin-inline:auto}.scrive #foglio{max-height:100%;border-radius:20px 20px 0 0}.scrive .maniglia{height:14px}} /* telefono in orizzontale: con la tastiera la scheda usa tutta l'altezza */
 @media (min-width:600px) and (min-height:600px){body{background:light-dark(#dfe8da,#060b08);display:grid;place-items:center}#tel{width:402px;height:min(860px,calc(100% - 32px));margin:0;border-radius:48px;box-shadow:0 0 0 10px #10231a,0 40px 80px #06180f40}.eroe{height:390px}.copertina{height:380px}.benvenuto h1{font-size:52px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 

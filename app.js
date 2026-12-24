@@ -442,7 +442,7 @@
   function mostraCampo() {
     const c = scrivibile(document.activeElement), s = c?.closest('#dentro,#schermo'); if (!s || c.id === 'cercaprezzo') return; // la ricerca sta già in cima: i risultati scorrono e non vanno riportati su
     // se il campo ha il suo pulsante, si devono vedere tutti e due
-    const b = c.getBoundingClientRect(), fine = (c.form?.querySelector('.primo') || c).getBoundingClientRect().bottom + (c.id === 'ncerca' ? 150 : 0), a = s.getBoundingClientRect(), sotto = Math.min(a.bottom, alto() - tastiera) - 16, su = a.top + 60;
+    const b = c.getBoundingClientRect(), fine = (c.form?.querySelector('.primo') || c).getBoundingClientRect().bottom + (c.id === 'ncerca' ? 150 : 0), a = s.getBoundingClientRect(), sotto = Math.min(a.bottom, alto() - tastiera) - 16, su = a.top + Math.max(8, Math.min(60, (sotto - a.top - b.height) / 3)); // col telefono coricato lo spazio è poco: il margine sopra si riduce
     // sotto la ricerca degli ingredienti ci vogliono anche i risultati, ma senza spingere fuori i minuti: la freccia “campo precedente” li salterebbe
     const m = c.id === 'ncerca' && $('#nmin')?.getBoundingClientRect(), lim = m ? Math.max(0, (m.top + m.bottom) / 2 - 8 - a.top) : 1e4;
     const d = fine > sotto ? Math.min(fine - sotto, b.top - su, lim) : b.top < su - 40 ? b.top - su : 0;
