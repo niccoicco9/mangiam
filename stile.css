@@ -232,11 +232,11 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .valori ul{flex:1;display:grid;gap:11px}.valori li{display:flex;align-items:center;gap:9px}.valori li span{flex:1}.valori li i{width:13px;height:13px;border-radius:5px}
 
 #velo{position:absolute;inset:0;background:#04140ca8;z-index:6;touch-action:none}
-#foglio{position:absolute;left:0;right:0;bottom:var(--tastiera,0px);max-height:calc((100% - var(--tastiera,0px))*.9);background:var(--bg);border-radius:36px 36px 0 0;z-index:7;display:flex;flex-direction:column}
-#foglio::after{content:"";position:absolute;top:calc(100% - 1px);left:0;right:0;height:calc(80px + var(--tastiera,0px));background:var(--bg)}
-.scrive #dentro{padding-bottom:18px}.scrive #schermo{padding-bottom:calc(var(--tastiera) + 24px)}
+#foglio{position:absolute;left:0;right:0;bottom:0;max-height:calc(90% + var(--tastiera,0px)*.1);background:var(--bg);border-radius:36px 36px 0 0;z-index:7;display:flex;flex-direction:column}
+#foglio::after{content:"";position:absolute;top:calc(100% - 1px);left:0;right:0;height:80px;background:var(--bg)}
+.scrive #dentro{padding-bottom:calc(var(--tastiera) + 18px)}.scrive #schermo{padding-bottom:calc(var(--tastiera) + 24px)}
 .maniglia{flex:none;height:30px;display:grid;place-items:center;touch-action:none;cursor:grab}.maniglia::before{content:"";width:42px;height:5px;border-radius:3px;background:light-dark(#c3cec6,#405148)}
-#dentro{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 18px max(18px,env(safe-area-inset-bottom,0px));display:grid;align-content:start;gap:14px;scrollbar-width:none}
+#dentro{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 18px max(18px,env(safe-area-inset-bottom,0px));display:grid;align-content:start;gap:14px;scrollbar-width:none;transition:padding-bottom .3s cubic-bezier(.32,.72,0,1)}
 #foglio h2{font-size:29px}#foglio h3{font-size:19px;margin-top:2px}#foglio .inter{background:var(--carta);border-radius:24px;padding:14px 16px;box-shadow:var(--ombra)}
 .contes{display:flex;align-items:center;gap:12px}
 .alt,.posti{display:grid;gap:8px}.alt button,.posti button{display:flex;align-items:center;gap:13px;width:100%;padding:8px 14px 8px 8px;background:var(--carta);border-radius:24px;box-shadow:var(--ombra);min-height:72px}.alt .foto,.posti .foto{width:70px;height:70px;border-radius:18px;flex:none}.posti .foto,.posti .tes{width:56px;height:56px}
