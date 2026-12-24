@@ -89,8 +89,8 @@ mark{background:var(--lime);color:var(--su-lime);border-radius:.32em;padding:0 .
 .scatola,.passi .persona{background:var(--carta);border-radius:26px;padding:18px;box-shadow:var(--ombra)}
 .piede{position:sticky;bottom:0;padding:22px 20px max(16px,env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 26%);z-index:2}
 .negozi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.negozi button{padding:14px;border-radius:20px;background:var(--carta);box-shadow:inset 0 0 0 1.5px var(--linea);display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:66px}
-.negozi b,.negozi small{display:block}.negozi b{font-size:17px}.negozi i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;visibility:hidden;background:var(--lime);color:var(--su-lime)}.negozi .ico{width:15px;height:15px}
+.negozi button{position:relative;padding:14px;border-radius:20px;background:var(--carta);box-shadow:inset 0 0 0 1.5px var(--linea);display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:66px}
+.negozi b,.negozi small{display:block}.negozi b{font-size:17px}.negozi i{position:absolute;right:12px;bottom:12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;visibility:hidden;background:var(--lime);color:var(--su-lime)}.negozi .ico{width:15px;height:15px}
 .negozi [aria-pressed=true]{background:var(--bosco);color:#fff;box-shadow:none}.negozi [aria-pressed=true] small{color:#c9dfd2}.negozi [aria-pressed=true] i{visibility:visible}
 .budget{display:grid;text-align:center;gap:2px}.budget output{font:900 72px/1 var(--tit);letter-spacing:-.04em}
 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:48px;background:none;margin:8px 0 0}
@@ -209,7 +209,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .iniz{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;font:900 27px/1 var(--tit);background:var(--bosco);color:var(--lime)}.n1{background:var(--pom);color:#fff}
 .blocco{display:grid;gap:14px}.blocco h2{display:flex;align-items:center;gap:11px;font-size:21px}.blocco p{color:var(--tenue);font-size:15px}
 .blocco .negozi button,.blocco .stili button{background:var(--campo);box-shadow:none}.blocco .negozi [aria-pressed=true],.blocco .stili [aria-pressed=true]{background:var(--bosco)}
-.coda{padding:8px 24px;text-align:center;color:var(--tenue);font-size:14px;display:grid;gap:8px}.coda summary{min-height:44px;line-height:44px;font-weight:600;cursor:pointer}
+.coda{padding:8px 24px;text-align:center;color:var(--tenue);font-size:14px;display:grid;gap:8px}.coda summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;list-style:none;font-weight:600;cursor:pointer}.coda summary::-webkit-details-marker{display:none}.coda summary .ico{width:16px;height:16px;transition:rotate .2s}.coda [open] summary .ico{rotate:90deg}
 
 /* ricetta */
 #ricetta{position:absolute;inset:0;z-index:4;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-shadow:0 0 40px #04140c40}
