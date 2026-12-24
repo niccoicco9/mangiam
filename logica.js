@@ -24,6 +24,9 @@ window.Logica = (() => {
     return r;
   }
   D.ricette.forEach(completa);
+  // i contorni sono fatti come le ricette e si aprono come loro, ma non sono tra i piatti che il menù può scegliere
+  const CON = Object.fromEntries(D.contorni.map(r => [r.id, RIC[r.id] = Object.assign(completa(r), { contorno: true })]));
+  const BERE = Object.fromEntries(D.colazione.bere.map(x => [x.id, completa({ stile: [], min: 0, ...x })])), CIBO = Object.fromEntries(D.colazione.cibo.map(x => [x.id, completa({ stile: [], min: 0, ...x })]));
 
   /* Pasta e salsa di soia senza glutine costano di più: si usano solo se in casa serve a qualcuno, e allora anche nei piatti che
      altrimenti avrebbero quelle normali, quando basta questo a togliere il glutine. */
@@ -104,12 +107,16 @@ window.Logica = (() => {
     uova: [14], parmigiano: [21], pecorino: [21], patate: [14], cipolla: [14], carote: [10], limone: [10],
     gnocchi: [14, 500], piadina: [14, 360], scamorza: [14, 250], feta: [14, 200], guanciale: [14, 150], tofu: [14, 250], ravioli: [14, 250], bresaola: [14, 60], salmoneaff: [14, 100],
     spaghettiriso: [180], mais: [365, 140],
+    caffe: [120], te: [365], biscotti: [45], fette: [60], fettesg: [60], fiocchimais: [60], avena: [120], muesli: [60], marmellata: [30], cremanocciole: [90], brioche: [20, 300], bevsoia: [90, 1000], kiwi: [10],
     tagliatelle: [180], farina: [120], pangrattato: [90], pinoli: [60], pistacchi: [60], miele: [365], mele: [14], provolone: [14, 200], fontina: [14, 250], pancetta: [14, 150], speck: [14, 100], cotto: [14, 100], wurstel: [14, 250]
   };
 
   /* Una settimana è { inizio, slot, presi, casa }. Quella in corso sta direttamente nello stato, quella preparata in anticipo in `prossima`
      (con in più `resti`: le correzioni a quello che ci si aspetta di trovare in dispensa quando comincia).
-     presi: { ingrediente: grammi comprati }, oppure true se spuntato con una versione di prima. casa: ce l'abbiamo già, senza dire quanto. Un pasto può avere `osp`, quanti ospiti ci sono.
+     presi: { ingrediente: grammi comprati }, oppure true se spuntato con una versione di prima. casa: ce l'abbiamo già, senza dire quanto. Un pasto può avere `osp`, quanti ospiti ci sono, e `con`, il contorno ('' se non lo volete).
+     Colazione e frutta di un giorno stanno nel suo pranzo: `col` = che cosa mangia ciascuno (0 se fuori o niente, 'niente' se beve e basta), `fr` = la frutta.
+     Se mancano, quel giorno non si contano: è così nelle settimane fatte prima che ci fossero. Le abitudini sono in ogni persona: `col` = { b: che cosa beve,
+     m: [che cosa mangia, a turno] } e `frutta`, quanti frutti al giorno. Se mancano, non è ancora stato chiesto.
      dispensa: { ingrediente: { g, data } }, quello che c'era all'inizio della settimana in corso e la data della spesa da cui viene.
      storico: { inizio di una settimana passata: [ricette mangiate] }. */
   const nuovo = () => ({
@@ -117,7 +124,7 @@ window.Logica = (() => {
     persone: [
       { nome: 'Persona 1', dieta: 'tutto', no: [], odia: [], app: 1, pref: [] },
       { nome: 'Persona 2', dieta: 'tutto', no: [], odia: [], app: 1, pref: [] }],
-    negozio: 'conad', budget: 70, pranzi: true, avanzi: true, stili: ['classici', 'veloci'],
+    negozio: 'conad', budget: 70, pranzi: true, avanzi: true, contorni: true, stili: ['classici', 'veloci'],
     inizio: oggi(), slot: [], casa: {}, presi: {}, extra: [], prossima: null, dispensa: {}, storico: {},
     prezzi: {}, // corretti a mano: { negozio: { ingrediente: { eur, conf, data } } }
     ricette: {} // scritte da voi, vedi valida()
@@ -138,16 +145,27 @@ window.Logica = (() => {
       // le parti aggiunte dopo: se non tornano si scartano da sole, senza perdere il resto
       const p = S.prossima; S.prossima = p && GIORNO.test(p.inizio) && p.slot?.length === 14 && p.slot.every(posto) ? { inizio: p.inizio, slot: p.slot, presi: p.presi || {}, casa: p.casa || {}, resti: p.resti || {} } : null;
       for (const w of [S, S.prossima]) if (w) {
-        w.slot.forEach(s => { if (s.r && !RIC[s.r]) { s.r = null; s.fisso = false; } if (!(Number.isInteger(s.osp) && s.osp > 0 && s.osp <= OSPITI)) delete s.osp; });
+        w.slot.forEach(pulisci);
+        w.slot.forEach(s => { if (s.r && (!RIC[s.r] || CON[s.r])) { s.r = null; s.fisso = false; } if (!(Number.isInteger(s.osp) && s.osp > 0 && s.osp <= OSPITI)) delete s.osp; });
         for (const id in w.presi) if (!(id in ING) || !(w.presi[id] === true || w.presi[id] > 0)) delete w.presi[id];
       }
       if (S.prossima) for (const id in S.prossima.resti) if (!(id in DURA) || !(S.prossima.resti[id] >= 0)) delete S.prossima.resti[id];
       for (const id in S.dispensa) if (!(id in DURA) || !(S.dispensa[id]?.g > 0) || !GIORNO.test(S.dispensa[id].data)) delete S.dispensa[id];
       for (const k in S.storico) if (!GIORNO.test(k) || !Array.isArray(S.storico[k])) delete S.storico[k];
-      S.persone.forEach(p => { p.no = p.no.filter(a => a in D.allergeni); p.odia = p.odia.filter(i => i in ING); p.pref = p.pref.filter(r => r in RIC); });
+      S.persone.forEach(p => { p.no = p.no.filter(a => a in D.allergeni); p.odia = p.odia.filter(i => i in ING); p.pref = p.pref.filter(r => r in RIC && !CON[r]);
+        if (p.col !== undefined) { if (oggetto(p.col) && Array.isArray(p.col.m)) p.col = { b: Object.hasOwn(BERE, p.col.b) ? p.col.b : '', m: p.col.m.filter(x => Object.hasOwn(CIBO, x)) }; else delete p.col; }
+        if (p.frutta !== undefined && ![0, 1, 2, 3].includes(p.frutta)) delete p.frutta; });
+      S.contorni = S.contorni !== false;
       for (const n in S.prezzi) for (const i in S.prezzi[n]) if (!(i in ING) || !(S.prezzi[n][i].eur > 0)) delete S.prezzi[n][i];
       return S;
     } catch { return null; } finally { registra(prima); }
+  }
+
+  // contorno, colazione e frutta scritti in un pasto: quello che non torna si toglie
+  function pulisci(s) {
+    if ('con' in s && s.con !== '' && !Object.hasOwn(CON, s.con)) delete s.con;
+    if ('col' in s && !(s.m === 'pranzo' && Array.isArray(s.col) && s.col.length === 2 && s.col.every(x => x === 0 || x === 'niente' || Object.hasOwn(CIBO, x)))) delete s.col;
+    if ('fr' in s && !(s.m === 'pranzo' && Array.isArray(s.fr) && s.fr.length <= 3 && s.fr.every(x => Object.hasOwn(D.frutta, x)))) delete s.fr;
   }
 
   /* ---------- Prezzi ----------
@@ -250,12 +268,95 @@ window.Logica = (() => {
     return D.ricette.filter(r => (!box || r.box) && chi.every(p => !motivo(r, p)));
   };
 
+  /* ---------- Contorni, colazione e frutta ---------- */
+  const LEGUMI = ['ceci', 'borlotti', 'cannellini', 'lenticchie', 'farinaceci'];
+  // quanta verdura c'è già in un piatto. Il pomodoro della salsa conta, patate, cipolla e frutta no
+  const NON_VERDURA = ['patate', 'cipolla', 'sedano', 'avocado', 'limone', ...Object.keys(D.frutta)], ANCHE_VERDURA = ['spinaci', 'piselli', 'passata', 'pelati'];
+  const eVerdura = i => (ING[i].rep === 0 && !NON_VERDURA.includes(i)) || ANCHE_VERDURA.includes(i);
+  const verdura = r => Object.entries(r.ing).reduce((t, [i, g]) => t + (eVerdura(i) ? g : 0), 0);
+  // un piatto con meno di una porzione di verdura (circa 200 g) chiede un contorno
+  const daContornare = r => !!r && !r.contorno && verdura(r) <= 150;
+  const AMIDI = ['spaghetti', 'penne', 'pennesg', 'orecchiette', 'riso', 'basmati', 'farro', 'couscous', 'gnocchi', 'polenta', 'pane', 'piadina', 'quinoa', 'patate', 'ravioli', 'tagliatelle', 'spaghettiriso', ...LEGUMI];
+  const contornoDi = (S, i) => CON[S.slot[i].con] || null;
+  // i contorni che vanno bene a chi mangia nel pasto i
+  const contorni = (S, i) => D.contorni.filter(c => S.persone.every((p, k) => !S.slot[i].chi[k] || !motivo(c, p)));
+  // quanto un contorno sta bene con un piatto, da 0 a 1: di stagione, verdura diversa, niente patate con la pasta
+  const accanto = (c, r, m, giorno) => (stagione(c, m) ? 1 : .02) * (Object.keys(c.ing).some(i => eVerdura(i) && i in r.ing) ? .08 : 1) * (c.amido && AMIDI.some(i => i in r.ing) ? .05 : 1) * (giorno % 6 && c.min > 30 ? .4 : 1);
+  /* Il contorno per il piatto r nel pasto i, quando si cambia qualcosa a mano. A parità di stato dà sempre lo stesso, così il conto
+     mostrato prima di cambiare piatto è quello vero. */
+  function proposto(S, i, r) {
+    const usati = {}; S.slot.forEach((s, j) => { if (j !== i && s.con) usati[s.con] = (usati[s.con] || 0) + 1; });
+    const caso = c => { let h = i + 7; for (const x of r.id + c.id) h = (h * 31 + x.charCodeAt(0)) >>> 0; return .6 + h % 100 / 250; };
+    const g = data(S.inizio, S.slot[i].d).getDay(), m = mese(S, i);
+    return contorni(S, i).map(c => [accanto(c, r, m, g) * caso(c) / (1 + 2 * (usati[c.id] || 0)) / (1 + costo(S, c)), c.id]).sort((a, b) => b[0] - a[0])[0]?.[1] || '';
+  }
+  // il contorno giusto dopo aver messo il piatto r nel pasto i: resta quello di prima se serve ancora
+  const conPiatto = (S, i, r) => { const c = contornoDi(S, i); return !S.contorni || !daContornare(r) ? undefined : c && contorni(S, i).includes(c) && accanto(c, r, mese(S, i), 0) > .1 ? c.id : proposto(S, i, r); };
+  function abbina(S, i) { const s = S.slot[i], c = s.da == null ? conPiatto(S, i, RIC[s.r]) : s.con; if (c === undefined) delete s.con; else s.con = c; }
+
+  const haColazione = p => !!p.col && !!(p.col.b || p.col.m.length), chiesto = S => S.persone.every(p => p.col && p.frutta !== undefined);
+  // la bevanda scelta, o il caffè se nel frattempo quella non va più bene (chi diventa vegano e beveva latte)
+  const beve = p => !p.col?.b ? null : motivo(BERE[p.col.b], p) ? BERE.caffe : BERE[p.col.b];
+  const cibi = p => (p.col?.m || []).filter(x => !motivo(CIBO[x], p));
+  // la colazione è passata dalle 11, la frutta a fine giornata
+  const giornoDi = (S, i) => iso(data(S.inizio, S.slot[i].d));
+  const colazionePassata = (S, i, ora = new Date()) => { const g = giornoDi(S, i), o = iso(ora); return g < o || (g === o && ora.getHours() >= 11); };
+  const fruttaPassata = (S, i, ora = new Date()) => { const g = giornoDi(S, i), o = iso(ora); return g < o || (g === o && ora.getHours() >= 21); };
+  const turno = (p, d, k) => { const l = cibi(p); return !haColazione(p) ? 0 : l.length ? l[(d + k) % l.length] : 'niente'; };
+  const buonaPer = (f, p) => !motivo({ rango: 0, all: ING[f].all, ing: { [f]: 1 } }, p);
+  // due o tre frutti di stagione per la settimana, che si alternano: pochi tipi, così se ne compra una quantità sensata
+  function sceltaFrutta(S, caso = Math.random) {
+    const chi = S.persone.filter(p => p.frutta > 0), m = mese(S), l = Object.keys(D.frutta), bene = l.filter(f => tra(ING[f].mesi || [1, 12], m));
+    if (!chi.length) return [];
+    const tutti = bene.filter(f => chi.every(p => buonaPer(f, p))), pool = tutti.length ? tutti : bene.filter(f => chi.some(p => buonaPer(f, p))), scelti = [];
+    const euro = f => { const p = prezzo(S, f); return D.frutta[f] / (ING[f].ed || 1) * p.eur / (p.conf || 1000); };
+    while (scelti.length < Math.min(3, pool.length)) {
+      const resto = pool.filter(f => !scelti.includes(f)), w = resto.map(f => (inDispensa(S, f) ? 3 : 1) * (S.presi[f] ? 6 : 1) / (.15 + euro(f)) ** 1.5); let x = caso() * w.reduce((a, b) => a + b, 0), k = 0;
+      while (k < resto.length - 1 && (x -= w[k]) > 0) k++; scelti.push(resto[k]);
+    }
+    return scelti;
+  }
+  // i frutti del giorno d, presi a turno da quelli della settimana
+  const delGiorno = (S, scelti, d) => { const n = Math.min(scelti.length, 2, Math.max(0, ...S.persone.map(p => p.frutta || 0))); return Array.from({ length: n }, (_, j) => scelti[(d + j) % scelti.length]); };
+  /* Riscrive colazione e frutta dei giorni ancora da venire. `cosa`: 'col' o 'fr'. Chi quel giorno fa colazione fuori resta fuori,
+     a meno che prima non la facesse mai (`nuovi`: le persone per cui è la prima volta). */
+  function rifornisci(S, cosa, nuovi = []) {
+    let h = 7; for (const x of S.inizio) h = (h * 31 + x.charCodeAt(0)) >>> 0; // sempre la stessa scelta, così il conto mostrato prima di salvare è quello vero
+    const scelti = cosa === 'fr' ? sceltaFrutta(S, () => (h = (h * 1664525 + 1013904223) >>> 0) / 4294967296) : null;
+    for (let i = 0; i < S.slot.length; i += 2) {
+      const s = S.slot[i]; if (ceduto(S, i)) continue;
+      if (cosa === 'fr') { if (!fruttaPassata(S, i)) s.fr = delGiorno(S, scelti, s.d); }
+      else if (!colazionePassata(S, i)) s.col = S.persone.map((p, k) => s.col?.[k] === 0 && !nuovi.includes(k) ? 0 : turno(p, s.d, k));
+    }
+  }
+  // dopo un cambio di gusti o di chi mangia: contorni, colazioni e frutta che non vanno più bene si cambiano da soli
+  function sistema(S) {
+    let frutta = false;
+    S.slot.forEach((s, i) => {
+      if (ceduto(S, i)) return;
+      const c = contornoDi(S, i); if (c && !passato(S, i) && !contorni(S, i).includes(c)) s.con = ricettaDi(S, i) ? proposto(S, i, ricettaDi(S, i)) : '';
+      if (s.col && !colazionePassata(S, i)) s.col = s.col.map((x, k) => x && x !== 'niente' && motivo(CIBO[x], S.persone[k]) ? turno(S.persone[k], s.d, k) : x);
+      if (s.fr && !fruttaPassata(S, i) && s.fr.some(f => S.persone.some(p => p.frutta > 0 && !buonaPer(f, p)))) frutta = true;
+    });
+    if (frutta) rifornisci(S, 'fr');
+  }
+  // quello che serve in un giorno oltre ai pasti: [ingrediente, grammi, per che cosa]
+  function oltre(S, i) {
+    const s = S.slot[i], l = []; if (i % 2 || ceduto(S, i)) return l;
+    s.col?.forEach((x, k) => { if (!x) return; const p = S.persone[k];
+      for (const [c, q] of [[beve(p), 1], [CIBO[x], p.app]]) if (c) for (const id in c.ing) l.push([id, c.ing[id] * q, 'colazione']); });
+    if (s.fr?.length) S.persone.forEach(p => { const sue = s.fr.filter(f => buonaPer(f, p)); for (let n = 0; n < (sue.length ? p.frutta || 0 : 0); n++) { const f = sue[n % sue.length]; l.push([f, D.frutta[f], 'frutta']); } });
+    return l;
+  }
+
   // grammi da comprare per ogni ingrediente, scarti compresi, e i piatti che lo usano
   function servono(S) {
     const q = {};
     S.slot.forEach((s, i) => {
-      const r = ricettaDi(S, i), k = vale(S, i) && quote(S, s); if (!r || !k) return;
-      for (const [id, g] of Object.entries(r.ing)) { const x = q[id] ||= { g: 0, per: new Set() }; x.g += g * k / (ING[id].ed || 1); x.per.add(r.nome); }
+      const metti = (id, g, per) => { const x = q[id] ||= { g: 0, per: new Set() }; x.g += g / (ING[id].ed || 1); x.per.add(per); };
+      for (const [id, g, per] of oltre(S, i)) metti(id, g, per);
+      const k = vale(S, i) && quote(S, s); if (!k) return;
+      for (const r of [ricettaDi(S, i), contornoDi(S, i)]) if (r) for (const id in r.ing) metti(id, r.ing[id] * k, r.nome);
     });
     return q;
   }
@@ -344,7 +445,6 @@ window.Logica = (() => {
     return lista[lista.length - 1];
   }
   const ESTRO = 5;
-  const LEGUMI = ['ceci', 'borlotti', 'cannellini', 'lenticchie', 'farinaceci'];
   const legame = r => r.gruppo === 'Vegetariani' ? (Object.keys(r.ing).find(k => ['uova', 'ceci', 'borlotti', 'cannellini', 'lenticchie', 'tofu'].includes(k)) || 'verdura') : r.gruppo;
 
   /* Cerca tra molte settimane casuali quella che rispetta budget, gusti e varietà, evitando i piatti delle ultime settimane.
@@ -358,6 +458,11 @@ window.Logica = (() => {
       const spento = m === 'pranzo' && !S.pranzi, giaIeri = fermi.has(i - 1); // la cena di ieri è già cucinata: a pranzo si usa solo se era doppia
       const s = { d, m, chi: spento || (!v && !i && S.inizio === oggi() && new Date().getHours() >= 15) ? [0, 0] : v && !v.spento ? [...v.chi] : [1, 1], r: null, da: null, fisso: false };
       if (v?.osp) s.osp = v.osp;
+      if (m === 'pranzo') {
+        if (v && colazionePassata(S, i)) { if (v.col) s.col = v.col; } else if (S.persone.some(p => p.col)) s.col = S.persone.map((p, k) => (v?.col?.[k] === 0 && haColazione(p)) || (!i && !v && S.inizio === oggi() && new Date().getHours() >= 11) ? 0 : turno(p, d, k));
+        if (v?.fr && fruttaPassata(S, i)) s.fr = v.fr;
+      }
+      if (v?.fisso && 'con' in v) s.con = v.con;
       if (spento) s.spento = true;
       else if (v && v.fisso && !v.spento) { s.fisso = true; s.r = v.da != null ? null : v.r; s.da = v.da; if (v.da != null && !vecchi[v.da].fisso && !fermi.has(v.da)) { s.r = vecchi[v.da].r; s.da = null; } }
       else if (m === 'pranzo' && S.avanzi && d > 0 && g > 0 && g < 6 && (!giaIeri || v.da === i - 1)) s.da = i - 1;
@@ -371,6 +476,18 @@ window.Logica = (() => {
     slot.forEach(s => { if (s.da != null && !slot[s.da].fisso && !fermi.has(s.da) && !adatte(P, s.da).length) s.da = null; });
     const liberi = slot.map((_, i) => i).filter(i => !fermi.has(i) && !slot[i].fisso && slot[i].da == null && !slot[i].spento);
     const pool = Object.fromEntries(liberi.map(i => [i, adatte(P, i)]));
+    slot.forEach((s, i) => { if (s.fisso && !fermi.has(i) && !('con' in s)) abbina(P, i); });
+    // la frutta si sceglie per tutta la settimana; quella dei giorni passati resta
+    const giornate = S.persone.some(p => p.frutta !== undefined) ? slot.filter((s, i) => s.m === 'pranzo' && !(vecchi && fruttaPassata(P, i)) && !ceduto(S, i)) : [], fruttate = () => { const l = sceltaFrutta(P); for (const s of giornate) s.fr = delGiorno(P, l, s.d); };
+    fruttate();
+    const lati = Object.fromEntries(liberi.map(i => [i, contorni(P, i)]));
+    // un contorno a caso tra quelli adatti: meglio se diverso dagli altri della settimana, o se usa verdura già comprata
+    function contorna(i) {
+      const s = slot[i], r = RIC[s.r]; delete s.con; if (!S.contorni || !daContornare(r)) return;
+      const usati = {}; slot.forEach((x, j) => { if (j !== i && x.con) usati[x.con] = (usati[x.con] || 0) + 1; });
+      const g = data(S.inizio, s.d).getDay(), m = mese(P, i);
+      s.con = lati[i].length ? pesata(lati[i], c => accanto(c, r, m, g) * [1, .35, .05][Math.min(2, usati[c.id] || 0)] * (1 + 2.5 * freschi.filter(x => x in c.ing).length) + 1e-6).id : '';
+    }
     const pref = r => S.persone.filter(p => p.pref.includes(r.id)).length;
     const visti = recenti(S), RARO = [1, 0.04, 0.3, 0.65], freschi = Object.keys(S.presi).filter(id => !(id in DURA)), scorte = Object.keys(S.dispensa);
     /* Ogni volta un po' di piatti a caso partono avvantaggiati: senza, vincerebbero sempre gli stessi. A uno su venti, se è di stagione, tocca un aiuto
@@ -388,6 +505,7 @@ window.Logica = (() => {
     function voto(usate) {
       const conto = spesa(P), tot = conto.totale; let v = (tot > S.budget ? 8 + (tot - S.budget) * 4 : 0);
       for (const id in usate) v += (usate[id] - 1) * 8;
+      let ieri = ''; for (const s of slot) if (s.con) { if (s.con === ieri) v += 3; ieri = s.con; } // non lo stesso contorno due volte di fila
       for (const i of liberi) v += ([0, 6, 2, 0.5][visti[slot[i].r] || 0] || 0) + (estro[slot[i].r] || 0);
       // il fresco che avanzerebbe: se è già comprato pesa di più
       for (const x of conto.voci) if (x.avanza && !x.casa && !(x.id in DURA)) v += x.speso * Math.min(1, x.avanza / (x.compra + x.gia)) * (x.preso || x.gia ? 3 : 1.2);
@@ -408,11 +526,14 @@ window.Logica = (() => {
     let meglio = null, best = Infinity;
     for (let t = 0; t < tentativi; t++) {
       const ritocco = meglio && t > tentativi * 0.4 && liberi.length > 1, cambia = ritocco ? new Set([liberi[Math.random() * liberi.length | 0], ...(Math.random() < 0.35 ? [liberi[Math.random() * liberi.length | 0]] : [])]) : null;
-      const usate = {}; slot.forEach((s, i) => { if (ritocco && !fermi.has(i) && !s.fisso) s.r = cambia.has(i) ? null : meglio[i].r; if ((s.fisso || fermi.has(i) || ritocco) && s.r) usate[s.r] = (usate[s.r] || 0) + 1; });
+      const usate = {}; slot.forEach((s, i) => { if (ritocco && !fermi.has(i) && !s.fisso) { s.r = cambia.has(i) ? null : meglio[i].r; if (meglio[i].con === undefined) delete s.con; else s.con = meglio[i].con; } if (ritocco && s.m === 'pranzo' && meglio[i].fr) s.fr = meglio[i].fr; if ((s.fisso || fermi.has(i) || ritocco) && s.r) usate[s.r] = (usate[s.r] || 0) + 1; });
       for (const i of cambia || liberi) {
         const r = pool[i].length ? pesata(pool[i], (r, k) => (usate[r.id] ? 0.02 : 1) * voglia[i][k]) : null;
         slot[i].r = r && r.id; if (r) usate[r.id] = (usate[r.id] || 0) + 1;
       }
+      // quando si ritocca, a volte si cambiano anche un contorno o la frutta
+      for (const i of cambia || liberi) contorna(i);
+      if (ritocco) { if (Math.random() < .4) contorna(liberi[Math.random() * liberi.length | 0]); if (Math.random() < .15) fruttate(); }
       const v = voto(usate);
       if (v < best) { best = v; meglio = slot.map(s => ({ ...s, chi: [...s.chi] })); }
     }
@@ -420,7 +541,9 @@ window.Logica = (() => {
   }
 
   // totale della spesa se nello slot i ci fosse la ricetta id
-  const seCambio = (S, i, id) => spesa({ ...S, slot: S.slot.map((s, j) => j === i ? { ...s, r: id, da: null } : s) }).totale;
+  const seCambio = (S, i, id) => { const T = { ...S, slot: S.slot.map((s, j) => j === i ? { ...s, r: id, da: null } : s) }; abbina(T, i); return spesa(T).totale; };
+  const seContorno = (S, i, id) => spesa({ ...S, slot: S.slot.map((s, j) => j === i ? { ...s, con: id } : s) }).totale;
 
-  return { D, ING, RIC, STILI, DURA, registra, valida, completa, piatto, disegno, aggiungiIngredienti, varianti, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, stima, alKg, paragoni, confronto, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio, OSPITI, LEGUMI, mangia };
+  return { D, ING, RIC, STILI, DURA, registra, valida, completa, piatto, disegno, aggiungiIngredienti, varianti, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, stima, alKg, paragoni, confronto, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio, OSPITI, LEGUMI, mangia,
+    CON, BERE, CIBO, contornoDi, contorni, accanto, abbina, seContorno, haColazione, chiesto, beve, turno, cibi, buonaPer, colazionePassata, fruttaPassata, rifornisci, sistema, daContornare };
 })();

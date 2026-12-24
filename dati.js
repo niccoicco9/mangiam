@@ -1,14 +1,15 @@
 /* Generato da apparecchia.json con strumenti/prepara.js: modificare quel file, non questo. */
 window.DATI = {
  "versione": 2,
- "aggiornato": "2026-12-23",
+ "aggiornato": "2026-12-24",
  "note": {
   "prezzi": "prezzo.fonte \"Conad online\" = letto sul sito di Conad nella data indicata (pagina del sito o sua copia recente); \"stima\" = ipotesi di Claude, da correggere con lo scontrino. Gli altri supermercati si ottengono con negozi[].indice. listini[negozio] = prezzi veri dagli scontrini, con il solo mese: valgono più di tutto il resto per quel supermercato (scontrini/aggiorna.js). rilevati[negozio] = prezzi pieni visti in quel supermercato (conf null = al chilo), con indizio: true se in offerta o di un altro formato; si rigenerano con prezzi/applica.js. Dove non c'è niente l'app stima mettendo insieme tutto questo: vedi stima() in logica.js.",
   "indici": "Livello di prezzo, Conad = 1. Esselunga, Coop e Carrefour: indagine Altroconsumo 2026, classifica dei prodotti più economici (https://www.tariffando.it/supermercati-piu-convenienti-2026-altroconsumo/). Penny ed Eurospin: misurato sui 40 confronti con i prezzi letti da Conad (0,91 e 0,83; tra loro due 1,00 su 70 prodotti), quindi 0,87 per entrambi. Lidl e Aldi: la stessa correzione applicata alla classifica. discount: i discount si somigliano tra loro più che ai supermercati.",
   "nutrizione": "Valori per 100 g di parte edibile. nutr.fonte: CREA, etichetta, stima, trascurabile.",
   "pesi": "Le ricette usano grammi puliti a persona. ed = parte edibile: per la spesa si divide per ed. pz = grammi puliti di un pezzo.",
   "avanzi": "Gli avanzi vanno in frigorifero entro due ore, in un contenitore chiuso, e si mangiano entro il giorno dopo. Il riso va raffreddato in fretta e riscaldato fino a farlo fumare.",
-  "stagioni": "ingredienti[].mesi = [primo, ultimo] mese in cui si trova fresco in Italia (può passare l'anno: [9,2]). ricette[].stag = estate (maggio-settembre) o inverno (ottobre-aprile); senza, va bene sempre."
+  "stagioni": "ingredienti[].mesi = [primo, ultimo] mese in cui si trova fresco in Italia (può passare l'anno: [9,2]). ricette[].stag = estate (maggio-settembre) o inverno (ottobre-aprile); senza, va bene sempre.",
+  "oltre": "contorni: come le ricette, 40-250 kcal a porzione, amido = accanto a pasta e riso si evita. colazione.bere e colazione.cibo: grammi a persona. frutta: grammi puliti di una porzione; la stagione è in ingredienti[].mesi."
  },
  "negozi": [
   {
@@ -69,7 +70,8 @@ window.DATI = {
   "Pasta, riso e pane",
   "Scatolame e conserve",
   "Surgelati",
-  "Altro"
+  "Altro",
+  "Colazione"
  ],
  "allergeni": {
   "glutine": "Glutine",
@@ -3815,6 +3817,684 @@ window.DATI = {
    "nutr": {
     "fonte": "trascurabile"
    }
+  },
+  "banane": {
+   "nome": "Banane",
+   "rep": 0,
+   "kcal": 76,
+   "p": 1.2,
+   "c": 17.4,
+   "f": 0.3,
+   "conf": null,
+   "eur": 1.8,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.65,
+   "pz": 120,
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007510"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 2.84,
+     "conf": null,
+     "data": "2026-12",
+     "indizio": true
+    }
+   }
+  },
+  "clementine": {
+   "nome": "Clementine",
+   "rep": 0,
+   "kcal": 40,
+   "p": 0.9,
+   "c": 8.7,
+   "f": 0.1,
+   "conf": null,
+   "eur": 2.3,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.75,
+   "pz": 60,
+   "mesi": [
+    11,
+    2
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/008020"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 1.66,
+     "conf": null,
+     "data": "2026-12",
+     "indizio": true
+    }
+   }
+  },
+  "kiwi": {
+   "nome": "Kiwi",
+   "rep": 0,
+   "kcal": 48,
+   "p": 1.2,
+   "c": 9,
+   "f": 0.6,
+   "conf": null,
+   "eur": 3.3,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.87,
+   "pz": 80,
+   "mesi": [
+    11,
+    5
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007570"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 3.29,
+     "conf": null,
+     "data": "2026-12"
+    }
+   }
+  },
+  "uva": {
+   "nome": "Uva",
+   "rep": 0,
+   "kcal": 64,
+   "p": 0.5,
+   "c": 15.6,
+   "f": 0.1,
+   "conf": null,
+   "eur": 3.2,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.94,
+   "mesi": [
+    8,
+    11
+   ],
+   "nutr": {
+    "fonte": "stima"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 3.99,
+     "conf": null,
+     "data": "2026-12"
+    }
+   }
+  },
+  "fragole": {
+   "nome": "Fragole",
+   "rep": 0,
+   "kcal": 30,
+   "p": 0.9,
+   "c": 5.3,
+   "f": 0.4,
+   "conf": null,
+   "eur": 5,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.94,
+   "mesi": [
+    4,
+    6
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007730"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 13.16,
+     "conf": null,
+     "data": "2026-12",
+     "indizio": true
+    }
+   }
+  },
+  "pesche": {
+   "nome": "Pesche",
+   "rep": 0,
+   "kcal": 28,
+   "p": 0.7,
+   "c": 5.8,
+   "f": 0,
+   "conf": null,
+   "eur": 2.7,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.95,
+   "pz": 150,
+   "mesi": [
+    6,
+    9
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007290"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "albicocche": {
+   "nome": "Albicocche",
+   "rep": 0,
+   "kcal": 42,
+   "p": 0.4,
+   "c": 9.8,
+   "f": 0.1,
+   "conf": null,
+   "eur": 3.2,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.94,
+   "pz": 50,
+   "mesi": [
+    6,
+    7
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007000"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "ciliegie": {
+   "nome": "Ciliegie",
+   "rep": 0,
+   "kcal": 48,
+   "p": 0.8,
+   "c": 11,
+   "f": 0.1,
+   "conf": null,
+   "eur": 6,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.86,
+   "mesi": [
+    5,
+    7
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007710"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "susine": {
+   "nome": "Susine",
+   "rep": 0,
+   "kcal": 45,
+   "p": 0.5,
+   "c": 10.5,
+   "f": 0.1,
+   "conf": null,
+   "eur": 2.7,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.9,
+   "pz": 50,
+   "mesi": [
+    7,
+    9
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007340"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "anguria": {
+   "nome": "Anguria",
+   "rep": 0,
+   "kcal": 16,
+   "p": 0.4,
+   "c": 3.7,
+   "f": 0,
+   "conf": null,
+   "eur": 0.9,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.52,
+   "mesi": [
+    6,
+    8
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007040"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   }
+  },
+  "cachi": {
+   "nome": "Cachi",
+   "rep": 0,
+   "kcal": 70,
+   "p": 0.6,
+   "c": 16,
+   "f": 0.3,
+   "conf": null,
+   "eur": 2.8,
+   "all": [],
+   "tipo": "v",
+   "ed": 0.97,
+   "pz": 170,
+   "mesi": [
+    10,
+    12
+   ],
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/007090"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 3.99,
+     "conf": null,
+     "data": "2026-12",
+     "indizio": true
+    }
+   }
+  },
+  "caffe": {
+   "nome": "Caffè macinato",
+   "rep": 8,
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "conf": 250,
+   "eur": 3.2,
+   "all": [],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "trascurabile"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 2.79,
+     "conf": 250,
+     "data": "2026-12"
+    }
+   }
+  },
+  "te": {
+   "nome": "Tè in bustine",
+   "rep": 8,
+   "kcal": 0,
+   "p": 0,
+   "c": 0,
+   "f": 0,
+   "conf": 50,
+   "eur": 1.8,
+   "all": [],
+   "tipo": "v",
+   "formato": "25 bustine",
+   "nutr": {
+    "fonte": "trascurabile"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 1.09,
+     "conf": 50,
+     "formato": "25 bustine",
+     "data": "2026-12"
+    }
+   }
+  },
+  "biscotti": {
+   "nome": "Biscotti frollini",
+   "rep": 8,
+   "kcal": 426,
+   "p": 7.2,
+   "c": 71.7,
+   "f": 13.8,
+   "conf": 700,
+   "eur": 2.6,
+   "all": [
+    "glutine",
+    "latte",
+    "uova"
+   ],
+   "tipo": "l",
+   "verifica": "soia e frutta a guscio",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/000900"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 1.99,
+     "conf": 700,
+     "data": "2026-12"
+    }
+   }
+  },
+  "fette": {
+   "nome": "Fette biscottate",
+   "rep": 8,
+   "kcal": 387,
+   "p": 11.3,
+   "c": 75,
+   "f": 6,
+   "conf": 320,
+   "eur": 1.8,
+   "all": [
+    "glutine"
+   ],
+   "tipo": "v",
+   "verifica": "latte e soia",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/001500"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 1.49,
+     "conf": 320,
+     "data": "2026-12"
+    }
+   }
+  },
+  "fettesg": {
+   "nome": "Fette biscottate senza glutine",
+   "rep": 8,
+   "kcal": 400,
+   "p": 3,
+   "c": 80,
+   "f": 7,
+   "conf": 225,
+   "eur": 3.4,
+   "all": [],
+   "tipo": "v",
+   "verifica": "latte, uova e soia",
+   "nutr": {
+    "fonte": "stima"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 2.99,
+     "conf": 225,
+     "data": "2026-12"
+    }
+   }
+  },
+  "fiocchimais": {
+   "nome": "Corn flakes",
+   "rep": 8,
+   "kcal": 367,
+   "p": 6.6,
+   "c": 87.4,
+   "f": 0.8,
+   "conf": 375,
+   "eur": 1.9,
+   "all": [
+    "glutine"
+   ],
+   "tipo": "v",
+   "verifica": "malto d'orzo",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/003020"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 2.29,
+     "conf": 850,
+     "data": "2026-12"
+    }
+   }
+  },
+  "avena": {
+   "nome": "Fiocchi d'avena",
+   "rep": 8,
+   "kcal": 367,
+   "p": 8,
+   "c": 66.8,
+   "f": 7.5,
+   "conf": 500,
+   "eur": 1.6,
+   "all": [
+    "glutine"
+   ],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/003030"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 1.39,
+     "conf": 500,
+     "data": "2026-12"
+    }
+   }
+  },
+  "muesli": {
+   "nome": "Muesli croccante",
+   "rep": 8,
+   "kcal": 450,
+   "p": 8.5,
+   "c": 64,
+   "f": 17,
+   "conf": 375,
+   "eur": 2.7,
+   "all": [
+    "glutine",
+    "guscio"
+   ],
+   "tipo": "v",
+   "verifica": "latte e soia",
+   "nutr": {
+    "fonte": "stima"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 2.39,
+     "conf": 375,
+     "data": "2026-12"
+    }
+   }
+  },
+  "marmellata": {
+   "nome": "Marmellata",
+   "rep": 8,
+   "kcal": 237,
+   "p": 0.5,
+   "c": 58.7,
+   "f": 0,
+   "conf": 400,
+   "eur": 2.2,
+   "all": [],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "stima"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 1.79,
+     "conf": 400,
+     "data": "2026-12"
+    }
+   }
+  },
+  "cremanocciole": {
+   "nome": "Crema di nocciole e cacao",
+   "rep": 8,
+   "kcal": 537,
+   "p": 6.9,
+   "c": 58.1,
+   "f": 32.4,
+   "conf": 350,
+   "eur": 3.2,
+   "all": [
+    "latte",
+    "guscio",
+    "soia"
+   ],
+   "tipo": "l",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/203500"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 1.99,
+     "conf": 200,
+     "data": "2026-12"
+    }
+   }
+  },
+  "brioche": {
+   "nome": "Brioche confezionate",
+   "rep": 8,
+   "kcal": 362,
+   "p": 8.3,
+   "c": 38,
+   "f": 20.3,
+   "conf": 300,
+   "eur": 2.2,
+   "all": [
+    "glutine",
+    "latte",
+    "uova"
+   ],
+   "tipo": "l",
+   "pz": 50,
+   "verifica": "soia e frutta a guscio",
+   "nutr": {
+    "fonte": "CREA",
+    "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/002510"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 2.29,
+     "conf": 420,
+     "formato": "10 brioche",
+     "data": "2026-12"
+    }
+   }
+  },
+  "yogurtbianco": {
+   "nome": "Yogurt bianco",
+   "rep": 3,
+   "kcal": 66,
+   "p": 3.8,
+   "c": 4.3,
+   "f": 3.9,
+   "conf": 500,
+   "eur": 1.4,
+   "all": [
+    "latte"
+   ],
+   "tipo": "l",
+   "nutr": {
+    "fonte": "stima"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 0.99,
+     "conf": 500,
+     "data": "2026-12"
+    }
+   }
+  },
+  "bevsoia": {
+   "nome": "Bevanda di soia",
+   "rep": 8,
+   "kcal": 40,
+   "p": 3.2,
+   "c": 2.6,
+   "f": 1.8,
+   "conf": 1000,
+   "eur": 1.5,
+   "all": [
+    "soia"
+   ],
+   "tipo": "v",
+   "nutr": {
+    "fonte": "stima"
+   },
+   "prezzo": {
+    "fonte": "stima"
+   },
+   "rilevati": {
+    "eurospin": {
+     "eur": 0.99,
+     "conf": 1000,
+     "data": "2026-12"
+    }
+   }
   }
  },
  "ricette": [
@@ -7350,6 +8030,924 @@ window.DATI = {
     "Lessa le patate a cubetti in acqua salata per 5 minuti, aggiungi i fagiolini spuntati e cuoci altri 9 minuti.",
     "Scola e condisci le verdure ancora tiepide con olio, un goccio d'aceto e sale.",
     "Aggiungi pomodorini a metà, olive e uova a spicchi."
+   ]
+  }
+ ],
+ "frutta": {
+  "mele": 170,
+  "pere": 150,
+  "banane": 120,
+  "arancia": 160,
+  "clementine": 120,
+  "kiwi": 160,
+  "uva": 150,
+  "fragole": 150,
+  "pesche": 150,
+  "albicocche": 150,
+  "ciliegie": 150,
+  "susine": 150,
+  "melone": 200,
+  "anguria": 300,
+  "cachi": 170
+ },
+ "colazione": {
+  "bere": [
+   {
+    "id": "caffe",
+    "nome": "Caffè",
+    "ing": {
+     "caffe": 7
+    }
+   },
+   {
+    "id": "caffellatte",
+    "nome": "Caffellatte",
+    "ing": {
+     "caffe": 7,
+     "latte": 180
+    }
+   },
+   {
+    "id": "cappuccino",
+    "nome": "Cappuccino",
+    "ing": {
+     "caffe": 7,
+     "latte": 120
+    }
+   },
+   {
+    "id": "te",
+    "nome": "Tè",
+    "ing": {
+     "te": 2
+    }
+   },
+   {
+    "id": "latte",
+    "nome": "Latte",
+    "ing": {
+     "latte": 200
+    }
+   },
+   {
+    "id": "soia",
+    "nome": "Bevanda di soia",
+    "ing": {
+     "bevsoia": 200
+    }
+   }
+  ],
+  "cibo": [
+   {
+    "id": "biscotti",
+    "nome": "Biscotti",
+    "ing": {
+     "biscotti": 40
+    }
+   },
+   {
+    "id": "fette",
+    "nome": "Fette e marmellata",
+    "ing": {
+     "fette": 32,
+     "marmellata": 30
+    }
+   },
+   {
+    "id": "fettesg",
+    "nome": "Fette senza glutine e marmellata",
+    "ing": {
+     "fettesg": 32,
+     "marmellata": 30
+    }
+   },
+   {
+    "id": "brioche",
+    "nome": "Brioche",
+    "ing": {
+     "brioche": 50
+    }
+   },
+   {
+    "id": "yogurt",
+    "nome": "Yogurt e muesli",
+    "ing": {
+     "yogurtbianco": 125,
+     "muesli": 40
+    }
+   },
+   {
+    "id": "cereali",
+    "nome": "Latte e cereali",
+    "ing": {
+     "latte": 150,
+     "fiocchimais": 40
+    }
+   },
+   {
+    "id": "cerealisoia",
+    "nome": "Cereali con bevanda di soia",
+    "ing": {
+     "bevsoia": 150,
+     "fiocchimais": 40
+    }
+   },
+   {
+    "id": "pane",
+    "nome": "Pane e marmellata",
+    "ing": {
+     "pane": 60,
+     "marmellata": 30
+    }
+   },
+   {
+    "id": "nocciole",
+    "nome": "Pane e crema di nocciole",
+    "ing": {
+     "pane": 60,
+     "cremanocciole": 20
+    }
+   },
+   {
+    "id": "porridge",
+    "nome": "Porridge con banana",
+    "ing": {
+     "avena": 45,
+     "latte": 150,
+     "banane": 60
+    }
+   },
+   {
+    "id": "uova",
+    "nome": "Uova e pane",
+    "ing": {
+     "uova": 110,
+     "pane": 50
+    }
+   },
+   {
+    "id": "yogurtfrutta",
+    "nome": "Yogurt, miele e mela",
+    "ing": {
+     "yogurtbianco": 150,
+     "miele": 10,
+     "mele": 100
+    }
+   },
+   {
+    "id": "ricotta",
+    "nome": "Pane, ricotta e miele",
+    "ing": {
+     "pane": 60,
+     "ricotta": 60,
+     "miele": 10
+    }
+   }
+  ]
+ },
+ "contorni": [
+  {
+   "id": "cinsalata",
+   "nome": "Insalata verde",
+   "min": 5,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#dfe9bd",
+    [
+     "#8fbf6a",
+     "#5c8a3e"
+    ]
+   ],
+   "ing": {
+    "lattuga": 100,
+    "olio": 8,
+    "aceto": 4,
+    "sale": 1
+   },
+   "passi": [
+    "Lava e asciuga bene la lattuga, poi spezzala con le mani.",
+    "Condisci all'ultimo con olio, aceto e sale."
+   ]
+  },
+  {
+   "id": "cmista",
+   "nome": "Insalata con carote",
+   "min": 10,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#dfe9bd",
+    [
+     "#8fbf6a",
+     "#ef7f2d"
+    ]
+   ],
+   "ing": {
+    "lattuga": 80,
+    "carote": 60,
+    "olio": 8,
+    "aceto": 4,
+    "sale": 1
+   },
+   "passi": [
+    "Lava e asciuga la lattuga, spezzala e metti le carote grattugiate sopra.",
+    "Condisci all'ultimo con olio, aceto e sale."
+   ]
+  },
+  {
+   "id": "cfinocchi",
+   "nome": "Insalata di finocchi e arancia",
+   "min": 10,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#eef0d6",
+    [
+     "#f4f6e6",
+     "#f59a23"
+    ]
+   ],
+   "ing": {
+    "finocchi": 150,
+    "arancia": 80,
+    "olio": 8,
+    "sale": 1
+   },
+   "passi": [
+    "Affetta i finocchi sottili e taglia l'arancia a spicchi, senza la pellicina bianca.",
+    "Unisci tutto, condisci con olio e sale e lascia riposare 5 minuti."
+   ]
+  },
+  {
+   "id": "cfinocchigrat",
+   "nome": "Finocchi gratinati",
+   "min": 35,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "tondo",
+    "#eccb86",
+    [
+     "#f4f6e6",
+     "#d9a34a"
+    ]
+   ],
+   "ing": {
+    "finocchi": 200,
+    "pangrattato": 15,
+    "parmigiano": 10,
+    "olio": 8,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia i finocchi a spicchi e lessali 8 minuti in acqua salata.",
+    "Mettili in teglia con olio, pangrattato e parmigiano.",
+    "Inforna a 200 gradi per 20 minuti, finché sono dorati."
+   ]
+  },
+  {
+   "id": "ccaroteforno",
+   "nome": "Carote al forno",
+   "min": 30,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#ef7f2d",
+    [
+     "#5c8a3e",
+     "#ef7f2d"
+    ]
+   ],
+   "ing": {
+    "carote": 180,
+    "olio": 8,
+    "timo": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia le carote a bastoncini e condiscile in teglia con olio, timo e sale.",
+    "Inforna a 200 gradi per 25 minuti, girandole a metà cottura."
+   ]
+  },
+  {
+   "id": "ccarotelimone",
+   "nome": "Carote grattugiate al limone",
+   "min": 10,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#ef7f2d",
+    [
+     "#f7e04b",
+     "#ef7f2d"
+    ]
+   ],
+   "ing": {
+    "carote": 130,
+    "limone": 15,
+    "olio": 8,
+    "prezzemolo": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Grattugia le carote a fori grandi.",
+    "Condisci con succo di limone, olio, prezzemolo e sale."
+   ]
+  },
+  {
+   "id": "cbroccoli",
+   "nome": "Broccoli al limone",
+   "min": 15,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#cfe0a8",
+    [
+     "#5c8a3e",
+     "#f7e04b"
+    ]
+   ],
+   "ing": {
+    "broccoli": 180,
+    "limone": 15,
+    "olio": 8,
+    "sale": 1
+   },
+   "passi": [
+    "Dividi i broccoli a cimette e lessali 6 minuti in acqua salata: devono restare sodi.",
+    "Scolali e condiscili con olio e limone."
+   ]
+  },
+  {
+   "id": "cbroccolipad",
+   "nome": "Broccoli aglio e peperoncino",
+   "min": 20,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#cfe0a8",
+    [
+     "#5c8a3e",
+     "#e0452e"
+    ]
+   ],
+   "ing": {
+    "broccoli": 180,
+    "olio": 8,
+    "aglio": 1,
+    "peperoncino": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Dividi i broccoli a cimette e lessali 5 minuti in acqua salata.",
+    "Scalda l'olio con aglio e peperoncino, unisci i broccoli e saltali 5 minuti."
+   ]
+  },
+  {
+   "id": "ccavolfiore",
+   "nome": "Cavolfiore al forno",
+   "min": 35,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "tondo",
+    "#ecd2a0",
+    [
+     "#fff1cf",
+     "#d9a34a"
+    ]
+   ],
+   "ing": {
+    "cavolfiore": 200,
+    "olio": 10,
+    "paprika": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Dividi il cavolfiore a cimette piccole e condiscilo in teglia con olio, paprika e sale.",
+    "Inforna a 210 gradi per 28 minuti, girandolo una volta."
+   ]
+  },
+  {
+   "id": "cspinaci",
+   "nome": "Spinaci saltati",
+   "min": 10,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#a9c78a",
+    [
+     "#2f6b34",
+     "#5c8a3e"
+    ]
+   ],
+   "ing": {
+    "spinaci": 180,
+    "olio": 8,
+    "aglio": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Scalda l'olio con l'aglio e unisci gli spinaci ancora surgelati con un dito d'acqua.",
+    "Copri per 5 minuti, poi alza il fuoco e fai asciugare. Sala."
+   ]
+  },
+  {
+   "id": "cbietole",
+   "nome": "Bietole aglio e olio",
+   "min": 20,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#a9c78a",
+    [
+     "#2f6b34",
+     "#f4f6e6"
+    ]
+   ],
+   "ing": {
+    "bietole": 200,
+    "olio": 8,
+    "aglio": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Lava le bietole, taglia le coste a pezzi e lessa tutto 8 minuti.",
+    "Scolale, strizzale e saltale 4 minuti con olio e aglio."
+   ]
+  },
+  {
+   "id": "ccime",
+   "nome": "Cime di rapa ripassate",
+   "min": 20,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#a9c78a",
+    [
+     "#2f6b34",
+     "#e0452e"
+    ]
+   ],
+   "ing": {
+    "cime": 200,
+    "olio": 8,
+    "aglio": 1,
+    "peperoncino": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Pulisci le cime di rapa e lessale 5 minuti in acqua salata.",
+    "Scolale e ripassale 6 minuti in padella con olio, aglio e peperoncino."
+   ]
+  },
+  {
+   "id": "ccavolonero",
+   "nome": "Cavolo nero in padella",
+   "min": 25,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#8fae78",
+    [
+     "#234f2b",
+     "#2f6b34"
+    ]
+   ],
+   "ing": {
+    "cavolonero": 150,
+    "olio": 8,
+    "aglio": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Togli la costa centrale alle foglie, tagliale a strisce e lessale 8 minuti.",
+    "Scolale e saltale 6 minuti con olio e aglio."
+   ]
+  },
+  {
+   "id": "cverza",
+   "nome": "Verza stufata",
+   "min": 30,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#cfe0a8",
+    [
+     "#8fbf6a",
+     "#e6c9a0"
+    ]
+   ],
+   "ing": {
+    "verza": 180,
+    "cipolla": 30,
+    "olio": 8,
+    "sale": 1
+   },
+   "passi": [
+    "Affetta la cipolla e falla appassire nell'olio per 5 minuti.",
+    "Unisci la verza a strisce e mezzo bicchiere d'acqua, sala e cuoci coperto 20 minuti."
+   ]
+  },
+  {
+   "id": "czucca",
+   "nome": "Zucca al forno con rosmarino",
+   "min": 35,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#ef8b2c",
+    [
+     "#5c8a3e",
+     "#ef8b2c"
+    ]
+   ],
+   "ing": {
+    "zucca": 200,
+    "olio": 8,
+    "rosmarino": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia la zucca a fette di un centimetro e condiscila in teglia con olio, rosmarino e sale.",
+    "Inforna a 200 gradi per 28 minuti."
+   ]
+  },
+  {
+   "id": "cradicchio",
+   "nome": "Radicchio in padella",
+   "min": 12,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#d9b3c0",
+    [
+     "#7c1f3d",
+     "#a43a5c"
+    ]
+   ],
+   "ing": {
+    "radicchio": 150,
+    "olio": 8,
+    "aceto": 4,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia il radicchio a spicchi e rosolalo nell'olio 4 minuti per lato.",
+    "Sfuma con l'aceto, sala e servi."
+   ]
+  },
+  {
+   "id": "cfunghi",
+   "nome": "Funghi trifolati",
+   "min": 15,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#b98a62",
+    [
+     "#5c8a3e",
+     "#8a6242"
+    ]
+   ],
+   "ing": {
+    "funghi": 180,
+    "olio": 8,
+    "aglio": 1,
+    "prezzemolo": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Affetta i funghi e saltali a fuoco vivo con olio e aglio per 10 minuti, finché l'acqua è evaporata.",
+    "Sala e completa con il prezzemolo."
+   ]
+  },
+  {
+   "id": "cpiselli",
+   "nome": "Piselli e cipolla",
+   "min": 15,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "riso",
+    "#8fbf6a",
+    [
+     "#e6c9a0",
+     "#5c8a3e"
+    ]
+   ],
+   "ing": {
+    "piselli": 130,
+    "cipolla": 30,
+    "olio": 8,
+    "sale": 1
+   },
+   "passi": [
+    "Affetta la cipolla e falla appassire nell'olio per 4 minuti.",
+    "Unisci i piselli surgelati e mezzo bicchiere d'acqua, sala e cuoci 10 minuti."
+   ]
+  },
+  {
+   "id": "cpatate",
+   "nome": "Patate al forno",
+   "min": 45,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#f0cf6a",
+    [
+     "#5c8a3e",
+     "#d9a34a"
+    ]
+   ],
+   "ing": {
+    "patate": 200,
+    "olio": 10,
+    "rosmarino": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia le patate a cubetti, sciacquale e asciugale bene.",
+    "Condiscile in teglia con olio, rosmarino e sale e inforna a 200 gradi per 40 minuti, girandole a metà cottura."
+   ],
+   "amido": 1
+  },
+  {
+   "id": "cuccelletto",
+   "nome": "Cannellini all'uccelletto",
+   "min": 20,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "zuppa",
+    "#d2492e",
+    [
+     "#f6ebcb",
+     "#5c8a3e"
+    ]
+   ],
+   "ing": {
+    "cannellini": 120,
+    "passata": 80,
+    "olio": 8,
+    "aglio": 1,
+    "salvia": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Scalda l'olio con aglio e salvia, versa la passata e cuoci 5 minuti.",
+    "Unisci i cannellini sgocciolati, sala e cuoci altri 10 minuti."
+   ],
+   "amido": 1
+  },
+  {
+   "id": "crucola",
+   "nome": "Rucola e pomodorini",
+   "min": 5,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#dfe9bd",
+    [
+     "#e0452e",
+     "#5c8a3e"
+    ]
+   ],
+   "ing": {
+    "rucola": 40,
+    "pomodorini": 100,
+    "olio": 8,
+    "sale": 1
+   },
+   "passi": [
+    "Lava la rucola e taglia i pomodorini a metà.",
+    "Condisci all'ultimo con olio e sale."
+   ]
+  },
+  {
+   "id": "ccarciofi",
+   "nome": "Carciofi in padella",
+   "min": 30,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#c9d3a0",
+    [
+     "#8a9a5b",
+     "#5c8a3e"
+    ]
+   ],
+   "ing": {
+    "carciofi": 130,
+    "limone": 10,
+    "olio": 8,
+    "aglio": 1,
+    "prezzemolo": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Togli ai carciofi le foglie dure e le punte, tagliali a spicchi e tienili in acqua e limone.",
+    "Rosolali 3 minuti con olio e aglio, unisci mezzo bicchiere d'acqua e cuoci coperto 18 minuti.",
+    "Sala e completa con il prezzemolo."
+   ]
+  },
+  {
+   "id": "casparagi",
+   "nome": "Asparagi al limone",
+   "min": 15,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#8fbf6a",
+    [
+     "#f7e04b",
+     "#5c8a3e"
+    ]
+   ],
+   "ing": {
+    "asparagi": 180,
+    "limone": 15,
+    "olio": 8,
+    "sale": 1
+   },
+   "passi": [
+    "Togli la parte dura agli asparagi e lessali 8 minuti in acqua salata.",
+    "Scolali e condiscili con olio e limone."
+   ]
+  },
+  {
+   "id": "cpomodori",
+   "nome": "Insalata di pomodori",
+   "min": 8,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#f4c9b8",
+    [
+     "#e0452e",
+     "#5c8a3e"
+    ]
+   ],
+   "ing": {
+    "pomodori": 200,
+    "olio": 8,
+    "basilico": 1,
+    "origano": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia i pomodori a spicchi e salali.",
+    "Condisci con olio, basilico e origano."
+   ]
+  },
+  {
+   "id": "ccetrioli",
+   "nome": "Cetrioli e pomodori",
+   "min": 10,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "insalata",
+    "#dfe9bd",
+    [
+     "#e0452e",
+     "#9fcf8a"
+    ]
+   ],
+   "ing": {
+    "cetrioli": 100,
+    "pomodori": 120,
+    "olio": 8,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia i cetrioli a rondelle e i pomodori a spicchi.",
+    "Condisci con olio e sale."
+   ]
+  },
+  {
+   "id": "czucchine",
+   "nome": "Zucchine in padella con menta",
+   "min": 15,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#8fbf6a",
+    [
+     "#5c8a3e",
+     "#fff1cf"
+    ]
+   ],
+   "ing": {
+    "zucchine": 200,
+    "olio": 8,
+    "aglio": 1,
+    "menta": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia le zucchine a rondelle e saltale con olio e aglio 10 minuti a fuoco vivo.",
+    "Sala e completa con la menta."
+   ]
+  },
+  {
+   "id": "cmelanzane",
+   "nome": "Melanzane al funghetto",
+   "min": 25,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#6b4a5e",
+    [
+     "#e0452e",
+     "#5c8a3e"
+    ]
+   ],
+   "ing": {
+    "melanzane": 180,
+    "pomodorini": 60,
+    "olio": 10,
+    "aglio": 1,
+    "basilico": 1,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia le melanzane a cubetti e rosolale nell'olio con l'aglio per 12 minuti.",
+    "Unisci i pomodorini a metà, sala e cuoci altri 8 minuti. Completa con il basilico."
+   ]
+  },
+  {
+   "id": "cpeperoni",
+   "nome": "Peperoni in padella",
+   "min": 30,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#e33d2b",
+    [
+     "#f2c02c",
+     "#e33d2b"
+    ]
+   ],
+   "ing": {
+    "peperoni": 200,
+    "olio": 8,
+    "aglio": 1,
+    "capperi": 2,
+    "sale": 1
+   },
+   "passi": [
+    "Taglia i peperoni a strisce e rosolali 5 minuti con olio e aglio.",
+    "Copri e cuoci 18 minuti a fuoco basso, poi unisci i capperi e sala."
+   ]
+  },
+  {
+   "id": "cfagiolini",
+   "nome": "Fagiolini al limone",
+   "min": 15,
+   "stile": [],
+   "box": 0,
+   "img": [
+    "corta",
+    "#6fa04a",
+    [
+     "#f7e04b",
+     "#5c8a3e"
+    ]
+   ],
+   "ing": {
+    "fagiolini": 180,
+    "limone": 15,
+    "olio": 8,
+    "sale": 1
+   },
+   "passi": [
+    "Spunta i fagiolini e lessali 10 minuti in acqua salata.",
+    "Scolali e condiscili tiepidi con olio e limone."
    ]
   }
  ]

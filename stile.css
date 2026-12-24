@@ -149,6 +149,12 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .avanzo,.fuori{display:flex;align-items:center;gap:10px;background:var(--carta);border-radius:26px;padding:10px 12px 10px 10px;box-shadow:var(--ombra)}
 .avanzo .apri{flex:1;display:flex;align-items:center;gap:13px;position:relative}.avanzo .apri>.foto{position:static;z-index:auto;width:76px;height:76px;border-radius:19px;flex:none}
 .avanzo small,.avanzo b,.fuori small,.fuori b{display:block;line-height:1.2}.avanzo b,.fuori b{font-size:16px;margin:2px 0 4px}.avanzo em{display:flex;gap:5px;align-items:center;color:var(--segno);font-weight:600;line-height:1.2}
+.mattina,.lato{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px 8px 10px;background:var(--carta);border-radius:22px;box-shadow:var(--ombra);text-align:left}
+.mattina>span,.lato>span:not(.foto){flex:1;min-width:0}.mattina small,.mattina b,.lato small,.lato b{display:block;line-height:1.2}.mattina small,.lato small{color:var(--tenue)}.mattina b,.lato b{font-size:16px;margin-top:2px}
+.mattina em{display:flex;gap:5px;align-items:center;margin-top:3px;font-size:15px;line-height:1.2;color:var(--tenue)}.mattina em .ico{width:17px;height:17px;flex:none}.mattina>.ico,.lato>.ico{width:18px;height:18px;color:var(--tenue);flex:none}
+.lato .foto{width:44px;height:44px;border-radius:13px;flex:none}.lato i{color:var(--tenue);font-size:14px;white-space:nowrap}
+.abitudini .iniz,#foglio h3 .iniz,#foglio h3 .tes{width:36px;height:36px;font-size:17px;border-radius:12px}.abitudini .iniz,#foglio h3 .iniz{border-radius:50%}
+.abitudini{display:grid;gap:10px;background:var(--carta);border-radius:26px;padding:18px 16px;box-shadow:var(--ombra)}.abitudini h3,#foglio h3:has(.iniz,.tes){display:flex;align-items:center;gap:10px}.abitudini h4{font:600 15px/1.3 Figtree,sans-serif;color:var(--tenue);margin-top:6px}.passi>.inter{background:var(--carta);border-radius:24px;padding:14px 16px;box-shadow:var(--ombra);margin-top:0}
 .fuori{justify-content:space-between;padding:14px 14px 14px 18px}.fuori .chip{flex:none}
 .fine{text-align:center;color:var(--tenue);font-size:14px;padding:14px 20px}
 

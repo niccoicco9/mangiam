@@ -168,6 +168,30 @@ for (const [id, f] of Object.entries(window.FOTO)) { assert.ok(L.RIC[id], id); a
   const Z = I.stato({ ...w, ['ricette/' + id]: 'null' }); assert.equal(Z.slot[1].r, null); assert.deepEqual(Z.persone[0].pref, []); // eliminata dall'altro telefono
   L.registra({}); assert.equal(L.D.ricette.length, quante);
 }
+// contorni, colazione e frutta: nel menù, nella spesa e nel conto; una settimana di prima resta com'era
+{
+  const I = window.Insieme, T = copia(S); T.inizio = '2027-01-11'; T.slot = []; T.budget = 90;
+  assert.ok(!L.chiesto(T)); T.slot = L.genera(T, 40); assert.ok(T.slot.every(s => !('col' in s) && !('fr' in s))); // finché non si è scelto non si contano
+  for (const s of T.slot) assert.equal('con' in s, s.da == null && L.daContornare(L.RIC[s.r]), 'contorno solo dove serve');
+  T.persone[0].col = { b: 'caffellatte', m: ['biscotti', 'yogurt'] }; T.persone[0].frutta = 2; T.persone[1].col = { b: '', m: [] }; T.persone[1].frutta = 0; T.slot = []; T.slot = L.genera(T, 40);
+  assert.ok(T.slot.every((s, i) => i % 2 ? !s.col && !s.fr : s.col[1] === 0 && L.CIBO[s.col[0]] && s.fr.length === 2));
+  const c = L.spesa(T), voce = id => c.voci.find(x => x.id === id), g = Object.entries(L.BERE.caffellatte.ing);
+  for (const [id, q] of g) assert.ok(voce(id).g >= q * 7 - .01, id); assert.ok([...voce('biscotti').per].includes('colazione')); assert.ok(L.D.frutta[T.slot[0].fr[0]] && voce(T.slot[0].fr[0]));
+  const senza = copia(T); senza.slot.forEach(s => { delete s.con; delete s.col; delete s.fr; }); assert.ok(L.spesa(senza).totale < c.totale);
+  const fuori = copia(T); fuori.slot[4].col[0] = 0; assert.ok(L.spesa(fuori).voci.find(x => x.id === 'caffe').g < voce('caffe').g); // colazione al bar
+  // passano da un telefono all'altro e quello che non torna si scarta da solo
+  assert.deepEqual(I.stato(I.voci(T)), T); assert.deepEqual(L.ripulito(copia(T)), T); assert.ok(I.voci(T).settimana.length < 6000);
+  const K = copia(T); K.slot[1].con = 'sparito'; K.slot[2].col = ['boh', 0]; K.slot[4].fr = ['boh']; K.persone[0].col.m = ['boh', 'yogurt']; K.persone[1].frutta = 9; K.slot[3].r = 'cinsalata';
+  const Z = L.ripulito(K); assert.ok(!('con' in Z.slot[1]) && !Z.slot[2].col && !Z.slot[4].fr && Z.persone[1].frutta === undefined && Z.slot[3].r === null); assert.deepEqual(Z.persone[0].col.m, ['yogurt']);
+  // il conto promesso prima di cambiare piatto o contorno è quello vero
+  const i = T.slot.findIndex(s => s.con), altro = L.contorni(T, i).find(x => x.id !== T.slot[i].con).id, U = copia(T); const detto = L.seContorno(T, i, altro); U.slot[i].con = altro; assert.equal(L.spesa(U).totale, detto);
+  const Q = copia(T), d2 = L.seCambio(T, i, 'carbonara'); Object.assign(Q.slot[i], { r: 'carbonara', da: null }); L.abbina(Q, i); assert.equal(L.spesa(Q).totale, d2);
+  // chi cambia dieta non si ritrova cose che non mangia
+  const V = copia(T); V.persone.forEach(p => { p.dieta = 'vegano'; p.no = ['glutine']; }); L.sistema(V);
+  for (const [j, s] of V.slot.entries()) { if (s.con) assert.ok(L.contorni(V, j).includes(L.CON[s.con])); if (s.col?.[0] && s.col[0] !== 'niente') assert.ok(!L.motivo(L.CIBO[s.col[0]], V.persone[0])); }
+  assert.equal(L.beve(V.persone[0]).id, 'caffe');
+  T.contorni = false; T.slot = []; assert.ok(L.genera(T, 20).every(s => !s.con));
+}
 // un file con un errore di scrittura non deve uscire: per sw.js il telefono lo scarta in silenzio e resta alla versione vecchia
 for (const f of fs.readdirSync(path.join(__dirname, '..')).filter(f => f.endsWith('.js'))) new (require('vm').Script)(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), { filename: f });
 for (const f of JSON.parse(sw.match(/^const FILE = (.*);$/m)[1]).slice(1)) assert.ok(fs.existsSync(path.join(__dirname, '..', f)), f);

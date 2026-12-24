@@ -7,12 +7,14 @@ Il menù della settimana per due, con ricette, valori nutrizionali e lista della
   La dispensa conta da sola: c'era + comprato (le spunte tengono i grammi) - usato dal menù. Un ingrediente nuovo che si conserva va aggiunto a `DURA`, altrimenti a fine settimana si considera finito.
   `genera()` parte da un menù a caso e lo ritocca con `voto()`: budget, fresco che si butterebbe, equilibrio (pesce, legumi, carne), un po' di fortuna (`ESTRO`) per non proporre sempre gli stessi piatti. `varianti()` mette pasta e salsa senza glutine solo se qualcuno lo evita.
   Gli ospiti (`osp`) stanno dentro il pasto, in `slot`: contano nelle dosi e nella spesa.
+  Anche il contorno (`con`) sta nel pasto. Lo si propone se il piatto ha al massimo 150 g di verdura (`daContornare()`); `''` vuol dire che non lo volete. I contorni sono fatti come le ricette e stanno in `RIC` e `CON`, ma non in `D.ricette`: il menù non li sceglie come piatti.
+  Colazione e frutta di un giorno stanno nel suo pranzo: `col` (che cosa mangia ciascuno, `0` se fuori) e `fr`. Le abitudini sono in ogni persona, `col` e `frutta`; finché mancano non si contano. `oltre()` dice quanto serve, `rifornisci()` riscrive i giorni ancora da venire, `sistema()` toglie quello che non va più bene dopo un cambio di dieta.
 - `nostre.js`: le ricette scritte da chi usa l'app: la scheda, la bozza che resta anche chiudendo, le foto. Le regole (`valida()`, `registra()`) stanno in `logica.js`. Nello stato sono `ricette`, e gli ingredienti che Mangiam non conosce stanno dentro la ricetta, in `altri`.
   Le foto non stanno nello stato: ogni telefono le tiene in una copia sua ('nostre-foto') e passano dal ramo `foto` del database. Una foto non cambia mai: se la si sostituisce prende un altro nome.
 - `dati.js`: ricette, ingredienti, listino. È generato, non si modifica a mano.
 - `app.js` e `stile.css`: le schermate. `icone.js`: le icone.
   Dopo ogni tocco `disegna()` riscrive l'HTML e `allinea()` cambia solo le parti diverse, così foto e animazioni non ripartono: agli elenchi che cambiano ordine serve un `data-c`.
-- `foto/` e `foto.js`: una foto per ricetta, quadrata, 880 px, webp. In Settimana la foto grande si vede intera, con il titolo quasi tutto sotto. Senza foto si vede il piatto illustrato di `piatti.js`. Per cambiare una foto le si dà un nome nuovo: i telefoni non riscaricano quelle che hanno già.
+- `foto/` e `foto.js`: una foto per ricetta e per contorno, quadrata, 880 px, webp. In Settimana la foto grande si vede intera, con il titolo quasi tutto sotto. Senza foto si vede il piatto illustrato di `piatti.js`. Per cambiare una foto le si dà un nome nuovo: i telefoni non riscaricano quelle che hanno già.
 - `timer.js`: i timer trovati nel testo dei passaggi. Restano sul telefono che li ha avviati e suonano solo con l'app aperta.
 - `telefono.js` e `sw.js`: installazione, uso senza rete, aggiornamenti.
 - `insieme.js`: i due telefoni collegati. Come si uniscono le modifiche è spiegato in cima al file.

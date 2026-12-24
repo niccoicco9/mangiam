@@ -11,13 +11,13 @@
    nuove, mai dentro quelle esistenti. La P in fondo (presiP, casaP, restiP) vuol dire “della settimana prossima”. */
 window.Insieme = (() => {
   const L = window.Logica, DB = window.DATABASE ?? 'https://mangiam-4b312-default-rtdb.europe-west1.firebasedatabase.app', CHIAVE = 'mangiam-insieme', CODICE = /#casa=([\w-]{22})(?![\w-])/;
-  const CAMPI = ['nome', 'dieta', 'no', 'odia', 'app', 'pref'], SEMPLICI = ['negozio', 'budget', 'stili'], DOPO = { presiP: 'presi', casaP: 'casa', restiP: 'resti' }, testo = JSON.stringify;
+  const CAMPI = ['nome', 'dieta', 'no', 'odia', 'app', 'pref', 'col', 'frutta'], SEMPLICI = ['negozio', 'budget', 'stili'], DOPO = { presiP: 'presi', casaP: 'casa', restiP: 'resti' }, testo = JSON.stringify;
 
   /* ---------- Stato <-> voci ---------- */
   function voci(S) {
-    const v = { settimana: testo({ inizio: S.inizio, slot: S.slot, pranzi: S.pranzi, avanzi: S.avanzi }) };
+    const v = { settimana: testo({ inizio: S.inizio, slot: S.slot, pranzi: S.pranzi, avanzi: S.avanzi, contorni: S.contorni }) };
     for (const k of SEMPLICI) v[k] = testo(S[k]);
-    S.persone.forEach((p, k) => { for (const c of CAMPI) v[`persone/p${k}/${c}`] = testo(p[c]); });
+    S.persone.forEach((p, k) => { for (const c of CAMPI) if (p[c] !== undefined) v[`persone/p${k}/${c}`] = testo(p[c]); });
     for (const id in S.presi) if (S.presi[id]) v['presi/' + id] = testo(S.presi[id]);
     for (const id in S.casa) if (S.casa[id]) v['casa/' + id] = 'true';
     for (const n of ['dispensa', 'storico']) for (const k in S[n]) v[`${n}/${k}`] = testo(S[n][k]);
