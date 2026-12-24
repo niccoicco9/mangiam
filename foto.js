@@ -117,8 +117,8 @@ window.FOTO = {
 "a": "Thembi Johnson"
 },
 "merluzzo": {
-"f": "merluzzo",
-"a": "Elena Leya"
+"f": "merluzzo2",
+"a": "David B Townsend"
 },
 "gamberiwok": {
 "f": "gamberiwok",

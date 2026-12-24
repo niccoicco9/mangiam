@@ -121,7 +121,7 @@
     const quando = e == null ? '' : w.slot[e].d === passati ? (w.slot[e].m === 'cena' ? 'Stasera' : 'Oggi a pranzo') : maiusc(nomePasto(e));
     const mancano = daPrendere(sp).length + S.extra.filter(x => !x.ok).length;
     const g0 = giorno(0, { month: 'long' }), g6 = giorno(6, { month: 'long' });
-    return `<header class="cima"><h1 class="logo">${marchio}mangiam</h1><button class="chip" data-a="rimescola">${ico('shuffle:b')}Rimescola</button></header>${quali()}
+    return `<header class="cima"><h1 class="logo">${marchio}mangiam</h1><button class="chip" data-a="rimescola" aria-label="Rimescola">${ico('shuffle:b')}Rimescola</button></header>${quali()}
       ${re ? `<button class="eroe" data-a="ricetta" data-v="${re.id}:${e}">${foto(re)}<span class="etich lime">${quando}</span><span class="sotto"><strong>${re.nome}</strong>${pillole(re, w.slot[e].da != null && 'già pronto')}</span></button>` : '<h1 class="vuoto">Nessun pasto in casa</h1>'}
       ${scaduta ? '<section class="nota"><p>Questa settimana è finita.' + (S.prossima ? ' La prossima comincia ' + delGiorno(S.prossima.inizio) + '.' : '') + '</p><button class="chip" data-a="nuovasett">Preparane una da oggi</button></section>' : ''}
       ${dopo ? '' : daScongelare()}
@@ -221,6 +221,8 @@
     for (const id in r.ing) if (!ING[id].q) { let k = passi.findIndex(p => nomina(p, id)); if (k < 0 && !ING[id].rep) k = passi.findIndex(p => /verdur/.test(p)); if (k >= 0) l[k].push(id); }
     return l;
   }
+  // “350 ml d'acqua a persona” dice anche quanta in tutto, per le porzioni che si stanno cucinando
+  const inTutto = (p, q) => q === 1 ? p : p.replace(/(\d+) ml(?: d[^.,:;]*?)? a persona/g, (x, ml) => { const n = Math.round(ml * q / 50) * 50; return `${x} (${n < 1000 ? n + ' ml' : String(n / 1000).replace('.', ',') + ' l'} in tutto)`; });
   const orologi = (r, p, k) => { const l = C.minuti(p); return l.length ? `<div class="orologi">${l.map(m => { const t = C.di(r.id, k, m); return `<button class="chip${t ? ' va' : ''}" data-c="o${m}" data-a="${t ? 'timervia' : 'timer'}" data-v="${t ? t.id : `${r.id}:${k}:${m}`}" aria-label="${t ? 'Ferma il timer' : `Avvia un timer di ${m} minuti`}">${ico('clock:b')}${t ? `<b data-timer="${t.id}">${C.scritto(t)}</b>${ico('x:b')}` : m + ' min'}</button>`; }).join('')}</div>` : ''; };
   // i timer accesi, sopra la barra in basso, da qualunque schermata
   const accesi = () => C.attivi.map(t => `<button data-c="${t.id}" class="${t.scaduto ? 'suona' : ''}" data-a="${t.scaduto ? 'timervia' : 'timerapri'}" data-v="${t.id}">${ico('clock:f')}<span><b>${esc(t.nome)}</b><small>${t.scaduto ? 'Pronto! Tocca per fermare' : 'Passaggio ' + (t.passo + 1)}</small></span><em>${t.scaduto ? '+' : ''}<i data-timer="${t.id}">${C.scritto(t)}</i></em></button>`).join('');
@@ -240,7 +242,7 @@
       <section><div class="fila"><h2>Ingredienti</h2>${s ? '' : `<div class="conta"><button class="tondo" data-a="porz" data-v="-1" aria-label="Meno porzioni" ${U.porz < 2 ? 'disabled' : ''}>${ico('minus:b')}</button><b>${U.porz}</b><button class="tondo" data-a="porz" data-v="1" aria-label="Più porzioni" ${U.porz > 7 ? 'disabled' : ''}>${ico('plus:b')}</button></div>`}</div>
         <p class="meta">${s ? `Dosi per ${av ? `${nomePasto(src)}${w.slot[src].osp ? ` con ${ospiti(w.slot[src])}` : ''} più il pranzo del giorno dopo` : nomePasto(i) + ', ' + nomi(i)}${s.osp ? ` e ${ospiti(s)}` : ''}` : `${U.porz} ${U.porz > 1 ? 'porzioni normali' : 'porzione normale'}`}</p>
         <ul class="ingr">${Object.entries(r.ing).map(([id, g]) => `<li>${tes(REPARTI[ING[id].rep] || REPARTI[7])}<span>${ING[id].nome}</span><b>${quanto(id, g * quote)}</b></li>`).join('')}</ul><small>Frutta e verdura si pesano già pulite: la lista della spesa aggiunge gli scarti.</small></section>
-      <section ${r.passi.length ? '' : 'hidden'}><h2>Preparazione</h2><ol class="prep">${r.passi.map((p, k) => `<li><button data-a="fatto" data-v="${k}" aria-pressed="${U.fatti.includes(k)}"><i>${U.fatti.includes(k) ? ico('check:b') : k + 1}</i><span>${p}${dosi[k].length ? `<small>${dosi[k].map(id => `${ING[id].nome} ${quanto(id, r.ing[id] * quote)}`).join(' · ')}</small>` : ''}</span></button>${orologi(r, p, k)}</li>`).join('')}</ol>${r.box ? `<small>${D.note.avanzi}</small>` : ''}</section>
+      <section ${r.passi.length ? '' : 'hidden'}><h2>Preparazione</h2><ol class="prep">${r.passi.map((p, k) => `<li><button data-a="fatto" data-v="${k}" aria-pressed="${U.fatti.includes(k)}"><i>${U.fatti.includes(k) ? ico('check:b') : k + 1}</i><span>${inTutto(p, quote)}${dosi[k].length ? `<small>${dosi[k].map(id => `${ING[id].nome} ${quanto(id, r.ing[id] * quote)}`).join(' · ')}</small>` : ''}</span></button>${orologi(r, p, k)}</li>`).join('')}</ol>${r.box ? `<small>${D.note.avanzi}</small>` : ''}</section>
       <section><h2>Valori per porzione</h2><div class="valori"><div class="anello macro"><svg viewBox="0 0 100 100" aria-hidden="true">${archi}</svg><div><b>${kcal(r)}</b><small>kcal</small></div></div>
         <ul>${macro.map(([n, g, , c]) => `<li><i class="${c}"></i><span>${n}</span><b>${Math.round(g)} g</b></li>`).join('')}</ul></div>${senza.length ? `<p class="meta">Senza contare ${senza.join(', ')}: non ne conosco i valori.</p>` : ''}${S.persone.some(p => p.app !== 1) ? `<p class="meta">${S.persone.map(p => `${esc(p.nome)}, porzione ${{ .8: 'leggera', 1: 'normale', 1.25: 'abbondante' }[p.app]}: ${Math.round(r.n.kcal * p.app)} kcal`).join('. ')}.</p>` : ''}</section>${verifiche(r)}</div>
       <footer class="piede">${U.scegli != null ? `<button class="primo" data-a="usa" data-v="${U.scegli}:${r.id}">Metti ${nomePasto(U.scegli)}</button>` : s ? `<button class="primo" data-a="opz" data-v="${i}">${ico('arrows-left-right:b')}Cambia piatto</button>` : `<button class="primo" data-a="quando" data-v="${r.id}">Metti in settimana</button>`}</footer>`;
@@ -624,7 +626,7 @@
     annulla: () => { if (prima) { S = JSON.parse(prima); salva(); if (U.ric && !S.ricette?.[U.ric] && /^m/.test(U.ric) && RIC[U.ric]?.mia) U.ric = null; disegna(); portaFoto(); } mostra($('#avviso'), false); }
   };
 
-  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !['annulla', 'aggiorna'].includes(b.dataset.a)) mostra($('#avviso'), false); if (b) A[b.dataset.a]?.(b.dataset.v); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && ((!U.foglio && b.closest('#foglio')) || (!U.ric && b.closest('#ricetta')))) return; /* un secondo tocco mentre si sta chiudendo */ if (b && !['annulla', 'aggiorna'].includes(b.dataset.a)) mostra($('#avviso'), false); if (b) A[b.dataset.a]?.(b.dataset.v); });
   document.addEventListener('input', e => {
     const { i, v } = e.target.dataset || {};
     if (i === 'nome') { S.persone[v].nome = e.target.value.trim() || 'Persona ' + (+v + 1); salva(); }
