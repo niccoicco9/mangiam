@@ -111,9 +111,12 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 /* settimana */
 .cima{min-height:68px;display:flex;justify-content:space-between;align-items:center;padding:12px 20px}
 .cima .chip,.titolo .chip{background:var(--carta);box-shadow:var(--ombra)}
-.eroe{display:block;position:relative;width:calc(100% - 28px);margin:2px 14px 0;height:clamp(330px,50vh,430px);border-radius:36px;overflow:hidden;color:#fff;isolation:isolate;box-shadow:0 18px 40px #06180f2e}
+.eroe{display:block;position:relative;width:calc(100% - 28px);margin:2px 14px 0;aspect-ratio:1/1.22;background:#0c3324;border-radius:36px;overflow:hidden;color:#fff;isolation:isolate;box-shadow:0 18px 40px #06180f2e}
 .eroe>.foto,.apri>.foto,.scorri-carta>.foto{position:absolute;inset:0;z-index:-1}
+/* la foto è quadrata e si vede intera: la scheda è più alta e il titolo sta quasi tutto sotto */
+.eroe>.foto{inset:0 0 auto;height:auto;aspect-ratio:1}
 .sotto{position:absolute;inset:auto 0 0;padding:90px 20px 20px;display:grid;gap:12px;background:linear-gradient(#04140c00,#04140ca6 45%,#04140ceb);color:#fff}
+.eroe .sotto{padding-top:64px;background:linear-gradient(to top,#0c3324 92px,#0c3324b3 136px,#0c332400)}
 .eroe strong,.scorri-carta strong{font:800 clamp(29px,8.6vw,36px)/1.02 var(--tit);letter-spacing:-.025em;text-wrap:balance}
 .etich{position:absolute;top:16px;left:16px;padding:7px 14px;border-radius:18px;font-weight:700;font-size:15px;background:#04140c9e;color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .etich.lime{background:var(--lime);color:var(--su-lime)}
@@ -261,9 +264,13 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #avviso{position:absolute;left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:8;background:#10231a;color:#fff;border-radius:24px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:58px;font-size:15px;box-shadow:0 0 0 1px #ffffff26,0 12px 30px #06180f40;animation:sale .2s ease-out}
 #avviso button{min-height:44px;padding:0 14px;color:var(--lime);font-weight:700}
 
+/* schermi bassi: il titolo sale un po' sulla foto; in orizzontale la foto intera non ci starebbe */
+@media (max-height:700px) and (orientation:portrait){.eroe{aspect-ratio:1/1.08}.eroe .sotto{padding-top:80px;background:linear-gradient(to top,#0c3324 40px,#0c3324b3 120px,#0c332400)}}
+@media (max-height:599px) and (orientation:landscape){.eroe{aspect-ratio:auto;height:330px}.eroe>.foto{height:100%;aspect-ratio:auto}}
+
 /* sul computer: a misura di telefono */
 @media (max-height:599px) and (min-width:600px){#tel{max-width:600px;margin-inline:auto}.scrive #foglio{max-height:100%;border-radius:20px 20px 0 0}.scrive .maniglia{height:14px}} /* telefono in orizzontale: con la tastiera la scheda usa tutta l'altezza */
-@media (min-width:600px) and (min-height:600px){body{background:light-dark(#dfe8da,#060b08);display:grid;place-items:center}#tel{width:402px;height:min(860px,calc(100% - 32px));margin:0;border-radius:48px;box-shadow:0 0 0 10px #10231a,0 40px 80px #06180f40}.eroe{height:390px}.copertina{height:380px}.benvenuto h1{font-size:52px}}
+@media (min-width:600px) and (min-height:600px){body{background:light-dark(#dfe8da,#060b08);display:grid;grid-template-rows:100%;place-items:center}#tel{width:402px;height:min(860px,calc(100% - 32px));margin:0;border-radius:48px;box-shadow:0 0 0 10px #10231a,0 40px 80px #06180f40}.copertina{height:380px}.benvenuto h1{font-size:52px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Le vostre ricette */

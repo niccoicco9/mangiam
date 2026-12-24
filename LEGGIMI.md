@@ -12,7 +12,7 @@ Il menù della settimana per due, con ricette, valori nutrizionali e lista della
 - `dati.js`: ricette, ingredienti, listino. È generato, non si modifica a mano.
 - `app.js` e `stile.css`: le schermate. `icone.js`: le icone.
   Dopo ogni tocco `disegna()` riscrive l'HTML e `allinea()` cambia solo le parti diverse, così foto e animazioni non ripartono: agli elenchi che cambiano ordine serve un `data-c`.
-- `foto/` e `foto.js`: una foto per ricetta, quadrata, 880 px, webp. Senza foto si vede il piatto illustrato di `piatti.js`. Per cambiare una foto le si dà un nome nuovo: i telefoni non riscaricano quelle che hanno già.
+- `foto/` e `foto.js`: una foto per ricetta, quadrata, 880 px, webp. In Settimana la foto grande si vede intera, con il titolo quasi tutto sotto. Senza foto si vede il piatto illustrato di `piatti.js`. Per cambiare una foto le si dà un nome nuovo: i telefoni non riscaricano quelle che hanno già.
 - `timer.js`: i timer trovati nel testo dei passaggi. Restano sul telefono che li ha avviati e suonano solo con l'app aperta.
 - `telefono.js` e `sw.js`: installazione, uso senza rete, aggiornamenti.
 - `insieme.js`: i due telefoni collegati. Come si uniscono le modifiche è spiegato in cima al file.

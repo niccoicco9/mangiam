@@ -13,8 +13,8 @@ window.FOTO = {
 "a": "Amr Taha™"
 },
 "pastaceci": {
-"f": "pastaceci",
-"a": "Md Shohan Ridoy"
+"f": "pastaceci2",
+"a": "Corryn Burtenshaw"
 },
 "pestopatate": {
 "f": "pestopatate",
