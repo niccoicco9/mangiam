@@ -25,6 +25,25 @@ window.Logica = (() => {
   }
   D.ricette.forEach(completa);
 
+  /* Pasta e salsa di soia senza glutine costano di più: si usano solo se in casa serve a qualcuno, e allora anche nei piatti che
+     altrimenti avrebbero quelle normali, quando basta questo a togliere il glutine. */
+  const NORMALE = { pennesg: 'penne', tamari: 'salsasoia' }, SENZA = { penne: 'pennesg', salsasoia: 'tamari' };
+  const conGlutine = i => ING[i].all.includes('glutine');
+  let celiaci = null;
+  function varianti(persone) {
+    const ora = persone.some(p => p.no.includes('glutine')); if (ora === celiaci) return;
+    celiaci = ora;
+    for (const r of D.ricette) {
+      if (r.mia) continue;
+      const o = r.base || { nome: r.nome, ing: r.ing }, cambi = ora ? SENZA : NORMALE, nuovi = Object.keys(o.ing).map(i => cambi[i] || i);
+      const si = nuovi.some(i => !(i in o.ing)) && (!ora || !nuovi.some(conGlutine));
+      if (!si && !r.base) continue;
+      r.base = o; r.ing = si ? Object.fromEntries(Object.entries(o.ing).map(([i, g]) => [cambi[i] || i, g])) : o.ing;
+      r.nome = !si ? o.nome : ora ? o.nome.replace(/^Penne(?! senza glutine)/, 'Penne senza glutine') : o.nome.replace(' senza glutine', '');
+      completa(r);
+    }
+  }
+
   /* ---------- Ricette scritte da voi ----------
      Nello stato: ricette[id] = { nome, min, per (persone delle dosi scritte), tipo, box, ing: { ingrediente: grammi a persona }, passi, foto?,
      altri?: { id: ingrediente che Mangiam non conosce } }. Arrivano anche dall'altro telefono, quindi si controllano sempre. */
@@ -270,7 +289,7 @@ window.Logica = (() => {
   }
   // prepara uno stato appena letto o ricevuto. Le spunte messe da una versione di prima non dicono quanto: vale quello che chiede la lista adesso
   function conta(S) {
-    registra(S.ricette);
+    registra(S.ricette); varianti(S.persone);
     for (const w of [S, S.prossima]) if (w && Object.values(w.presi).includes(true)) {
       const l = spesa(w === S ? S : dopo(S)).voci;
       for (const id in w.presi) if (w.presi[id] === true) { const v = l.find(v => v.id === id); if (v?.compra) w.presi[id] = Math.round(v.compra); else delete w.presi[id]; }
@@ -322,11 +341,14 @@ window.Logica = (() => {
     for (let i = 0; i < lista.length; i++) if ((x -= w[i]) <= 0) return lista[i];
     return lista[lista.length - 1];
   }
+  const ESTRO = 5;
+  const LEGUMI = ['ceci', 'borlotti', 'cannellini', 'lenticchie', 'farinaceci'];
   const legame = r => r.gruppo === 'Vegetariani' ? (Object.keys(r.ing).find(k => ['uova', 'ceci', 'borlotti', 'cannellini', 'lenticchie', 'tofu'].includes(k)) || 'verdura') : r.gruppo;
 
   /* Cerca tra molte settimane casuali quella che rispetta budget, gusti e varietà, evitando i piatti delle ultime settimane.
      I pasti già passati o ceduti alla prossima restano com'erano, e si preferisce quello che è già stato comprato e andrebbe a male. */
   function genera(S, tentativi = 260) {
+    varianti(S.persone);
     const vecchi = S.slot.length ? S.slot : null, slot = [], fermi = new Set();
     for (let d = 0; d < 7; d++) for (const m of ['pranzo', 'cena']) {
       const i = slot.length, v = vecchi && vecchi[i], g = data(S.inizio, d).getDay();
@@ -354,24 +376,40 @@ window.Logica = (() => {
       return [i, pool[i].map(r => (RARO[visti[r.id] || 0] ?? 1) * (1 + 1.5 * r.stili.filter(x => S.stili.includes(x)).length) * (1 + 0.8 * pref(r)) * (r.mia ? 2 : 1) * (stagione(r, m) ? 1 : 0.05)
         * (1 + 2.5 * freschi.filter(x => x in r.ing).length) * (1 + 0.3 * scorte.filter(x => x in r.ing).length) * (feriale && r.min > 35 ? 0.4 : 1) * (slot[i].m === 'pranzo' && feriale && r.min > 25 ? 0.4 : 1))];
     }));
+    // quanto è lontana dall'ideale la settimana scritta adesso in `slot`: più è basso, meglio è
+    const ce = g => liberi.some(i => pool[i].some(r => r.gruppo === g)), pesceSi = ce('Pesce'), carneSi = ce('Carne'), pasti = slot.filter((s, i) => vale(P, i)).length;
+    const oltreMisura = (n, min, max) => Math.max(0, min - n, n - max);
+    // ogni volta un po' di piatti a caso partono avvantaggiati: senza, vincerebbero sempre gli stessi
+    const estro = Object.fromEntries(D.ricette.map(r => [r.id, Math.random() * ESTRO]));
+    function voto(usate) {
+      const conto = spesa(P), tot = conto.totale; let v = (tot > S.budget ? 8 + (tot - S.budget) * 4 : 0);
+      for (const id in usate) v += (usate[id] - 1) * 8;
+      for (const i of liberi) v += ([0, 6, 2, 0.5][visti[slot[i].r] || 0] || 0) + (estro[slot[i].r] || 0);
+      // il fresco che avanzerebbe: se è già comprato pesa di più
+      for (const x of conto.voci) if (x.avanza && !x.casa && !(x.id in DURA)) v += x.speso * Math.min(1, x.avanza / (x.compra + x.gia)) * (x.preso || x.gia ? 3 : 1.2);
+      let prima = null, pesce = 0, legumi = 0, carne = 0, rossa = 0;
+      slot.forEach((s, i) => {
+        const r = vale(P, i) && ricettaDi(P, i); if (!r) return;
+        if (r.gruppo === 'Pesce') pesce++; if (LEGUMI.some(x => x in r.ing)) legumi++; if (r.gruppo === 'Carne') { carne++; if (!('pollo' in r.ing)) rossa++; }
+        if (s.da != null) return;
+        if (prima) v += (legame(r) === legame(prima) ? 3 : 0) + (r.img[0] === prima.img[0] ? 1.5 : 0);
+        v -= r.stili.filter(x => S.stili.includes(x)).length * 0.8 + pref(r) * 0.8; prima = r;
+      });
+      // un equilibrio di massima tra pesce, legumi e carne rossa o salumi (frequenze consigliate da IEO Smartfood), se la dieta lo permette
+      if (pasti > 4) v += (pesceSi ? 2.5 * oltreMisura(pesce, 2, 4) : 0) + 1.5 * oltreMisura(legumi, 3, 14) + (carneSi ? 2 * oltreMisura(carne, 1, 5) : 0) + 2 * oltreMisura(rossa, 0, 2);
+      for (const i of liberi) if (slot[i].r && !stagione(RIC[slot[i].r], mese(P, i))) v += 4;
+      return v;
+    }
+    // prima settimane a caso, poi si ritocca la migliore cambiando un piatto o due alla volta
     let meglio = null, best = Infinity;
     for (let t = 0; t < tentativi; t++) {
-      const usate = {}; slot.forEach((s, i) => { if ((s.fisso || fermi.has(i)) && s.r) usate[s.r] = 1; });
-      for (const i of liberi) {
+      const ritocco = meglio && t > tentativi * 0.4 && liberi.length > 1, cambia = ritocco ? new Set([liberi[Math.random() * liberi.length | 0], ...(Math.random() < 0.35 ? [liberi[Math.random() * liberi.length | 0]] : [])]) : null;
+      const usate = {}; slot.forEach((s, i) => { if (ritocco && !fermi.has(i) && !s.fisso) s.r = cambia.has(i) ? null : meglio[i].r; if ((s.fisso || fermi.has(i) || ritocco) && s.r) usate[s.r] = (usate[s.r] || 0) + 1; });
+      for (const i of cambia || liberi) {
         const r = pool[i].length ? pesata(pool[i], (r, k) => (usate[r.id] ? 0.02 : 1) * voglia[i][k]) : null;
         slot[i].r = r && r.id; if (r) usate[r.id] = (usate[r.id] || 0) + 1;
       }
-      const seq = slot.map((s, i) => s.da == null && vale(P, i) ? ricettaDi(P, i) : null).filter(Boolean);
-      const conto = spesa(P), tot = conto.totale;
-      let v = (tot > S.budget ? 8 + (tot - S.budget) * 4 : 0) + Object.values(usate).reduce((a, n) => a + (n - 1) * 8, 0);
-      for (const i of liberi) v += [0, 6, 2, 0.5][visti[slot[i].r] || 0] || 0;
-      for (const x of conto.voci) if (x.avanza && (x.preso || x.gia) && !(x.id in DURA)) v += x.speso * Math.min(1, x.avanza / (x.compra + x.gia)) * 3; // comprato e buttato
-      seq.forEach((r, k) => {
-        if (k && legame(r) === legame(seq[k - 1])) v += 3;
-        if (k && r.img[0] === seq[k - 1].img[0]) v += 1.5;
-        v -= r.stili.filter(x => S.stili.includes(x)).length * 0.8 + pref(r) * 0.8;
-      });
-      for (const i of liberi) if (slot[i].r && !stagione(RIC[slot[i].r], mese(P, i))) v += 4;
+      const v = voto(usate);
       if (v < best) { best = v; meglio = slot.map(s => ({ ...s, chi: [...s.chi] })); }
     }
     return meglio;
@@ -380,5 +418,5 @@ window.Logica = (() => {
   // totale della spesa se nello slot i ci fosse la ricetta id
   const seCambio = (S, i, id) => spesa({ ...S, slot: S.slot.map((s, j) => j === i ? { ...s, r: id, da: null } : s) }).totale;
 
-  return { D, ING, RIC, STILI, DURA, registra, valida, completa, piatto, disegno, aggiungiIngredienti, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, stima, alKg, paragoni, confronto, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio };
+  return { D, ING, RIC, STILI, DURA, registra, valida, completa, piatto, disegno, aggiungiIngredienti, varianti, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, stima, alKg, paragoni, confronto, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio };
 })();

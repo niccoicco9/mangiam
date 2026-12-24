@@ -104,8 +104,31 @@ for (const [id, f] of Object.entries(window.FOTO)) { assert.ok(L.RIC[id], id); a
   assert.ok(L.stagione(r.cacioepepe, 1) && L.stagione(r.cacioepepe, 7)); assert.ok(!L.stagione(r.caprese, 12) && L.stagione(r.caprese, 7)); assert.ok(L.stagione(r.risozucca, 1) && !L.stagione(r.risozucca, 6));
   for (const [inizio, m] of [['2026-12-28', 12], ['2027-07-05', 7]]) {
     T.inizio = inizio; T.slot = []; const sl = L.genera(T, 120); assert.ok(sl.every(s => !s.r || L.stagione(r[s.r], m)), inizio);
-    for (const no of [[], ['glutine'], ['latte']]) assert.ok(L.D.ricette.filter(x => L.stagione(x, m) && !x.all.some(a => no.includes(a))).length >= 20, m + no);
+    for (const no of [[], ['glutine'], ['latte']]) L.varianti([{ no }]), assert.ok(L.D.ricette.filter(x => L.stagione(x, m) && !x.all.some(a => no.includes(a))).length >= 20, m + no);
   }
+}
+
+// senza glutine: penne e salsa speciali solo se servono a qualcuno, e tornando indietro tutto è come prima
+{
+  const r = L.RIC, com_e = () => L.D.ricette.map(x => [x.id, x.nome, x.ing, x.all, Math.round(x.n.kcal)]);
+  L.varianti([{ no: [] }, { no: ['latte'] }]); const prima = copia(com_e());
+  assert.ok(L.D.ricette.every(x => !('pennesg' in x.ing) && !('tamari' in x.ing) && !/senza glutine/.test(x.nome)));
+  assert.deepEqual([r.pennebroccoli.nome, r.pennebroccoli.ing.penne], ['Penne con broccoli e mandorle', 85]);
+  L.varianti([{ no: [] }, { no: ['glutine'] }]);
+  assert.deepEqual([r.pomodoro.nome, r.pomodoro.ing.pennesg, r.pomodoro.all], ['Penne senza glutine al pomodoro e ricotta', 90, ['latte']]); assert.ok('tamari' in r.tofuwok.ing && !r.tofuwok.all.includes('glutine')); assert.equal(r.ragulenticchie.nome, 'Penne senza glutine al ragù di lenticchie');
+  assert.ok('spaghetti' in r.carbonara.ing); assert.ok(L.D.ricette.every(x => Object.keys(x.ing).every(i => L.ING[i])));
+  L.varianti([{ no: [] }]); assert.deepEqual(com_e(), prima);
+}
+
+// il menù è equilibrato, non spreca troppo fresco e sta nel budget
+{
+  let pesce = 0, legumi = 0, spreco = 0, oltre = 0; const N = 12, T = copia(L.nuovo()); Object.assign(T, { negozio: 'penny', budget: 45, inizio: '2027-01-04' });
+  for (let k = 0; k < N; k++) {
+    T.slot = []; T.slot = L.genera(T); const p = T.slot.map((_, i) => L.ricettaDi(T, i)).filter(Boolean), c = L.spesa(T);
+    pesce += p.filter(x => x.gruppo === 'Pesce').length >= 2; legumi += p.filter(x => ['ceci', 'borlotti', 'cannellini', 'lenticchie', 'farinaceci'].some(i => i in x.ing)).length >= 3; oltre += c.totale > 45;
+    spreco += c.voci.reduce((t, x) => t + (x.id in L.DURA || !x.compra ? 0 : x.speso * x.avanza / x.compra), 0) / N;
+  }
+  assert.ok(pesce >= N - 2 && legumi >= N - 2 && oltre <= 1 && spreco < 3, JSON.stringify({ pesce, legumi, oltre, spreco }));
 }
 
 // telefoni collegati: quello che parte da uno arriva uguale all'altro, e il database lo accetta

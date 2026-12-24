@@ -393,7 +393,7 @@
   }
   const tenute = {};
   function disegna(su) {
-    L.registra(S.ricette);
+    L.registra(S.ricette); L.varianti(S.persone);
     fuoco(() => {
       const m = $('#schermo');
       const inizio = !S.pronto || U.rivedi, c = inizio ? 'avvio' : U.tab, html = inizio ? avvio() : { settimana, ricette, spesa, noi }[U.tab]();
