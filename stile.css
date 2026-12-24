@@ -78,7 +78,7 @@ p.male{display:flex;gap:7px;align-items:center}
 .piatti .foto:nth-child(1){width:74%;right:-16%;top:-9%}
 .piatti .foto:nth-child(2){width:52%;left:-13%;top:10%;box-shadow:0 0 0 8px var(--lime),0 26px 50px #02150c80}
 .piatti .foto:nth-child(3){width:47%;left:29%;bottom:1%;box-shadow:0 0 0 8px #fff,0 26px 50px #02150c80}
-.benvenuto .testo{padding:22px 24px max(16px,env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+.benvenuto .testo{position:relative;padding:22px 24px max(16px,env(safe-area-inset-bottom,0px));display:grid;gap:14px}
 .benvenuto .logo{color:#fff}.benvenuto .marchio{color:var(--lime)}
 .benvenuto h1{font-size:clamp(44px,13.4vw,54px);line-height:.98;font-weight:900}
 mark{background:var(--lime);color:var(--su-lime);border-radius:.32em;padding:0 .2em .06em;display:inline-block;rotate:-2.5deg}
