@@ -1,8 +1,8 @@
 /* Foto dei piatti da Unsplash (licenza Unsplash, uso libero). f = file in foto/, a = autore. */
 window.FOTO = {
 "carbonara": {
-"f": "carbonara",
-"a": "montatip lilitsanong"
+"f": "carbonara2",
+"a": "Rob Wicks"
 },
 "orecchiette": {
 "f": "orecchiette",
@@ -125,8 +125,8 @@ window.FOTO = {
 "a": "Mae Mu"
 },
 "frittata": {
-"f": "frittata",
-"a": "Jacob Thomas"
+"f": "frittata2",
+"a": "blackieshoot"
 },
 "shakshuka": {
 "f": "shakshuka",
@@ -201,8 +201,8 @@ window.FOTO = {
 "a": "Julien Pianetti"
 },
 "verzariso": {
-"f": "verzariso",
-"a": "tommao wang"
+"f": "verzariso2",
+"a": "Christina Rumpf"
 },
 "zuppaporri": {
 "f": "zuppaporri",
@@ -285,8 +285,8 @@ window.FOTO = {
 "a": "Shakti Rajpurohit"
 },
 "pennetonno": {
-"f": "pennetonno",
-"a": "Ben Lei"
+"f": "pennetonno2",
+"a": "Kenneth Mallia"
 },
 "bresaola": {
 "f": "bresaola",
@@ -297,8 +297,8 @@ window.FOTO = {
 "a": "amirali mirhashemian"
 },
 "straccetti": {
-"f": "straccetti",
-"a": "Rodrigo Rodrigues"
+"f": "straccetti2",
+"a": "Svitlana"
 },
 "lonzapizzaiola": {
 "f": "lonzapizzaiola",
@@ -377,8 +377,8 @@ window.FOTO = {
 "a": "Artur Kornakov"
 },
 "frittatazucchine": {
-"f": "frittatazucchine",
-"a": "Jacob Thomas"
+"f": "frittatazucchine2",
+"a": "Markus Spiske"
 },
 "zucchinegamberi": {
 "f": "zucchinegamberi",
