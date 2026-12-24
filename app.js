@@ -351,13 +351,13 @@
     if (si) {
       const chiuso = el.hidden, alto = n === 'foglio' && !chiuso && !el.chiude ? el.offsetHeight : 0;
       if (chiuso || el.chiude) dove.scrollTop = 0;
-      el.hidden = false; if (n === 'foglio') $('#velo').hidden = false;
+      el.hidden = false; if (n === 'foglio') $('#velo').hidden = $('#fondo').hidden = false;
       scrivi(dove, html);
             if (chiuso || el.chiude) { clearTimeout(el.chiude); el.chiude = 0; el.style.pointerEvents = ''; if (chiuso) { posa(n, 1); el.offsetHeight; el.entra = requestAnimationFrame(() => { el.entra = requestAnimationFrame(() => { el.entra = 0; posa(n, 0, p.ms); }); }); } else posa(n, 0, p.ms); } // due fotogrammi per dipingere il contenuto prima di muoverlo
       else if (alto && !presa && !el.entra && el.offsetHeight !== alto) { posa(n, 1 - alto / el.offsetHeight); el.offsetHeight; posa(n, 0, 300); } // cambia altezza senza saltare
     } else if (!el.hidden && !el.chiude) {
       const ms = fermi.matches ? 0 : fretta || p.ms * .8; fretta = 0; cancelAnimationFrame(el.entra); el.entra = 0; el.style.pointerEvents = 'none'; posa(n, 1, ms);
-      el.chiude = setTimeout(() => { el.chiude = 0; el.hidden = true; el.style.pointerEvents = ''; dove.textContent = ''; if (n === 'foglio') $('#velo').hidden = true; if (n !== 'ricetta') document.body.style.backgroundColor = ''; if (n === 'ricetta') $('#app').style.transform = ''; }, ms);
+      el.chiude = setTimeout(() => { el.chiude = 0; el.hidden = true; el.style.pointerEvents = ''; dove.textContent = ''; if (n === 'foglio') $('#velo').hidden = $('#fondo').hidden = true; if (n !== 'ricetta') document.body.style.backgroundColor = ''; if (n === 'ricetta') $('#app').style.transform = ''; }, ms);
     }
   }
   // il pannello segue il dito: i fogli verso il basso, la ricetta verso destra
