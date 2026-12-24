@@ -617,7 +617,7 @@
     annulla: () => { if (prima) { S = JSON.parse(prima); salva(); if (U.ric && !S.ricette?.[U.ric] && /^m/.test(U.ric) && RIC[U.ric]?.mia) U.ric = null; disegna(); portaFoto(); } mostra($('#avviso'), false); }
   };
 
-  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !['annulla', 'aggiorna'].includes(b.dataset.a)) mostra($('#avviso'), false); if (b) A[b.dataset.a]?.(b.dataset.v); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && ((!U.foglio && b.closest('#foglio')) || (!U.ric && b.closest('#ricetta')))) return; /* un secondo tocco mentre si sta chiudendo */ if (b && !['annulla', 'aggiorna'].includes(b.dataset.a)) mostra($('#avviso'), false); if (b) A[b.dataset.a]?.(b.dataset.v); });
   document.addEventListener('input', e => {
     const { i, v } = e.target.dataset || {};
     if (i === 'nome') { S.persone[v].nome = e.target.value.trim() || 'Persona ' + (+v + 1); salva(); }
