@@ -60,7 +60,8 @@ window.Insieme = (() => {
   const ricorda = () => { try { codice ? localStorage.setItem(CHIAVE, testo({ codice, server })) : localStorage.removeItem(CHIAVE); } catch { } };
   const via = c => `${DB}/case/${c}.json`;
   // un POST che vale come PATCH: così il browser non manda una richiesta di permesso prima di ogni modifica
-  const scrivi = (c, d) => fetch(via(c) + '?x-http-method-override=PATCH&print=silent', { method: 'POST', body: testo(d), keepalive: true, signal: AbortSignal.timeout(15000) });
+  // keepalive la fa arrivare anche se si esce subito dall'app, ma il browser rifiuta quelle oltre 64 KB: chi ha scritto molte ricette le supera collegando i telefoni
+  const scrivi = (c, d) => { const body = testo(d), breve = new Blob([body]).size < 60000; return fetch(via(c) + '?x-http-method-override=PATCH&print=silent', { method: 'POST', body, keepalive: breve, signal: AbortSignal.timeout(breve ? 15000 : 60000) }); };
   const dire = s => { if (s !== come) { come = s; app?.segnala(s); } };
   // quello che il server ha, o avrà appena arriva il volo, letto con le regole di questa versione dell'app
   const previsto = () => { const s = stato(con(server, volo)); return s && voci(s); };
