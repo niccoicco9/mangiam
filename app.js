@@ -308,7 +308,7 @@
   const segna = (g, d) => { const t = performance.now(); g.orme = [...g.orme.filter(o => t - o[0] < 100), [t, d]]; };
   const lancio = g => { const t = performance.now(), l = g.orme.filter(o => t - o[0] < 100); return l.length > 1 ? (l.at(-1)[1] - l[0][1]) / Math.max(8, t - l[0][0]) : 0; };
   function posa(n, q, ms = 0) {
-    const sposta = (el, prop, v) => { el.style.transition = ms && !fermi.matches ? `${prop === 'backgroundColor' ? 'background-color' : prop} ${ms}ms ${CURVA}${prop === 'transform' ? `,bottom 300ms ${CURVA},max-height 300ms ${CURVA}` : ''}` : 'none'; el.style[prop] = v; };
+    const sposta = (el, prop, v) => { el.style.transition = ms && !fermi.matches ? `${prop === 'backgroundColor' ? 'background-color' : prop} ${ms}ms ${CURVA}${prop === 'transform' ? `,max-height 300ms ${CURVA}` : ''}` : 'none'; el.style[prop] = v; };
     sposta($('#' + n), 'transform', `translate${PANNELLI[n].asse}(${q * 100}%)`);
     const c = Math.max(0, Math.min(1, 1 - q)); // quanto copre
     if (n === 'foglio') sposta($('#velo'), 'opacity', c);
@@ -359,7 +359,8 @@
   document.addEventListener('touchend', e => { if (lascia() && e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('touchcancel', () => lascia(true));
   /* Tastiera: iPhone, per mostrare il campo toccato, sposta tutta la pagina e porta il pannello sotto l'ora. Qui il campo si
-     attiva mentre è fuori schermo, così la pagina resta ferma, e poi si alza solo il pannello (o scorre la lista). */
+     attiva mentre è fuori schermo, così la pagina resta ferma, e poi si alza solo il pannello (o scorre la lista).
+     Il pannello continua anche dietro la tastiera: se finisse lì sopra, le frecce “campo successivo” non andrebbero sui campi tagliati fuori. */
   const vv = window.visualViewport, scrivibile = e => e?.matches?.('input:not([type=range],[type=file]),textarea') ? e : null;
   let tocco = null, tastiera = 0;
   document.addEventListener('touchstart', e => { const t = e.touches[0]; tocco = e.touches.length === 1 && [t.clientX, t.clientY]; }, { passive: true });
@@ -378,7 +379,7 @@
   vv?.addEventListener('resize', () => {
     const h = innerHeight - vv.height, ora = scrivibile(document.activeElement) && h > 120 && vv.scale === 1 ? Math.round(h) : 0; if (ora === tastiera) return;
     tastiera = ora; $('#tel').style.setProperty('--tastiera', ora + 'px'); $('#tel').classList.toggle('scrive', !!ora);
-    if (ora) { if (vv.offsetTop > 0 || scrollY > 0) scrollTo(0, 0); setTimeout(mostraCampo, 280); }
+    if (ora) { if (vv.offsetTop > 0 || scrollY > 0) scrollTo(0, 0); setTimeout(mostraCampo, 320); }
   });
   // le frecce sopra la tastiera, o una tastiera esterna, spostano la pagina lo stesso: la si rimette al suo posto
   vv?.addEventListener('scroll', () => { if (vv.offsetTop > 0 && vv.scale === 1 && scrivibile(document.activeElement)) { scrollTo(0, 0); mostraCampo(); } });
