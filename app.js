@@ -362,10 +362,9 @@
     const el = $('#' + n), p = PANNELLI[n], dove = p.dentro ? $(p.dentro) : el;
     if (si) {
       const chiuso = el.hidden, alto = n === 'foglio' && !chiuso && !el.chiude ? el.offsetHeight : 0;
-      if (chiuso || el.chiude) dove.scrollTop = 0;
       el.hidden = false; if (n === 'foglio') $('#velo').hidden = $('#fondo').hidden = false;
-      scrivi(dove, html);
-            if (chiuso || el.chiude) { clearTimeout(el.chiude); el.chiude = 0; el.style.pointerEvents = ''; if (chiuso) { posa(n, 1); el.offsetHeight; el.entra = requestAnimationFrame(() => { el.entra = requestAnimationFrame(() => { el.entra = 0; posa(n, 0, p.ms); }); }); } else posa(n, 0, p.ms); } // due fotogrammi per dipingere il contenuto prima di muoverlo
+      scrivi(dove, html); if (chiuso || el.chiude) dove.scrollTop = 0; // da nascosto non avrebbe effetto
+      if (chiuso || el.chiude) { clearTimeout(el.chiude); el.chiude = 0; el.style.pointerEvents = ''; if (chiuso) { posa(n, 1); el.offsetHeight; el.entra = requestAnimationFrame(() => { el.entra = requestAnimationFrame(() => { el.entra = 0; posa(n, 0, p.ms); }); }); } else posa(n, 0, p.ms); } // due fotogrammi per dipingere il contenuto prima di muoverlo
       else if (alto && !presa && !el.entra && el.offsetHeight !== alto) { posa(n, 1 - alto / el.offsetHeight); el.offsetHeight; posa(n, 0, 300); } // cambia altezza senza saltare
     } else if (!el.hidden && !el.chiude) {
       const ms = fermi.matches ? 0 : fretta || p.ms * .8; fretta = 0; cancelAnimationFrame(el.entra); el.entra = 0; el.style.pointerEvents = 'none'; posa(n, 1, ms);
@@ -404,22 +403,32 @@
      attiva mentre è fuori schermo, così la pagina resta ferma, e poi si alza solo il pannello (o scorre la lista).
      Il pannello continua anche dietro la tastiera: se finisse lì sopra, le frecce “campo successivo” non andrebbero sui campi tagliati fuori. */
   const vv = window.visualViewport, scrivibile = e => e?.matches?.('input:not([type=range],[type=file]),textarea') ? e : null;
-  let tocco = null, tastiera = 0;
+  let tocco = null, tastiera = 0, ricontrolla = 0;
+  const alto = () => Math.max(innerHeight, $('#tel').offsetTop + $('#tel').offsetHeight); // innerHeight si riduce mentre iPhone tiene spostata la pagina
   document.addEventListener('touchstart', e => { const t = e.touches[0]; tocco = e.touches.length === 1 && [t.clientX, t.clientY]; }, { passive: true });
   document.addEventListener('touchend', e => {
     const c = scrivibile(e.target) || scrivibile(e.target.closest('label')?.control), t = e.changedTouches[0];
     if (!T.iPhone || !c || c === document.activeElement || !tocco || Math.hypot(t.clientX - tocco[0], t.clientY - tocco[1]) > 10 || !e.cancelable) return;
     e.preventDefault(); c.style.transform = 'translateY(-2000px)'; c.focus({ preventScroll: true }); requestAnimationFrame(() => { c.style.transform = ''; if (tastiera) mostraCampo(); });
   }, { passive: false });
+  // le frecce sopra la tastiera saltano i campi tagliati fuori dal pannello: il precedente e il successivo devono starci già quando il campo si attiva
+  document.addEventListener('focusin', e => {
+    const c = scrivibile(e.target), s = T.iPhone && c?.closest('#dentro'); if (!s || c.id === 'cercaprezzo') return;
+    const l = [...s.querySelectorAll('input:not([type=range],[type=file]),textarea,select')], i = l.indexOf(c), r = x => x.getBoundingClientRect(), a = r(s), mezzo = x => (r(x).top + r(x).bottom) / 2, t = c.style.transform; c.style.transform = '';
+    const b = r(c), cima = b.top - 8 - a.top; c.style.transform = t;
+    const min = Math.max(b.bottom + 32 - alto() + tastiera, l[i + 1] ? mezzo(l[i + 1]) + 8 - a.bottom : -1e4), max = Math.min(cima, l[i - 1] ? mezzo(l[i - 1]) - 8 - a.top : 1e4);
+    const d = min > 0 ? Math.min(min, cima) : max < 0 ? Math.max(min, max) : 0; if (d) s.scrollTop += d;
+    clearTimeout(ricontrolla); ricontrolla = setTimeout(() => { if (tastiera) mostraCampo(); }, 350); // iPhone, dopo, può averlo spostato di nuovo
+  });
   function mostraCampo() {
     const c = scrivibile(document.activeElement), s = c?.closest('#dentro,#schermo'); if (!s || c.id === 'cercaprezzo') return; // la ricerca sta già in cima: i risultati scorrono e non vanno riportati su
     // se il campo ha il suo pulsante, si devono vedere tutti e due
-    const b = c.getBoundingClientRect(), fine = (c.form?.querySelector('.primo') || c).getBoundingClientRect().bottom, a = s.getBoundingClientRect(), sotto = Math.min(a.bottom, innerHeight - tastiera) - 16, su = a.top + 60;
+    const b = c.getBoundingClientRect(), fine = (c.form?.querySelector('.primo') || c).getBoundingClientRect().bottom, a = s.getBoundingClientRect(), sotto = Math.min(a.bottom, alto() - tastiera) - 16, su = a.top + 60;
     const d = fine > sotto ? Math.min(fine - sotto, b.top - su) : b.top < su - 40 ? b.top - su : 0;
     if (Math.abs(d) > 1) s.scrollBy({ top: d, behavior: fermi.matches ? 'auto' : 'smooth' });
   }
   vv?.addEventListener('resize', () => {
-    const h = innerHeight - vv.height, ora = scrivibile(document.activeElement) && h > 120 && vv.scale === 1 ? Math.round(h) : 0; if (ora === tastiera) return;
+    const h = alto() - vv.height, ora = scrivibile(document.activeElement) && h > 120 && vv.scale === 1 ? Math.round(h) : 0; if (ora === tastiera) return;
     tastiera = ora; $('#tel').style.setProperty('--tastiera', ora + 'px'); $('#tel').classList.toggle('scrive', !!ora);
     if (ora) { if (vv.offsetTop > 0 || scrollY > 0) scrollTo(0, 0); setTimeout(mostraCampo, 320); }
   });
