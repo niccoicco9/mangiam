@@ -35,11 +35,12 @@ window.Logica = (() => {
     celiaci = ora;
     for (const r of D.ricette) {
       if (r.mia) continue;
-      const o = r.base || { nome: r.nome, ing: r.ing }, cambi = ora ? SENZA : NORMALE, nuovi = Object.keys(o.ing).map(i => cambi[i] || i);
+      const o = r.base || { nome: r.nome, ing: r.ing, passi: r.passi }, cambi = ora ? SENZA : NORMALE, nuovi = Object.keys(o.ing).map(i => cambi[i] || i);
       const si = nuovi.some(i => !(i in o.ing)) && (!ora || !nuovi.some(conGlutine));
       if (!si && !r.base) continue;
       r.base = o; r.ing = si ? Object.fromEntries(Object.entries(o.ing).map(([i, g]) => [cambi[i] || i, g])) : o.ing;
       r.nome = !si ? o.nome : ora ? o.nome.replace(/^Penne(?! senza glutine)/, 'Penne senza glutine') : o.nome.replace(' senza glutine', '');
+      r.passi = !si ? o.passi : o.passi.map(p => ora ? p.replace(/salsa di soia/g, 'salsa tamari') : p.replace(/tamari/g, 'salsa di soia'));
       completa(r);
     }
   }
@@ -108,7 +109,7 @@ window.Logica = (() => {
 
   /* Una settimana è { inizio, slot, presi, casa }. Quella in corso sta direttamente nello stato, quella preparata in anticipo in `prossima`
      (con in più `resti`: le correzioni a quello che ci si aspetta di trovare in dispensa quando comincia).
-     presi: { ingrediente: grammi comprati }, oppure true se spuntato con una versione di prima. casa: ce l'abbiamo già, senza dire quanto.
+     presi: { ingrediente: grammi comprati }, oppure true se spuntato con una versione di prima. casa: ce l'abbiamo già, senza dire quanto. Un pasto può avere `osp`, quanti ospiti ci sono.
      dispensa: { ingrediente: { g, data } }, quello che c'era all'inizio della settimana in corso e la data della spesa da cui viene.
      storico: { inizio di una settimana passata: [ricette mangiate] }. */
   const nuovo = () => ({
@@ -137,7 +138,7 @@ window.Logica = (() => {
       // le parti aggiunte dopo: se non tornano si scartano da sole, senza perdere il resto
       const p = S.prossima; S.prossima = p && GIORNO.test(p.inizio) && p.slot?.length === 14 && p.slot.every(posto) ? { inizio: p.inizio, slot: p.slot, presi: p.presi || {}, casa: p.casa || {}, resti: p.resti || {} } : null;
       for (const w of [S, S.prossima]) if (w) {
-        w.slot.forEach(s => { if (s.r && !RIC[s.r]) { s.r = null; s.fisso = false; } });
+        w.slot.forEach(s => { if (s.r && !RIC[s.r]) { s.r = null; s.fisso = false; } if (!(Number.isInteger(s.osp) && s.osp > 0 && s.osp <= OSPITI)) delete s.osp; });
         for (const id in w.presi) if (!(id in ING) || !(w.presi[id] === true || w.presi[id] > 0)) delete w.presi[id];
       }
       if (S.prossima) for (const id in S.prossima.resti) if (!(id in DURA) || !(S.prossima.resti[id] >= 0)) delete S.prossima.resti[id];
@@ -239,7 +240,8 @@ window.Logica = (() => {
   // un pasto già passato non si rimescola: il pranzo dalle 15, la cena dalle 22
   const passato = (S, i, ora = new Date()) => { const g = iso(data(S.inizio, S.slot[i].d)), o = iso(ora); return g < o || (g === o && ora.getHours() >= (i % 2 ? 22 : 15)); };
   const avanziDi = (S, i) => S.slot.map((s, j) => j).filter(j => S.slot[j].da === i && vale(S, j));
-  const quote = (S, s) => s.chi.reduce((t, c, k) => t + (c ? S.persone[k].app : 0), 0);
+  const OSPITI = 12; // al massimo, per un pasto: `osp` nel pasto, porzioni normali in più
+  const quote = (S, s) => s.chi.reduce((t, c, k) => t + (c ? S.persone[k].app : 0), s.osp || 0);
   // chi mangerà il piatto cucinato nello slot i, avanzi compresi
   const mangia = (S, i) => S.persone.filter((_, k) => S.slot[i].chi[k] || avanziDi(S, i).some(j => S.slot[j].chi[k]));
   const problemi = (S, i) => { const s = S.slot[i], r = ricettaDi(S, i); return !r ? [] : S.persone.filter((_, k) => s.chi[k]).map(p => [p, motivo(r, p)]).filter(x => x[1]); };
@@ -355,6 +357,7 @@ window.Logica = (() => {
       if (v && (passato(S, i) || ceduto(S, i))) { fermi.add(i); slot.push({ ...v, chi: [...v.chi] }); continue; }
       const spento = m === 'pranzo' && !S.pranzi, giaIeri = fermi.has(i - 1); // la cena di ieri è già cucinata: a pranzo si usa solo se era doppia
       const s = { d, m, chi: spento || (!v && !i && S.inizio === oggi() && new Date().getHours() >= 15) ? [0, 0] : v && !v.spento ? [...v.chi] : [1, 1], r: null, da: null, fisso: false };
+      if (v?.osp) s.osp = v.osp;
       if (spento) s.spento = true;
       else if (v && v.fisso && !v.spento) { s.fisso = true; s.r = v.da != null ? null : v.r; s.da = v.da; if (v.da != null && !vecchi[v.da].fisso && !fermi.has(v.da)) { s.r = vecchi[v.da].r; s.da = null; } }
       else if (m === 'pranzo' && S.avanzi && d > 0 && g > 0 && g < 6 && (!giaIeri || v.da === i - 1)) s.da = i - 1;
@@ -418,5 +421,5 @@ window.Logica = (() => {
   // totale della spesa se nello slot i ci fosse la ricetta id
   const seCambio = (S, i, id) => spesa({ ...S, slot: S.slot.map((s, j) => j === i ? { ...s, r: id, da: null } : s) }).totale;
 
-  return { D, ING, RIC, STILI, DURA, registra, valida, completa, piatto, disegno, aggiungiIngredienti, varianti, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, stima, alKg, paragoni, confronto, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio };
+  return { D, ING, RIC, STILI, DURA, registra, valida, completa, piatto, disegno, aggiungiIngredienti, varianti, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, stima, alKg, paragoni, confronto, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio, OSPITI };
 })();

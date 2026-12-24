@@ -278,3 +278,22 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .altrove{display:grid}.altrove li{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 0;border-bottom:1px solid var(--linea)}.altrove li:last-child{border:0}.altrove span{flex:1}.altrove .qui{color:var(--segno)}
 #listino em,.altrove em{white-space:nowrap;font-weight:700}
 #foglio:has(#listino){height:100%} /* alto quanto può (max-height): così non salta quando cambia il numero dei risultati */
+/* timer e dosi nei passaggi */
+.prep span small{display:block;margin-top:5px;font-size:14px;line-height:1.35;font-weight:600;color:var(--segno)}.prep [aria-pressed=true] span small{color:inherit}
+.prep .orologi button{width:auto;padding:0 16px;align-items:center;gap:7px}.orologi{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 10px 50px}.orologi .va{background:var(--lime);color:var(--su-lime)}
+.orologi b,#timer em{font-variant-numeric:tabular-nums}
+#timer{position:absolute;right:14px;left:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:4;display:grid;gap:8px;justify-items:end;pointer-events:none}
+#timer button{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:100%;min-height:52px;padding:6px 18px 6px 14px;border-radius:26px;background:var(--bosco);color:#fff;box-shadow:0 0 0 1px #ffffff26,0 10px 26px #06180f4d;animation:sale .2s ease-out}
+#timer .ico{color:var(--lime)}#timer span{flex:1}#timer b,#timer small{display:block;line-height:1.2}#timer b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#timer small{font-size:13px;color:#c9dfd2}
+#timer em{font:800 21px/1 var(--tit);color:var(--lime)}
+#timer .suona{background:var(--pom)}#timer .suona :is(.ico,em,small){color:#fff}
+.contimer #schermo{padding-bottom:calc(172px + env(safe-area-inset-bottom,0px))}.contimer .corpo{padding-bottom:64px}
+/* opzioni di un pasto */
+.gruppo{background:var(--carta);border-radius:24px;box-shadow:var(--ombra);padding:0 16px}.gruppo>.riga{padding:12px 0;min-height:66px}.gruppo>*+*{border-top:1px solid var(--linea)}
+#foglio .gruppo .inter{background:none;border-radius:0;box-shadow:none;padding:12px 0}.gruppo .conta b{min-width:18px;text-align:center}.gruppo>.riga>.ico{color:var(--tenue)}
+/* spesa: tutta o solo quello che manca */
+.vista{margin:14px 14px 0}.tuttopreso{display:flex;align-items:center;justify-content:center;gap:8px;padding:34px 20px 10px;font:800 22px var(--tit)}.tuttopreso .ico{width:28px;height:28px;color:var(--segno)}
+/* nel tema scuro il bordo del foglio si deve distinguere da quello che c'è sotto */
+#foglio{box-shadow:0 -1px 0 light-dark(#0000,#ffffff2b),0 -12px 40px light-dark(#0000,#00000080)}
+/* schermi stretti, o iPhone con lo zoom dello schermo */
+@media (max-width:350px){.valori{gap:14px}.anello.macro{width:96px;height:96px}.anello.macro b{font-size:23px}.valori li{gap:6px;font-size:15px}.bento>*{padding:11px}.bento button{gap:8px}.bento .tes{width:34px;height:34px}.bento button small{font-size:12px}.cuori button{gap:7px;padding-right:9px;font-size:14px}.cuori .iniz{width:32px;height:32px;font-size:15px}.cuori .ico{width:19px;height:19px}.pillole i{padding:0 9px;font-size:13px}.tit{font-size:24px}.tit small{white-space:nowrap}}

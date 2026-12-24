@@ -120,6 +120,13 @@ for (const [id, f] of Object.entries(window.FOTO)) { assert.ok(L.RIC[id], id); a
   L.varianti([{ no: [] }]); assert.deepEqual(com_e(), prima);
 }
 
+// ospiti: contano in dosi e spesa, restano rimescolando e passano all'altro telefono; un numero senza senso si scarta
+{
+  const T = copia(L.nuovo()); T.inizio = '2027-01-04'; T.slot = L.genera(T, 40); T.pronto = true; const i = T.slot.findIndex(s => s.r), g = Object.values(L.spesa(T).voci).reduce((t, v) => t + v.g, 0);
+  T.slot[i].osp = 3; assert.equal(L.quote(T, T.slot[i]), 5); assert.ok(L.spesa(T).voci.reduce((t, v) => t + v.g, 0) > g); assert.deepEqual(L.ripulito(copia(T)), T);
+  T.slot = L.genera(T, 40); assert.equal(T.slot[i].osp, 3); for (const x of [-1, 2.5, 'tre', 99]) { const Z = copia(T); Z.slot[i].osp = x; assert.ok(!('osp' in L.ripulito(Z).slot[i])); }
+}
+
 // il menù è equilibrato, non spreca troppo fresco e sta nel budget
 {
   let pesce = 0, legumi = 0, spreco = 0, oltre = 0; const N = 12, T = copia(L.nuovo()); Object.assign(T, { negozio: 'penny', budget: 45, inizio: '2027-01-04' });
@@ -136,7 +143,7 @@ for (const [id, f] of Object.entries(window.FOTO)) { assert.ok(L.RIC[id], id); a
   globalThis.localStorage = { getItem: () => null };
   (0, eval)(fs.readFileSync(path.join(__dirname, '../insieme.js'), 'utf8'));
   const I = window.Insieme, T = copia(S); T.extra = [{ id: 'a1', t: 'Caffè', ok: false }, { id: 'a2', t: 'Pane', ok: true }]; T.presi = { riso: true }; T.casa = { [v.id]: true }; T.persone[0].pref = [L.D.ricette[0].id];
-  T.presi.uova = 330; T.dispensa = { penne: { g: 320, data: '2026-12-14' } }; T.storico = { '2026-12-14': ['carbonara'] }; T.prossima = { inizio: L.iso(L.data(T.inizio, 7)), slot: copia(T.slot), presi: { riso: 1000 }, casa: { penne: true }, resti: { riso: 0 } };
+  T.presi.uova = 330; T.dispensa = { penne: { g: 320, data: '2026-12-14' } }; T.storico = { '2026-12-14': ['carbonara'] }; T.prossima = { inizio: L.iso(L.data(T.inizio, 7)), slot: copia(T.slot), presi: { riso: 1000 }, casa: { penne: true }, resti: { riso: 0 } }; T.slot[1].osp = 2;
   const w = I.voci(T); assert.deepEqual(I.stato(w), T);
   assert.deepEqual(I.voci(I.stato(w)), w); assert.equal(I.stato({ ...w, settimana: '{' }), null); assert.equal(I.stato({}), null);
   const regole = JSON.parse(fs.readFileSync(path.join(__dirname, '../regole-database.json'), 'utf8')).rules.case.$codice;
