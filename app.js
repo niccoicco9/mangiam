@@ -266,7 +266,7 @@
       return `<h2>${titolo}</h2>${T.daInstallare ? `<p>Se avete già Mangiam sulla schermata Home, copialo, apri l'app e in “Noi due” tocca “Ho un invito”.</p><button class="primo" data-a="ricopia">${copia}</button><button class="testuale" data-a="accetta">Usa Mangiam qui nel browser</button>` : `<p>${cosa}</p><button class="primo" data-a="accetta">${f.entra ? 'Collega' : 'Usa questa'}</button><button class="testuale" data-a="chiudi">Annulla</button>`}`; }
     const i = f.i, w = V(), s = w.slot[i], ora = L.spesa(w).totale, visti = L.recenti(w);
     return `<h2>${maiusc(nomePasto(i))}</h2><div class="cuori">${S.persone.map((p, k) => `<button data-a="chi" data-v="${i}:${k}" aria-pressed="${!!s.chi[k]}">${iniz(p, k)}<span>${esc(p.nome)}</span>${ico(s.chi[k] ? 'check-circle:f' : 'plus:b')}</button>`).join('')}</div>
-      ${L.attivo(s) ? `<div class="gruppo"><div class="riga"><span><b>Ospiti</b><small>${s.osp ? 'Dosi e spesa contano anche loro' : 'Dosi e spesa si adeguano'}</small></span><div class="conta"><button class="tondo" data-a="osp" data-v="${i}:-1" aria-label="Un ospite in meno" ${s.osp ? '' : 'disabled'}>${ico('minus:b')}</button><b aria-live="polite">${s.osp || 0}</b><button class="tondo" data-a="osp" data-v="${i}:1" aria-label="Un ospite in più" ${s.osp >= L.OSPITI ? 'disabled' : ''}>${ico('plus:b')}</button></div></div>
+      ${L.attivo(s) ? `<div class="gruppo"><div class="riga"><span><b>Ospiti</b><small>${s.osp ? 'Contati in dosi e spesa' : 'Dosi e spesa si adeguano'}</small></span><div class="conta"><button class="tondo" data-a="osp" data-v="${i}:-1" aria-label="Un ospite in meno" ${s.osp ? '' : 'disabled'}>${ico('minus:b')}</button><b aria-live="polite">${s.osp || 0}</b><button class="tondo" data-a="osp" data-v="${i}:1" aria-label="Un ospite in più" ${s.osp >= L.OSPITI ? 'disabled' : ''}>${ico('plus:b')}</button></div></div>
       ${s.r || s.da != null ? inter('fissa', 'Tieni questo piatto', 'Resta al suo posto quando rimescoli', s.fisso) : ''}${scambi(i).length ? `<button class="riga" data-a="scambi" data-v="${i}"><span><b>Scambia giorno</b><small>Con un altro pasto della settimana</small></span>${ico('caret-right:b')}</button>` : ''}</div>
       <h3>Oppure cambia con</h3><div class="alt">${f.alt.map(id => { const r = RIC[id], d = L.seCambio(w, i, id) - ora; return `<button data-c="${id}" data-a="usa" data-v="${i}:${id}">${foto(r)}<span><b>${r.nome}</b><small>${r.min} min · ${Math.round(r.n.kcal)} kcal${visti[id] === 1 ? ' · mangiato da poco' : ''}</small></span><em class="${d < -.05 ? 'meno' : ''}">${diff(d)}</em></button>`; }).join('') || '<p>Nessun’altra ricetta va bene per chi mangia.</p>'}</div>
       <div class="due"><button class="chip" data-a="altre">${ico('shuffle:b')}Altre idee</button><button class="chip" data-a="tutte" data-v="${i}">${ico('magnifying-glass:b')}Cerca tra tutte</button></div>` : '<p>Nessuno: pasto fuori casa, tolto anche dalla spesa.</p>'}
@@ -347,7 +347,7 @@
      La stessa misura segue il dito, quindi un pannello si può afferrare anche mentre si sta muovendo. */
   const CURVA = 'cubic-bezier(.32,.72,0,1)', fermi = matchMedia('(prefers-reduced-motion:reduce)');
   const PANNELLI = { ricetta: { asse: 'X', ms: 440 }, mazzo: { asse: 'Y', ms: 460 }, foglio: { asse: 'Y', ms: 420, dentro: '#dentro' } };
-  let fretta = 0, presa = null; // fretta: durata della prossima chiusura, quando la decide la velocità del dito
+  let fretta = 0, presa = null, inCima = 0; // fretta: durata della prossima chiusura, quando la decide la velocità del dito
   // velocità del dito in punti al ms, sugli ultimi 100 ms: un colpo corto conta anche se il telefono manda pochi campioni
   const segna = (g, d) => { const t = performance.now(); g.orme = [...g.orme.filter(o => t - o[0] < 100), [t, d]]; };
   const lancio = g => { const t = performance.now(), l = g.orme.filter(o => t - o[0] < 100); return l.length > 1 ? (l.at(-1)[1] - l[0][1]) / Math.max(8, t - l[0][0]) : 0; };
@@ -355,7 +355,11 @@
     const sposta = (el, prop, v) => { el.style.transition = ms && !fermi.matches ? `${prop === 'backgroundColor' ? 'background-color' : prop} ${ms}ms ${CURVA}${prop === 'transform' ? `,max-height 300ms ${CURVA}` : ''}` : 'none'; el.style[prop] = v; };
     sposta($('#' + n), 'transform', `translate${PANNELLI[n].asse}(${q * 100}%)`);
     const c = Math.max(0, Math.min(1, 1 - q)); // quanto copre
-    if (n === 'foglio') sposta($('#velo'), 'opacity', c);
+    if (n === 'foglio') {
+      sposta($('#velo'), 'opacity', c);
+      // con i giorni agganciati in alto Safari prende da lì il colore della fascia dell'ora: a foglio fermo glielo dà questa striscia
+      clearTimeout(inCima); if (q === 1 || presa?.tira) $('#cima').hidden = true; else if (!q) inCima = setTimeout(() => { $('#cima').hidden = $('#foglio').hidden; }, ms);
+    }
     // la fascia dell'ora è lo sfondo della pagina: prende il colore di quello che copre lo schermo
     if (n !== 'ricetta' && innerWidth < 600) sposta(document.body, 'backgroundColor', c ? `color-mix(in srgb,${n === 'mazzo' ? `var(--bosco) ${c * 100}%` : `#04140c ${c * 66}%`},var(--bg))` : 'var(--bg)');
     if (n === 'ricetta') sposta($('#app'), 'transform', `translateX(${(q - 1) * 28}%)`); // la pagina sotto si scosta, come in un'app
@@ -420,6 +424,9 @@
     const b = r(c), cima = b.top - 8 - a.top; c.style.transform = t;
     const min = Math.max(b.bottom + 32 - alto() + tastiera, l[i + 1] ? mezzo(l[i + 1]) + 8 - a.bottom : -1e4), max = Math.min(cima, l[i - 1] ? mezzo(l[i - 1]) - 8 - a.top : 1e4);
     const d = min > 0 ? Math.min(min, cima) : max < 0 ? Math.max(min, max) : 0; if (d) s.scrollTop += d;
+    // con una freccia iPhone sposterebbe la pagina per portare il campo a metà della parte visibile: finché guarda (circa 0,1 s) glielo si fa trovare lì
+    const su = tastiera && !t ? (alto() - tastiera) / 2 - mezzo(c) - 12 : 0;
+    if (su < 0) { c.style.cssText = `transform:translateY(${su}px);opacity:0;pointer-events:none`; setTimeout(() => { c.style.cssText = ''; }, 120); }
     clearTimeout(ricontrolla); ricontrolla = setTimeout(() => { if (tastiera) mostraCampo(); }, 350); // iPhone, dopo, può averlo spostato di nuovo
   });
   function mostraCampo() {
@@ -587,10 +594,12 @@
     osp: v => { const [i, n] = v.split(':').map(Number), s = W().slot[i], o = Math.max(0, Math.min(L.OSPITI, (s.osp || 0) + n)); if (o) s.osp = o; else delete s.osp; salva(); disegna(); },
     scambi: v => apriFoglio({ t: 'scambia', i: +v }),
     scambia: v => { const [i, k] = v.split(':').map(Number); let soli; muta('', () => { const a = W().slot[i], b = W().slot[k], ra = a.r, rb = b.r, fa = a.fisso; a.fisso = b.fisso; b.fisso = fa; soli = metti(i, rb); soli = metti(k, ra) || soli; U.foglio = null; }); avviso(soli ? 'Scambiati. Uno non si conserva: per il pranzo dopo ho messo un altro piatto.' : 'Scambiati', true); },
-    timer: v => { const [id, k, m] = v.split(':'); C.avvia(id, +k, +m, RIC[id].nome); veglia(); disegna(); },
+    timer: v => { const [id, k, m] = v.split(':'); C.avvia(id, +k, +m, RIC[id].nome, U.slot != null ? { sett: V().inizio, slot: U.slot } : { porz: U.porz }); veglia(); disegna(); },
     timervia: v => { const t = C.togli(v); veglia(); disegna(); if (t && !t.scaduto) { fermato = t; avviso('Timer fermato', ['timerdinuovo', 'Riprendi', t.id]); } },
     timerdinuovo: () => { if (fermato) C.rimetti(fermato); fermato = null; veglia(); disegna(); },
-    timerapri: v => { const t = C.attivi.find(t => t.id === v); if (t && RIC[t.ric] && U.ric !== t.ric) { U.foglio = U.mazzo = null; A.ricetta(t.ric); } },
+    timerapri: v => { const t = C.attivi.find(t => t.id === v); if (!t || !RIC[t.ric] || U.ric === t.ric) return;
+      const k = [S, S.prossima].findIndex(w => w && w.inizio === t.sett && L.ricettaDi(w, t.slot)?.id === t.ric); // il pasto può essere cambiato nel frattempo
+      if (k >= 0) U.sett = k; if (t.porz) U.porz = t.porz; U.foglio = U.mazzo = null; U.scegli = null; A.ricetta(k < 0 ? t.ric : t.ric + ':' + t.slot); },
     fissa: () => { const s = W().slot[U.foglio.i]; s.fisso = !s.fisso; salva(); disegna(); },
     tutte: v => { U.foglio = null; vai('ricette'); U.scegli = +v; U.filtro = 'Tutte'; U.cerca = ''; disegna(true); },
     annullascelta: () => vai('settimana'),
@@ -626,6 +635,13 @@
     annulla: () => { if (prima) { S = JSON.parse(prima); salva(); if (U.ric && !S.ricette?.[U.ric] && /^m/.test(U.ric) && RIC[U.ric]?.mia) U.ric = null; disegna(); portaFoto(); } mostra($('#avviso'), false); }
   };
 
+  // il secondo di due tocchi veloci nello stesso punto finirebbe su quello che c'è sotto il pannello appena chiuso
+  let chiuso = null;
+  document.addEventListener('click', e => {
+    if (chiuso && e.timeStamp - chiuso.t < 450 && Math.hypot(e.clientX - chiuso.x, e.clientY - chiuso.y) < 30) { e.stopPropagation(); e.preventDefault(); return; }
+    const aperti = () => +!!U.foglio + +!!U.ric + +!!U.mazzo, n = aperti(); chiuso = null;
+    if (n && e.detail) setTimeout(() => { if (aperti() < n) chiuso = { t: e.timeStamp, x: e.clientX, y: e.clientY }; });
+  }, true);
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && ((!U.foglio && b.closest('#foglio')) || (!U.ric && b.closest('#ricetta')))) return; /* un secondo tocco mentre si sta chiudendo */ if (b && !['annulla', 'aggiorna'].includes(b.dataset.a)) mostra($('#avviso'), false); if (b) A[b.dataset.a]?.(b.dataset.v); });
   document.addEventListener('input', e => {
     const { i, v } = e.target.dataset || {};

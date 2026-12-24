@@ -235,6 +235,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #foglio{position:absolute;left:0;right:0;bottom:0;max-height:calc(90% + var(--tastiera,0px)*.1);background:var(--bg);border-radius:36px 36px 0 0;z-index:7;display:flex;flex-direction:column}
 #foglio::after{content:"";position:absolute;top:calc(100% - 1px);left:0;right:0;height:80px;background:var(--bg)}
 /* Safari colora la zona dietro la sua barra come l'elemento fisso che tocca il fondo, se no come lo sfondo della pagina, che qui è scuro */
+#cima{position:fixed;left:0;right:0;top:0;height:6px;background:color-mix(in srgb,#04140c 66%,var(--bg));z-index:8;pointer-events:none}@media (min-width:600px){#cima,#fondo{display:none}}
 #fondo{position:fixed;left:0;right:0;bottom:0;height:6px;background:var(--bg);z-index:8;pointer-events:none}@media (display-mode:standalone){#fondo{display:none}}
 .scrive #dentro{padding-bottom:calc(var(--tastiera) + 18px)}.scrive #schermo{padding-bottom:calc(var(--tastiera) + 24px)}
 .maniglia{flex:none;height:30px;display:grid;place-items:center;touch-action:none;cursor:grab}.maniglia::before{content:"";width:42px;height:5px;border-radius:3px;background:light-dark(#c3cec6,#405148)}
@@ -289,7 +290,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #timer .ico{color:var(--lime)}#timer span{flex:1}#timer b,#timer small{display:block;line-height:1.2}#timer b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#timer small{font-size:13px;color:#c9dfd2}
 #timer em{font:800 21px/1 var(--tit);color:var(--lime)}
 #timer .suona{background:var(--pom)}#timer .suona :is(.ico,em,small){color:#fff}
-.contimer #schermo{padding-bottom:calc(172px + env(safe-area-inset-bottom,0px))}.contimer .corpo{padding-bottom:64px}
+.contimer #schermo{padding-bottom:calc(172px + env(safe-area-inset-bottom,0px))}.contimer #avviso{bottom:calc(156px + env(safe-area-inset-bottom,0px))}.contimer .corpo{padding-bottom:64px}
 /* opzioni di un pasto */
 .gruppo{background:var(--carta);border-radius:24px;box-shadow:var(--ombra);padding:0 16px}.gruppo>.riga{padding:12px 0;min-height:66px}.gruppo>*+*{border-top:1px solid var(--linea)}
 #foglio .gruppo .inter{background:none;border-radius:0;box-shadow:none;padding:12px 0}.gruppo .conta b{min-width:18px;text-align:center}.gruppo>.riga>.ico{color:var(--tenue)}
