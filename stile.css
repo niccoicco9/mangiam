@@ -164,6 +164,8 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .gusti .tes{width:54px;height:54px;border-radius:19px}.gusti .tes .ico{width:31px;height:31px}
 .gusti [aria-pressed=true]{background:var(--carta);box-shadow:var(--ombra)}.gusti [aria-pressed=true] small{color:var(--ink)}.gusti [aria-pressed=true] .tes{background:var(--bosco);color:var(--lime)}
 .griglia{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px;padding:10px 14px}
+/* si disegnano solo le schede in vista; il margine in più lascia intere le ombre */
+.griglia>*{content-visibility:auto;contain-intrinsic-size:auto 265px;padding:0 6px 18px;margin:0 -6px -18px}.intero .griglia>*{content-visibility:visible}
 .ric{display:block;align-self:start}.ric b,.ric small{display:block;padding:0 4px}.ric>b{font:700 17px/1.15 var(--tit);margin:10px 0 3px}
 .cornice{display:block;position:relative;aspect-ratio:1/1.08;border-radius:26px;overflow:hidden;box-shadow:var(--ombra)}
 .cornice .min{position:absolute;left:10px;bottom:10px;background:#04140cb3;color:#fff;border-radius:14px;padding:4px 10px;font-size:13px;font-weight:600}
@@ -217,7 +219,7 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #avviso.esce{animation:scende .2s ease-in forwards;pointer-events:none}
 .copertina{height:min(50vh,430px);position:relative}.comandi{position:sticky;top:0;height:0;z-index:3}.comandi .tondo{position:absolute;top:10px;left:14px;background:light-dark(#ffffffeb,#14201aeb);color:light-dark(#10231a,#fff);box-shadow:0 4px 14px #06180f33;transition:background-color .2s,box-shadow .2s}
 .comandi::before{content:"";position:absolute;top:0;left:0;right:0;height:64px;background:var(--bg);box-shadow:0 1px 0 var(--linea)}.comandi b{position:absolute;top:0;left:70px;right:70px;text-align:center;font:800 18px/64px var(--tit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.comandi::before,.comandi b{opacity:0;pointer-events:none;transition:opacity .2s}.oltre .comandi::before,.passato .comandi b{opacity:1}.oltre .comandi .tondo{background:var(--campo);color:var(--ink);box-shadow:none}
+.comandi::before,.comandi b{opacity:0;pointer-events:none;transition:opacity .2s}.oltre .comandi::before,.passato .comandi b{opacity:1}.copertina{transition:opacity .2s}.oltre .copertina{opacity:0}.oltre .comandi .tondo{background:var(--campo);color:var(--ink);box-shadow:none}
 .unito{white-space:nowrap}
 .corpo{position:relative;margin-top:-36px;border-radius:36px 36px 0 0;background:var(--bg);padding:26px 16px 0;display:grid;gap:16px}
 .corpo h1{font-size:clamp(31px,9vw,38px);padding:0 4px}
@@ -239,8 +241,8 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 #foglio::after{content:"";position:absolute;top:calc(100% - 1px);left:0;right:0;height:80px;background:var(--bg)}
 /* Safari colora la zona dietro la sua barra come l'elemento fisso che tocca il fondo; senza, prende quello che le passa sotto scorrendo, o lo sfondo scuro dietro un foglio */
 #cima{position:fixed;left:0;right:0;top:0;height:6px;background:color-mix(in srgb,#04140c 66%,var(--bg));z-index:8;pointer-events:none}@media (min-width:600px){#cima,#fondo{display:none}}
-#fondo{position:fixed;left:0;right:0;bottom:0;height:6px;background:var(--bg);z-index:8;pointer-events:none}@media (display-mode:standalone){#fondo{display:none}.titolo{padding-top:28px}} /* dalla schermata Home iOS sfuma i primi punti sotto l'ora */
-#schermo:has(#cerca:focus) .invito,#schermo:has(#cerca:not(:placeholder-shown)) .invito{display:none}
+#fondo{position:fixed;left:0;right:0;bottom:0;height:6px;background:var(--bg);z-index:8;pointer-events:none}@media (display-mode:standalone){#fondo{display:none}.titolo{padding-top:28px}.cima{padding-top:24px}} /* dalla schermata Home iOS sfuma i primi punti sotto l'ora */
+.cercando .invito,#schermo:has(#cerca:focus) .invito,#schermo:has(#cerca:not(:placeholder-shown)) .invito{display:none}
 #tel:has(.benvenuto,#mazzo:not([hidden])) #fondo{display:none}body:has(.benvenuto){background:var(--bosco)}
 .scrive #dentro{padding-bottom:calc(var(--tastiera) + 18px)}.scrive #schermo{padding-bottom:calc(var(--tastiera) + 24px)}
 .maniglia{flex:none;height:30px;display:grid;place-items:center;touch-action:none;cursor:grab}.maniglia::before{content:"";width:42px;height:5px;border-radius:3px;background:light-dark(#c3cec6,#405148)}

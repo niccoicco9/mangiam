@@ -423,6 +423,10 @@
     if (!T.iPhone || !c || c === document.activeElement || !tocco || Math.hypot(t.clientX - tocco[0], t.clientY - tocco[1]) > 10 || !e.cancelable) return;
     e.preventDefault(); c.style.transform = 'translateY(-2000px)'; c.focus({ preventScroll: true }); requestAnimationFrame(() => { c.style.transform = ''; if (tastiera) mostraCampo(); });
   }, { passive: false });
+  // il riquadro sopra i filtri torna poco dopo l'uscita dalla ricerca: se tornasse subito, sposterebbe quello che il dito sta toccando
+  let uscita = 0;
+  document.addEventListener('focusin', e => { if (e.target.id === 'cerca') { clearTimeout(uscita); $('#tel').classList.add('cercando'); } });
+  document.addEventListener('focusout', e => { if (e.target.id === 'cerca') uscita = setTimeout(() => $('#tel').classList.remove('cercando'), 350); });
   // le frecce sopra la tastiera saltano i campi tagliati fuori dal pannello: il precedente e il successivo devono starci già quando il campo si attiva
   document.addEventListener('focusin', e => {
     const c = scrivibile(e.target), s = T.iPhone && c?.closest('#dentro'); if (!s || c.id === 'cercaprezzo') return;
@@ -438,8 +442,10 @@
   function mostraCampo() {
     const c = scrivibile(document.activeElement), s = c?.closest('#dentro,#schermo'); if (!s || c.id === 'cercaprezzo') return; // la ricerca sta già in cima: i risultati scorrono e non vanno riportati su
     // se il campo ha il suo pulsante, si devono vedere tutti e due
-    const b = c.getBoundingClientRect(), fine = (c.form?.querySelector('.primo') || c).getBoundingClientRect().bottom, a = s.getBoundingClientRect(), sotto = Math.min(a.bottom, alto() - tastiera) - 16, su = a.top + 60;
-    const d = fine > sotto ? Math.min(fine - sotto, b.top - su) : b.top < su - 40 ? b.top - su : 0;
+    const b = c.getBoundingClientRect(), fine = (c.form?.querySelector('.primo') || c).getBoundingClientRect().bottom + (c.id === 'ncerca' ? 150 : 0), a = s.getBoundingClientRect(), sotto = Math.min(a.bottom, alto() - tastiera) - 16, su = a.top + 60;
+    // sotto la ricerca degli ingredienti ci vogliono anche i risultati, ma senza spingere fuori i minuti: la freccia “campo precedente” li salterebbe
+    const m = c.id === 'ncerca' && $('#nmin')?.getBoundingClientRect(), lim = m ? Math.max(0, (m.top + m.bottom) / 2 - 8 - a.top) : 1e4;
+    const d = fine > sotto ? Math.min(fine - sotto, b.top - su, lim) : b.top < su - 40 ? b.top - su : 0;
     if (Math.abs(d) > 1) s.scrollBy({ top: d, behavior: fermi.matches ? 'auto' : 'smooth' });
   }
   vv?.addEventListener('resize', () => {
@@ -510,7 +516,8 @@
   // passaggi già fatti: restano uscendo dalla ricetta e riaprendo l'app, fino a fine giornata
   let spuntati = {}; try { const x = JSON.parse(localStorage.getItem('mangiam-passi')); if (x?.giorno === L.oggi()) spuntati = x.fatti; } catch { }
   const ricordaPassi = () => { try { localStorage.setItem('mangiam-passi', JSON.stringify({ giorno: L.oggi(), fatti: spuntati })); } catch { } };
-  const vai = t => { U.scroll[U.tab] = $('#schermo').scrollTop; U.tab = t; U.rivedi = false; U.ric = U.foglio = null; veglia(); if (t !== 'ricette') U.scegli = null; disegna(true); $('#schermo').scrollTop = U.scroll[t] || 0; try { history.replaceState(null, '', '#' + t); } catch { } };
+  const vai = t => { U.scroll[U.tab] = $('#schermo').scrollTop; U.tab = t; U.rivedi = false; U.ric = U.foglio = null; veglia(); if (t !== 'ricette') U.scegli = null; $('#tel').classList.add('intero'); disegna(true); $('#schermo').scrollTop = U.scroll[t] || 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => $('#tel').classList.remove('intero'))); /* le schede prendono la misura vera, così si torna nello stesso punto */ try { history.replaceState(null, '', '#' + t); } catch { } };
 
   function metti(i, id) {
     const w = V(), s = w.slot[i];
@@ -577,7 +584,10 @@
       });
       portaFoto();
     },
-    tab: v => { if (!S.pronto) { if (!S.slot.length) daOggi(); S.pronto = true; salva(); } vai(v); },
+    tab: v => { if (!S.pronto) { if (!S.slot.length) daOggi(); S.pronto = true; salva(); }
+      // come nelle app di iPhone: un tocco sulla sezione già aperta riporta in cima
+      if (v === U.tab && !U.rivedi && !U.ric && !U.foglio && $('#schermo').scrollTop > 0) return $('#schermo').scrollTo({ top: 0, behavior: fermi.matches ? 'auto' : 'smooth' });
+      vai(v); },
     inizio: () => { U.rivedi = true; U.passo = 0; U.ric = U.foglio = null; disegna(true); },
     passo: v => { U.passo = +v; disegna(true); },
     crea: () => { const c = S.pronto; muta('', () => { daOggi(); S.pronto = true; }); U.scroll = {}; vai('settimana'); if (c) avviso('Nuova settimana pronta', true); },
@@ -673,6 +683,7 @@
     if (i === 'pagato') { U.foglio.testo = e.target.value; $('#correggi .primo').disabled = !euroScritti(U.foglio.testo); }
     if (i === 'ricevuta') { const f = U.foglio; f.testo = e.target.value; if (f.testo.trim()) ricevi(f.testo).then(ok => { if (!ok && U.foglio === f && !f.male) { f.male = true; disegna(); } }); }
     const campo = { nnome: 'nome', nmin: 'min', npassi: 'passi', ncerca: 'cerca' }[i], nuovo = { ninome: 'nome', neur: 'eur', nconf: 'conf' }[i];
+    if (campo || i === 'ndose') $('.male[role=alert]')?.remove();
     if (campo) bozza(b => { b[campo] = e.target.value; }, i === 'ncerca' ? 'cerca' : 'riepilogo');
     if (nuovo) { bozza(b => { b.nuovo[nuovo] = e.target.value; }, 'riepilogo'); $('[data-a=ncrea]').disabled = !(N.bozza.nuovo.nome.trim() && N.bozza.nuovo.tipo); }
     if (i === 'ndose') bozza(b => { b.righe.find(r => r.i === v).q = e.target.value; }, 'riepilogo');
@@ -688,6 +699,8 @@
     if (i === 'odia' && e.target.value) A.odia(v + ':' + e.target.value);
     if (i === 'scorta' && e.target.value) A.scorta(e.target.value);
   });
+  // cambiando tema con Safari aperto, la zona sotto la sua barra riprende il colore solo se la striscia sparisce e torna
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { const f = $('#fondo'); f.style.display = 'none'; setTimeout(() => { f.style.display = ''; }, 120); });
   // un pulsante si abbassa solo se il dito resta fermo: chi scorre la pagina non deve vedere le card muoversi
   let preme = 0, premuto = null;
   const alza = () => { clearTimeout(preme); premuto?.classList.remove('premuto'); premuto = null; };
