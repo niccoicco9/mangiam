@@ -123,9 +123,11 @@
   /* ---------- Ricette ---------- */
   const FILTRI = ['Tutte', 'Preferite', 'Vostre', 'Carne', 'Pesce', 'Vegetariani', ...Object.values(STILI), 'Estivi'];
   const chiaveStile = f => Object.keys(STILI).find(k => STILI[k] === f);
+  // nome e ingredienti di una ricetta, senza accenti: “ragu” trova il ragù, “ceci zucca” i piatti con tutti e due
+  const cercabile = r => semplice(r.nome + ' ' + Object.keys(r.ing).map(i => ING[i].nome).join(' '));
   function elenco() {
-    const t = U.cerca.trim().toLowerCase(), chiave = chiaveStile(U.filtro);
-    const l = D.ricette.filter(r => (U.filtro === 'Tutte' || r.gruppo === U.filtro || r.stili.includes(chiave) || (U.filtro === 'Preferite' && cuori(r)) || (U.filtro === 'Vostre' && r.mia) || (U.filtro === 'Estivi' && r.stag === 'estate')) && (!t || r.nome.toLowerCase().includes(t) || Object.keys(r.ing).some(i => ING[i].nome.toLowerCase().includes(t))));
+    const t = semplice(U.cerca), parole = t.split(/\s+/), chiave = chiaveStile(U.filtro);
+    const l = D.ricette.filter(r => (U.filtro === 'Tutte' || r.gruppo === U.filtro || r.stili.includes(chiave) || (U.filtro === 'Preferite' && cuori(r)) || (U.filtro === 'Vostre' && r.mia) || (U.filtro === 'Estivi' && r.stag === 'estate')) && (!t || parole.every(p => cercabile(r).includes(p))));
     return l.length ? l.map(r => { const no = S.persone.map(p => [p, L.motivo(r, p)]).filter(x => x[1]); return `<button class="ric" data-c="${r.id}" data-a="ricetta" data-v="${r.id}"><span class="cornice">${foto(r, '', 'loading="lazy" decoding="async"')}<i class="min">${r.min} min</i>${cuori(r) ? `<i class="cuore" title="Piace a ${cuori(r)}">${ico('heart:f')}</i>` : ''}</span><b>${r.nome}</b><small>${no.length ? `<span class="male">${no.map(([p, m]) => `${esc(p.nome)}: ${m}`).join(', ')}</span>` : `${costa(r)} a testa`}</small></button>`; }).join('') : `<p class="niente">${U.filtro === 'Preferite' && !t ? 'Ancora nessuna. Apri una ricetta e tocca il cuore.' : U.filtro === 'Vostre' && !t ? 'Ancora nessuna ricetta vostra. Tocca “Aggiungi” qui sopra.' : 'Nessuna ricetta trovata. Prova con un ingrediente, per esempio “zucca”.'}</p>`;
   }
   const ricette = () => `<header class="titolo"><h1>${U.scegli != null ? 'Scegli per ' + nomePasto(U.scegli) : 'Ricette'}</h1>${U.scegli != null ? '<button class="chip" data-a="annullascelta">Annulla</button>' : `<button class="chip" data-a="scrivi">${ico('plus:b')}Aggiungi</button>`}</header>
