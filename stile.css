@@ -277,7 +277,8 @@ select{width:auto;max-width:100%;min-height:44px;border-radius:22px;font-weight:
 .dosi{list-style:none;margin:0;padding:0}.dosi li{display:flex;align-items:center;gap:8px;min-height:60px;border-bottom:1px solid var(--linea)}
 .dosi label{flex:1;min-width:0;font-weight:600;font-size:16px;line-height:1.2;overflow-wrap:anywhere}.dosi input{width:72px!important;min-height:44px!important;padding:0 10px!important;text-align:right;flex:none}.dosi small{width:54px;color:var(--tenue);font-size:14px}.dosi .qb{width:134px;text-align:center}.dosi .tondo{background:none;margin-right:-10px}
 .modulo .cerca{margin:0}.modulo .cerca input{background:var(--campo);box-shadow:none}
-#trovati{display:grid}#trovati:empty{display:none}#trovati button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px;font-weight:600;font-size:16px;text-align:left;border-bottom:1px solid var(--linea)}#trovati button:last-child{border:0}#trovati .ico{color:var(--segno);flex:none}#trovati .altro{color:var(--segno)}
+/* pochi risultati alla volta: se allungano la scheda, le frecce sopra la tastiera non trovano più i campi vicini */
+#trovati{max-height:216px;overflow-y:auto;scrollbar-width:none;display:grid}#trovati:empty{display:none}#trovati button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px;font-weight:600;font-size:16px;text-align:left;border-bottom:1px solid var(--linea)}#trovati button:last-child{border:0}#trovati .ico{color:var(--segno);flex:none}#trovati .altro{color:var(--segno)}
 .nuovoing{display:grid;gap:12px;border-top:1px solid var(--linea);padding-top:14px}
 .riepilogo{padding:0 4px;display:grid;gap:4px;font-size:15px}.riepilogo p+p{color:var(--tenue)}.riepilogo:empty{display:none}
 #foglio .rosso{color:light-dark(#b3261e,#ff9a8c)}

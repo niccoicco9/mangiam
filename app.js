@@ -387,7 +387,7 @@
   function prende(x, y, su) {
     const n = U.foglio ? 'foglio' : U.ric ? 'ricetta' : null, el = n && $('#' + n); if (presa || !el || el.entra || !el.contains(su) || su.closest('input,textarea,select')) return;
     const m = new DOMMatrix(getComputedStyle(el).transform), X = PANNELLI[n].asse === 'X', lungo = X ? el.offsetWidth : el.offsetHeight, da = X ? m.m41 : m.m42;
-    presa = { n, X, lungo, da, d: 0, x, y, orme: [], tira: false, cima: X || $('#dentro').scrollTop <= 0 || !!su.closest('.maniglia') };
+    presa = { n, X, lungo, da, d: 0, x, y, orme: [], tira: false, cima: X || ($('#dentro').scrollTop <= 0 && !(su.closest('#trovati')?.scrollTop > 0)) || !!su.closest('.maniglia') };
     if (Math.abs(da) > 1) { presa.tira = true; posa(n, da / lungo); } // era ancora in movimento: si ferma sotto il dito
   }
   function muove(x, y) { // true se il gesto è del pannello e non dello scorrimento
