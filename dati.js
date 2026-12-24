@@ -4728,7 +4728,7 @@ window.DATI = {
     "sale": 1
    },
    "passi": [
-    "Rosola la salsiccia a pezzi in padella finché è cotta e dorata, circa 12 minuti.",
+    "Rosola la salsiccia a pezzi in padella con l'olio finché è cotta e dorata, circa 12 minuti.",
     "Aggiungi il cavolo nero a strisce con l'aglio e poca acqua. Copri per 8 minuti.",
     "Versa la farina a pioggia in 300 ml d'acqua salata bollente a persona e mescola per il tempo indicato sulla confezione.",
     "Servi la polenta con sopra salsiccia e cavolo."

@@ -421,5 +421,5 @@ window.Logica = (() => {
   // totale della spesa se nello slot i ci fosse la ricetta id
   const seCambio = (S, i, id) => spesa({ ...S, slot: S.slot.map((s, j) => j === i ? { ...s, r: id, da: null } : s) }).totale;
 
-  return { D, ING, RIC, STILI, DURA, registra, valida, completa, piatto, disegno, aggiungiIngredienti, varianti, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, stima, alKg, paragoni, confronto, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio, OSPITI, LEGUMI };
+  return { D, ING, RIC, STILI, DURA, registra, valida, completa, piatto, disegno, aggiungiIngredienti, varianti, data, iso, oggi, giorni, sigla, nuovo, ripulito, negozio, prezzo, stima, alKg, paragoni, confronto, costo, motivo, stagione, mese, attivo, vale, ceduto, passato, ricettaDi, avanziDi, inDispensa, conta, rimanenze, dopo, chiudi, avanza, recenti, quote, problemi, adatte, spesa, genera, seCambio, OSPITI, LEGUMI, mangia };
 })();

@@ -215,7 +215,7 @@
   const verifiche = r => { const v = Object.keys(r.ing).filter(i => ING[i].verifica); return v.length ? `<section><h2>Da controllare in etichetta</h2><ul class="ingr">${v.map(i => `<li>${tes(REPARTI[ING[i].rep] || REPARTI[7])}<span><b>${ING[i].nome}</b><small>${ING[i].verifica}</small></span></li>`).join('')}</ul></section>` : ''; };
   // in quale passaggio si nomina per la prima volta ogni ingrediente: lì se ne scrive la dose, così cucinando non si torna in cima
   const ALTRI_NOMI = { penne: 'penn|past', pennesg: 'penn|past', spaghetti: 'spaghett|past', orecchiette: 'orecchiett|past', tagliatelle: 'tagliatell|past', basmati: 'riso', spaghettiriso: 'spaghett', borlotti: 'borlott|fagiol', cannellini: 'cannellin|fagiol', macinato: 'macinat|carne', crudo: 'prosciutt', polenta: 'farina|polent', farinaceci: 'farina', salsasoia: 'soia', tamari: 'tamari', cime: 'cime', cavolonero: 'cavolo', pollo: 'pollo', lonza: 'lonza', cocco: 'cocco', uova: 'uov', pelati: 'pelat', salmone: 'salmon', salmoneaff: 'salmon', merluzzo: 'merluzz', gamberi: 'gamber', fagiolini: 'fagiolin' };
-  const nomina = (testo, id) => new RegExp('(^|[^a-z])(' + (ALTRI_NOMI[id] || semplice(ING[id].nome).split(/[^a-z]/)[0].replace(/(?<=.{5})[aeio]$/, '')) + ')').test(testo);
+  const nomina = (testo, id) => { const n = ALTRI_NOMI[id] || semplice(ING[id].nome).split(/[^a-z]/).find(x => x.length > 2)?.replace(/^(.{5,})[aeio]$/, '$1'); return !!n && new RegExp('(^|[^a-z])(' + n + ')').test(testo); };
   function dosiNeiPassi(r) {
     const passi = r.passi.map(p => semplice(p).replace(/: (il|la) \w+ e gia .*| (per|sulla) la pasta|sulla pasta/g, '')), l = r.passi.map(() => []);
     for (const id in r.ing) if (!ING[id].q) { let k = passi.findIndex(p => nomina(p, id)); if (k < 0 && !ING[id].rep) k = passi.findIndex(p => /verdur/.test(p)); if (k >= 0) l[k].push(id); }
@@ -304,8 +304,8 @@
     return l.slice(0, 16).map(([v, id]) => [v + Math.max(-.5, Math.min(.8, (L.seCambio(w, i, id) - ora) / 8)), id]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]);
   };
 
-  // i pasti con cui si può scambiare il piatto di i: ancora da venire, cucinati apposta, e i due piatti vanno bene a chi li mangerebbe
-  const scambi = i => { const w = V(), libero = k => { const s = w.slot[k]; return s.da == null && s.r && L.vale(w, k) && !L.passato(w, k); }, va = (r, k) => w.slot[k].chi.every((c, n) => !c || !L.motivo(r, S.persone[n]));
+  // i pasti con cui si può scambiare il piatto di i: ancora da venire, cucinati apposta, e i due piatti vanno bene a chi li mangerebbe, anche il giorno dopo se restano avanzi
+  const scambi = i => { const w = V(), libero = k => { const s = w.slot[k]; return s.da == null && s.r && L.vale(w, k) && !L.passato(w, k); }, va = (r, k) => (r.box ? L.mangia(w, k) : S.persone.filter((_, n) => w.slot[k].chi[n])).every(p => !L.motivo(r, p));
     return !libero(i) ? [] : w.slot.map((_, k) => k).filter(k => k !== i && w.slot[k].r !== w.slot[i].r && libero(k) && va(L.ricettaDi(w, k), i) && va(L.ricettaDi(w, i), k)); };
 
   // i pasti ancora da venire che non vanno più bene a chi li mangia
